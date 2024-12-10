@@ -1,53 +1,61 @@
-import random, json, Jeu
-from itertools import combinations
+import random, json
+from Jeu import Jeu
+from itertools import permutations
 
 class LongWord(Jeu):
-    CONSONNE=['B', 'C', 'D', 'F', 'G', 'H', 'J', 'K', 'L',
-            'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'X', 'Z']
-    VOYELLE=['A','E','I','O','U','Y']
+    ALPHABET=['A','A','A','A','A','A','A','A','A','E','E','E','E','E','E',
+    'E','E','E','E','E','E','E','E','E','I','I','I','I','I','I','I','I',
+    'O','O','O','O','O','O','U','U','U','U','U','U','Y','B','B','C','C','D','D','D','F','F','G','G','H','H','J','K',
+    'L','L','L','L','L','M','M','M','N','N','N','N','N','N','P','P','Q','R',
+    'R','R','R','R','R','S','S','S','S','S','S','T','T','T','T','T','T','V',
+    'V','W','X','Z','Z']
+    
+    # def __init__(self):
+    #     pass
 
-    def __init__(self):
-        pass
+    def choice(self):
+        l=["c","v"]
+        c=random.choice(l)
+        return c
 
-    def Proba(lettre):  
-        if lettre in ['B','C','F','G','H','P','V','Z']:
-            return 0.01869158878
-        elif lettre in ['A']:
-            return 0.08411214953
-        elif lettre in ['D','M']:
-            return 0.02803738317
-        elif lettre in ['E']:
-            return 0.14018691588
-        elif lettre in ['I']:
-            return 8
-        elif lettre in ['J','K','L','Q','W','X','Y']:
-            return 0.00934579439 
-        elif lettre in ['N','O','R','S','T','U']:
-            return 6
+    def genereLettre(self, typelettre):
+        voyelle='AEIOUY'
+        consonne='BCDFGHJKLMNPQRSTVWXZ' 
+        if typelettre=='v':
+            v2=random.choice(self.ALPHABET)
+            while v2 not in voyelle:
+                v2=random.choice(self.ALPHABET)
+            return v2
+        elif typelettre=='c':
+            c2=random.choice(self.CONSONNE)
+            while c2 not in consonne:
+                c2=random.choice(self.ALPHABET)
+            return c2
+        '''else:
+            print("Vous n'avez pas écrit ce qui était attendu") '''
+
+    def genereListeLettre(self, nombreLettres):
+        l=[]
+
+        for i in range(nombreLettres):
+            l.append(genereLettre(self.choice()))
         
-    def GenereMot(self):
-        lettres=[]
-        n=0
-        print("Voyelle ou Consonne")
-        while n<8:
-            a=input("tapez 'v' pour voyelle ou 'c' pour consonne")
-            if a=='v':
-                lettres.append(random.choice(self.VOYELLE,[]))
-                n=n+1
-                a=''
-            elif a=='c':
-                lettres.append(random.choice((self.CONSONNE))
-                n=n+1
-                a=''
-            else:
-                print("Vous n'avez pas écrit ce qui était attendu")
-        return json.dumps(lettres)
-    
-    def MotMax(lettres):
-        out=[]
-        dic=open("ODS9.txt","r")
-        for comb in combinations(lettres,lettres.length):
-            if comb in dic.readlines:
-                out.append(comb)
-        return json.dumps(out)
-    
+    def motMax(self, lettres):
+        sortie=''
+        longueur=len(lettres)
+        dictionnaire=set(open("ODS9.txt","r").read().split("\n"))
+        t=False
+        while (longueur > 0 and t==False):
+            for comb in permutations(lettres,longueur):
+                comb=''.join(comb)
+                if comb in dictionnaire:
+                    sortie=comb
+                    print(sortie)
+                    t=True
+                    break
+            longueur -= 1
+        return sortie
+
+if __name__ == "__main__":
+    lw=LongWord()
+    print(lw.motMax('VOINEPIESQC'))
