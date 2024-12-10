@@ -4,6 +4,9 @@ import flask_socketio as flio
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 
+#! should set a session variable that keeps track of which game we are currently playing
+
+
 @app.route("/")
 def gameHubPage():
     return fl.send_file("testing/jssockettesting.html")
@@ -11,6 +14,10 @@ def gameHubPage():
 @app.route("/longestWord/")
 def longestWordPage():
     return "<h1>test</h1>"
+
+@app.route("/terminal/bienvenue")
+def messageBienvenueDuTerminal():
+    return "Hello"
 
 
 @socketio.on("connect")
@@ -23,6 +30,9 @@ emit -> client "resultat": {message:str, motOpt:str (mot optimal)}
 
 # Renvoi des lettres aleatoires des joueurs. Ils doivent faire un mot avec ces lettres
 emit -> client "lettres": [str...]
+
+# Mot tentative du joueur
+client -> on "tentative": str
 
 
 
