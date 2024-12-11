@@ -1,7 +1,7 @@
 import requests
 import socketio
-from termcolor import colored
 import sys
+from threading import Timer
 
 sio = socketio.Client()
 
@@ -16,21 +16,24 @@ rep = requests.get(pathConnectionHTTP)
 # quand le serveur envoie des lettres choisis alleatoirement
 @sio.on("lettres")
 def on_Lettres(data):
+    def timeout(d):
+        d[0]=False
+        print("\nTemps écoulé!")
     lets = data["lettres"]
     # ? make the letters colorful 
     print("Voici des lettres pour ce tour: ", end="")
-    print(colored(" ".join(lets)),"red")
-    tent = input("Veuillez entrer votre tentative:")
-    sio.emit("tentative", {"tentative" : tent, "user" : username})
-
-# si le mot tenté par le jouer n'était pas valide
-@sio.on("retente")
-def onRetente():
-    tent = input("""\
-                La tentative precedente n'était pas valide. 
-                Veuillez retenter un autre mot: 
-                """)
-    sio.emit("tentative", {"tentative" : tent, "user" : username})
+    print(" ".join(lets))
+    droit=[True]
+    t=Timer(15, timeout, [droit])
+    t.start()
+    print("Vous avez 40 secondes pour trouver une réponse.")
+    tent = input("Veuillez entrer votre tentative: ")
+    t.cancel()
+    if droit[0]==True:
+        sio.emit("tentative", {"tentative" : tent, "user" : username})
+    else:
+        print("Tentative non acceptée car le temps est écoulé.")
+        sio.emit("tentative", {"tentative" : "", "user" : username})
 
 # evalution de la tentative d'un joeur
 @sio.on("resultat")

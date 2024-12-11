@@ -62,7 +62,10 @@ def onTentative(data): # data est un dico de forme {user: str, tentative: str}
         if len(motsTentes) == nbJouers:
             trouverGagnant()
     else:
-        flio.emit("retente")
+        tent = input("""\
+            La tentative precedente n'était pas valide. 
+            Vous ne gagnez aucun point cette manche.
+            """)
 
 @socketio.on("encore")
 def onEncore():
