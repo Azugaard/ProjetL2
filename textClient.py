@@ -21,6 +21,15 @@ def on_lettres(data):
     tent = input("Veuillez entrer votre tentative:")
     sio.emit("tentative", tent)
 
+# si le mot tenté par le jouer n'était pas valide
+@sio.on("retente")
+def on_retente():
+    tent = input("""\
+                La tentative precedente n'était pas valide. 
+                Veuillez retenter un autre mot: 
+                """)
+    sio.emit("tentative", tent)
+
 # evalution de la tentative d'un joeur
 @sio.on("resultat")
 def on_resultat(data):
@@ -43,5 +52,5 @@ def on_gotit(data):
 # connection avec socket.io
 sio.connect(pathSocketio)
 sio.emit("termTest")
-sio.wait()
+sio.wait() # instance de socket.io ecoute pour les emits de serveur
 

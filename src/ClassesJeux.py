@@ -1,5 +1,4 @@
 import random, json
-from Jeu import Jeu
 from itertools import permutations
 from abc import ABC, abstractmethod
 
@@ -49,11 +48,12 @@ class LongWord(Jeu):
         l=[]
 
         for i in range(nombreLettres):
-            l.append(genereLettre(self.choice()))
+            l.append(self.genereLettre(self.choice()))
         
     def motMax(self, lettres):
         sortie=''
         longueur=len(lettres)
+        # dictionnaire transformé en set pour faire les recherches plus vites
         dictionnaire=set(open("ODS9.txt","r").read().split("\n"))
         t=False
         while (longueur > 0 and t==False):
