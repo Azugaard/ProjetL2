@@ -7,7 +7,7 @@ sio = socketio.Client()
 
 host = "http://localhost:5000"
 pathConnectionHTTP = host + "/terminal/bienvenue"
-username = ""
+username = "fish"
 
 # connection initial avec HTTP
 rep = requests.get(pathConnectionHTTP)
@@ -26,10 +26,10 @@ def on_Lettres(data):
 # si le mot tenté par le jouer n'était pas valide
 @sio.on("retente")
 def onRetente():
+    global username
     tent = input("""\
-                La tentative precedente n'était pas valide. 
-                Veuillez retenter un autre mot: 
-                """)
+    La tentative precedente n'était pas valide. 
+    Veuillez retenter un autre mot: """)
     sio.emit("tentative", {"tentative" : tent, "user" : username})
 
 # evalution de la tentative d'un joeur
@@ -50,6 +50,7 @@ def onGagnants(data):
     if encore == "O":
         sio.emit("encore")
     else:
+        sio.shutdown()
         sys.exit()
 
 # test local
