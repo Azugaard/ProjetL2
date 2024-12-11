@@ -107,7 +107,7 @@ class LongWord(Jeu):
                 v2=random.choice(self.ALPHABET)
             return v2
         elif typelettre=='c':
-            c2=random.choice(self.CONSONNE)
+            c2=random.choice(self.ALPHABET)
             while c2 not in consonne:
                 c2=random.choice(self.ALPHABET)
             return c2
@@ -119,7 +119,7 @@ class LongWord(Jeu):
     def genereMot(self, nombreLettres):
         l=""
         for i in range(nombreLettres):
-            l.append(self.genereLettre(self.choice()))
+            l += self.genereLettre(self.choice())
         return l
 
     # MOTMAX : trouve le mot le plus long avec les lettres données

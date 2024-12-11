@@ -1,14 +1,16 @@
 import flask as fl
 import flask_socketio as flio
+from ClassesJeux import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 
 #! should set a session variable that keeps track of which game we are currently playing
-nbJouers = -1 # set pendant le demmarage de serveur
+nbJouers = 1 # set pendant le demmarage de serveur
 nbJouersConnectes = 0
 motsTentes = []
 lettres = ""
+lw = LongWord()
 
 @app.route("/")
 def gameHubPage():
@@ -23,13 +25,15 @@ def messageBienvenueDuTerminal():
     return "Hello"
 
 def commenceJeu():
-    global lettres
-    lettres = lw.genereListeLettre(10)
+    global lettres, lw
+    print("jeu commenceeeee")
+    lettres = lw.genereMot(10)
     socketio.emit("lettres", { "lettres" : lettres })
 
 # ! treat disconnect
 @socketio.on("connect")
 def onConnect():
+    global nbJouers, nbJouersConnectes
     nbJouersConnectes += 1
     if nbJouersConnectes == nbJouers:
         commenceJeu()
@@ -53,7 +57,7 @@ def onTentative(data): # data est un dico de forme {user: str, tentative: str}
     if lw.estValide(tentative):
         motsTentes[username] = tentative
         formatStr = "Ce mot vaut {} points."
-        flio.emit("resultat" : {"message": formatStr.format(len(tentative))})
+        flio.emit("resultat", {"message": formatStr.format(len(tentative))})
         if len(motsTentes) == nbJouers:
             trouverGagnant()
     else:

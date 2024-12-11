@@ -5,13 +5,13 @@ import sys
 
 sio = socketio.Client()
 
-host = "http://localhost:8888"
+host = "http://localhost:5000"
 pathConnectionHTTP = host + "/terminal/bienvenue"
 username = ""
 
 # connection initial avec HTTP
 rep = requests.get(pathConnectionHTTP)
-print(rep.json())
+#print(rep.json())
 
 # quand le serveur envoie des lettres choisis alleatoirement
 @sio.on("lettres")
