@@ -53,7 +53,7 @@ class LongWord(Jeu):
     def motMax(self, lettres):
         sortie=''
         longueur=len(lettres)
-        # dictionnaire transformé en set pour faire les recherches plus vites
+        # dictionnaire transformé en set pour faire les recherches plus vite
         dictionnaire=set(open("ODS9.txt","r").read().split("\n"))
         t=False
         while (longueur > 0 and t==False):
@@ -66,6 +66,25 @@ class LongWord(Jeu):
                     break
             longueur -= 1
         return sortie
+
+    # verifie que les lettres correspondent et qu'il utilise
+    # pas trop de lettre et que le mot qu'il forme soit dans le
+    # dictionnaire
+    
+    def verifMot(self, mot, lettres):
+        longueurLettres=len(lettres)
+        longueurMot=len(mot)
+        while (longueurLettres>0):
+            for i in range(longueurMot):
+                if mot[i] not in lettres:
+                    return False
+            lettres.pop(mot[i])
+        longueur-=1
+        dictionnaire=set(open("ODS9.txt","r").read().split("\n"))
+        if mot not in dictionnaire: 
+            return False
+        return True
+
 
 if __name__ == "__main__":
     lw=LongWord()
