@@ -35,10 +35,12 @@ def commenceJeu():
 # ! treat disconnect
 @socketio.on("connect")
 def onConnect():
-    global nbJouers, nbJouersConnectes
-    gDict["hello"] = "wa"
+    global gDict
+    # une fois une connection, si ill n'y a pas un jeu initie deja, on en cree un
     if not "objJeu" in gDict:
         gDict["objJeu"] = LongWord()
+    
+    # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
 
     # nbJouersConnectes += 1
@@ -58,38 +60,42 @@ def joueurInscrit(pseudo):
 
 
 def trouverGagnant():
-    global lettres, nbJouersConnectes
+    global gDict
     nbJouersConnectes = 0 # on reset le nombre de jouer
     lenMax = 0
+    ptsJoueurs = gDict["jeuObj"].getPtsJoueurs()
+    ptsMax = max(ptsJoueurs.values())
     gagnants = []
-    for user, score in motsTentes.items():
-        if score == lenMax:
+    for user,pts in ptsJoueurs:
+        if pts == ptsMax:
             gagnants.append(user)
-        elif score > lenMax:
-            gagnant = [user]
     motOpt = lw.motMax(lettres)
     socketio.emit("gagnants", {"gagnants" : gagnant, "motOpt" : motOpt})
 
 @socketio.on("tentative")
 def onTentative(data): # data est un dico de forme {user: str, tentative: str}
     global lettres
-    username = data["user"]
+    jeu = gDict["jeuObj"]
+    pseudo = data["user"]
     tentative = data["tentative"]
-    if lw.estValide(tentative, lettres):
-        motsTentes[username] = len(tentative)
+    #? shouldn't they just get 0 points if the word isn't valid (they failed to find a word)
+    #? here we give them another chance
+    if jeu.estValide(tentative, lettres):
+        jeu.ajoutePtJoueur(pseudo, len(tentative))
         formatStr = "Ce mot vaut {} points."
         flio.emit("resultat", {"message": formatStr.format(len(tentative))})
-        if len(motsTentes) == nbJouers:
+        if jeu.numTentatives() == jeu.getJoueursMax():
             trouverGagnant()
     else:
         flio.emit("retente")
 
 @socketio.on("encore")
-def onEncore():
-    global nbJouers, nbJouersConnectes
-    nbJouersConnectes += 1
-    print("in ecnore", nbJouersConnectes)
-    if nbJouersConnectes == nbJouers:
+def onEncore(pseudo):
+    global gDict
+    jeu = gDict["objJeu"]
+    jeu.ajouteJoueur(Joueur(pseudo))
+    print("in encore", jeu.getNumJoueurs())
+    if jeu.getNumJoueurs() == jeu.getJoueursMax():
         commenceJeu()
 
 """

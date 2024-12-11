@@ -7,6 +7,7 @@ sio = socketio.Client()
 
 host = "http://localhost:5000"
 pathConnectionHTTP = host + "/terminal/bienvenue"
+global username
 username = "fish"
 
 # connection initial avec HTTP
@@ -16,11 +17,12 @@ rep = requests.get(pathConnectionHTTP)
 
 @sio.on("connected")
 def joindreJeux():
-    pseudo = ""
-    while not pseudo or len(pseudo) > 24:
-        pseudo = input("Entrez un pseudo pour joindre: ")
-    
-    sio.emit("inscrit", pseudo)
+    global username
+    # while not username or len(username) > 24:
+    #     username = input("Entrez un pseudo pour joindre: ")
+    # print(username)
+    #! THIS IS THROWING A socketio.exceptions.BadNamespaceError ERROR, I DON'T KNOW WHY
+    sio.emit("inscrit", username)
 
 
 # quand le serveur envoie des lettres choisis alleatoirement

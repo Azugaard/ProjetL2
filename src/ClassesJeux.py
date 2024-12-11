@@ -97,9 +97,26 @@ class LongWord(Jeu):
         super().__init__("Le Plus Long Mot", joueursMax)
         self._pointsJoueurs = {} # {pseudo: points}
     
+    def getPtsJoueurs(self) -> dict[str, int]:
+        return self._pointsJoueurs
+
+
+    def numTentatives(self) -> int:
+        """
+        Vue que quand quelqu'un fait un tentative, leur points sont mis dans _pointsJoueurs
+        On peut compter combien de gens ont fait un tentative en comptent combien d'elements sont dans _pointsJoueurs
+        """    
+        return len(self._pointsJoueurs)
+
+
     def ajoutePtJoueur(self, pseudo: str, points: int):
-        if pseudo in self._pointsJoueurs:
-            self._pointsJoueurs[pseudo] += points
+        if pseudo not in self._pointsJoueurs:
+            self._pointsJoueurs[pseudo] = 0
+        self._pointsJoueurs[pseudo] += points
+    
+    def resetJeu(self):
+        self._pointsJoueurs = {}
+        self._joueurs = {}
 
     # CHOICE : génère un "c" ou "v" pour GENERELETTRE
     def choice(self):
