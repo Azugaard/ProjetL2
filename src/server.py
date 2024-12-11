@@ -1,4 +1,5 @@
 import flask as fl
+from flask import g as globVar
 import flask_socketio as flio
 from ClassesJeux import *
 

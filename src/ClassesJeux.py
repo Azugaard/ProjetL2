@@ -89,6 +89,11 @@ class LongWord(Jeu):
     
     def __init__(self, joueursMax=2):
         super().__init__("Le Plus Long Mot", joueursMax)
+        self._pointsJoueurs = {} # {pseudo: points}
+    
+    def ajoutPtJoueur(self, pseudo: str, points: int):
+        if pseudo in self._pointsJoueurs:
+            self._pointsJoueurs[pseudo] += points
 
     # CHOICE : génère un "c" ou "v" pour GENERELETTRE
     def choice(self):
@@ -108,7 +113,7 @@ class LongWord(Jeu):
                 v2=random.choice(self.ALPHABET)
             return v2
         elif typelettre=='c':
-            c2=random.choice(self.ALPHABET)
+            c2=random.choice(self.CONSONNE)
             while c2 not in consonne:
                 c2=random.choice(self.ALPHABET)
             return c2
@@ -120,7 +125,7 @@ class LongWord(Jeu):
     def genereMot(self, nombreLettres):
         l=""
         for i in range(nombreLettres):
-            l += self.genereLettre(self.choice())
+            l.append(self.genereLettre(self.choice()))
         return l
 
     # MOTMAX : trouve le mot le plus long avec les lettres données
@@ -144,18 +149,14 @@ class LongWord(Jeu):
     # utilise pas trop de lettre et que le mot qu'il forme
     # soit dans le dictionnaire
     def estValide(self, mot, lettres):
-        if len(lettres) < len(mot): # mot plus long que nombre de lettres
-            return False
-        lettres = list(lettres)
-        mot = mot.upper()
-        for i in range(len(mot)):
-            indLettre = -1
-            if mot[i] in lettres:
-                indLettre = lettres.index(mot[i])
-            if indLettre == -1:
-                return False
-            lettres.pop(indLettre)
-        
+        longueurLettres=len(lettres)
+        longueurMot=len(mot)
+        while (longueurLettres>0):
+            for i in range(longueurMot):
+                if mot[i] not in lettres:
+                    return False
+            lettres.pop(mot[i])
+        longueur-=1
         if mot not in Jeu.dictionnaire: 
             return False
         return True
