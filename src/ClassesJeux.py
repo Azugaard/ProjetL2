@@ -27,6 +27,7 @@ class Joueur:
     
 class Jeu(ABC):
     dictionnaire = set(open("dictMots.txt", "r").read().split("\n"))
+    motLenMax = len(max(dictionnaire, key=lambda w: len(w)))
     
     def __init__(self, nomDuJeu, joueursMax=1):
         self._nomDuJeu = nomDuJeu
@@ -126,8 +127,7 @@ class LongWord(Jeu):
     def motMax(self, lettres):
         lettres = lettres.upper()
         sortie=''
-        longueur=len(lettres)
-        # dictionnaire transformé en set pour faire les recherches plus vites
+        longueur=len(lettres) #? devrais etre init a la longeur max d'un mot dans Jeu.dictionnaire ?
         t=False
         while (longueur > 0 and t==False):
             for comb in permutations(lettres,longueur):
@@ -140,7 +140,7 @@ class LongWord(Jeu):
             longueur -= 1
         return sortie
 
-    # VERIFMOT : verifie que les lettres correspondent et qu'il 
+    # ESTVALIDE : verifie que les lettres correspondent et qu'il 
     # utilise pas trop de lettre et que le mot qu'il forme
     # soit dans le dictionnaire
     def estValide(self, mot, lettres):
@@ -163,6 +163,4 @@ class LongWord(Jeu):
     # testing
 if __name__ == "__main__":
     lw=LongWord()
-    maxLen = len(max(Jeu.dictionnaire, key=lambda x: len(x)))
-    # print(maxLen)
-    assert len(lw.motMax("OSTFISNLNAOICNIhgqwpioh")) == maxLen, "Mot max ne correspond pas"
+    assert len(lw.motMax("OSTFISNLNAOICNI")) == Jeu.motLenMax, "Mot max ne correspond pas"
