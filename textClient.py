@@ -3,8 +3,8 @@ import socketio
 
 sio = socketio.Client()
 
-pathConnectionHTTP = "http://localhost:8888/terminal"
-pathSocketio = "http://localhost:8888"
+host = "http://localhost:8888"
+pathConnectionHTTP = host + "/terminal"
 
 # connection initial avec HTTP
 rep = requests.get(pathConnectionHTTP)
@@ -50,7 +50,7 @@ def on_gotit(data):
     print(data)
 
 # connection avec socket.io
-sio.connect(pathSocketio)
+sio.connect(host)
 sio.emit("termTest")
 sio.wait() # instance de socket.io ecoute pour les emits de serveur
 
