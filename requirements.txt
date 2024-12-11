@@ -1,3 +1,2 @@
 flask-socketio
-requests 
 python-socketio[client]
