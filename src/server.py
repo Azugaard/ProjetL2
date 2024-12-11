@@ -8,7 +8,7 @@ socketio = flio.SocketIO(app)
 #! should set a session variable that keeps track of which game we are currently playing
 nbJouers = 1 # set pendant le demmarage de serveur
 nbJouersConnectes = 0
-motsTentes = []
+motsTentes = {}
 lettres = ""
 lw = LongWord()
 
@@ -27,7 +27,7 @@ def messageBienvenueDuTerminal():
 def commenceJeu():
     global lettres, lw
     print("jeu commenceeeee")
-    lettres = lw.genereMot(10)
+    lettres = lw.genereMot(10) ### on choisi la longueur max des mots
     socketio.emit("lettres", { "lettres" : lettres })
 
 # ! treat disconnect
@@ -42,7 +42,7 @@ def trouverGagnant():
     nbJouersConnectes = 0 # on reset le nombre de jouer
     lenMax = 0
     gagnants = []
-    for user, score in motsTentes:
+    for user, score in motsTentes.items():
         if score == lenMax:
             gagnants.append(user)
         elif score > lenMax:
@@ -52,9 +52,10 @@ def trouverGagnant():
 
 @socketio.on("tentative")
 def onTentative(data): # data est un dico de forme {user: str, tentative: str}
+    global lettres
     username = data["user"]
     tentative = data["tentative"]
-    if lw.estValide(tentative):
+    if lw.estValide(tentative, lettres):
         motsTentes[username] = tentative
         formatStr = "Ce mot vaut {} points."
         flio.emit("resultat", {"message": formatStr.format(len(tentative))})
