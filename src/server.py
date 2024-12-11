@@ -1,5 +1,4 @@
 import flask as fl
-from flask import g as globVar
 import flask_socketio as flio
 from ClassesJeux import *
 
@@ -7,6 +6,8 @@ app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 
 #! should set a session variable that keeps track of which game we are currently playing
+global gDict
+gDict = {}
 nbJouers = 1 # set pendant le demmarage de serveur
 nbJouersConnectes = 0
 motsTentes = {}
@@ -26,18 +27,35 @@ def messageBienvenueDuTerminal():
     return "Hello"
 
 def commenceJeu():
-    global lettres, lw
+    global lettres
     print("jeu commenceeeee")
-    lettres = lw.genereMot(10) ### on choisi la longueur max des mots
+    lettres = gDict["objJeu"].genereMot(10) ### on choisi la longueur max des mots
     socketio.emit("lettres", { "lettres" : lettres })
 
 # ! treat disconnect
 @socketio.on("connect")
 def onConnect():
     global nbJouers, nbJouersConnectes
-    nbJouersConnectes += 1
-    if nbJouersConnectes == nbJouers:
+    gDict["hello"] = "wa"
+    if not "objJeu" in gDict:
+        gDict["objJeu"] = LongWord()
+    flio.emit("connected")
+
+    # nbJouersConnectes += 1
+    # if nbJouersConnectes == nbJouers:
+    #     commenceJeu()
+
+@socketio.on("inscrit")
+def joueurInscrit(pseudo):
+    global gDict
+    # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
+    nouvJoueur = Joueur(pseudo)
+    gDict["objJeu"].ajouteJoueur(nouvJoueur)
+
+    # si le salon est plein, on peut maintenant commencer le jeu
+    if gDict["objJeu"].estPlein():
         commenceJeu()
+
 
 def trouverGagnant():
     global lettres, nbJouersConnectes

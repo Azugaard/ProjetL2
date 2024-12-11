@@ -13,6 +13,16 @@ username = "fish"
 rep = requests.get(pathConnectionHTTP)
 #print(rep.json())
 
+
+@sio.on("connected")
+def joindreJeux():
+    pseudo = ""
+    while not pseudo or len(pseudo) > 24:
+        pseudo = input("Entrez un pseudo pour joindre: ")
+    
+    sio.emit("inscrit", pseudo)
+
+
 # quand le serveur envoie des lettres choisis alleatoirement
 @sio.on("lettres")
 def on_Lettres(data):

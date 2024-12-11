@@ -25,6 +25,9 @@ class Joueur:
             return self._main.pop(i)
         return ""
     
+    def __str__(self):
+        return self._nom + ": " + str(self._main)
+    
 class Jeu(ABC):
     dictionnaire = set(open("dictMots.txt", "r").read().split("\n"))
     motLenMax = len(max(dictionnaire, key=lambda w: len(w)))
@@ -35,7 +38,7 @@ class Jeu(ABC):
 
         self._joueurs = []
     
-    def ajoutJoueur(self, j: Joueur) -> bool:
+    def ajouteJoueur(self, j: Joueur) -> bool:
         """
         Ajout un joueur si il y a de la place et si il n'y a personne avec le meme pseudo
         @param j: objet Joueur
@@ -61,6 +64,9 @@ class Jeu(ABC):
                 return True
         return False
     
+    def estPlein(self) -> bool:
+        return len(self._joueurs) == self._joueursMax
+
     def setJoueursMax(self, m: int):
         self._joueursMax = m
     
@@ -91,7 +97,7 @@ class LongWord(Jeu):
         super().__init__("Le Plus Long Mot", joueursMax)
         self._pointsJoueurs = {} # {pseudo: points}
     
-    def ajoutPtJoueur(self, pseudo: str, points: int):
+    def ajoutePtJoueur(self, pseudo: str, points: int):
         if pseudo in self._pointsJoueurs:
             self._pointsJoueurs[pseudo] += points
 
@@ -113,7 +119,7 @@ class LongWord(Jeu):
                 v2=random.choice(self.ALPHABET)
             return v2
         elif typelettre=='c':
-            c2=random.choice(self.CONSONNE)
+            c2=random.choice(self.ALPHABET)
             while c2 not in consonne:
                 c2=random.choice(self.ALPHABET)
             return c2
@@ -125,7 +131,7 @@ class LongWord(Jeu):
     def genereMot(self, nombreLettres):
         l=""
         for i in range(nombreLettres):
-            l.append(self.genereLettre(self.choice()))
+            l += self.genereLettre(self.choice())
         return l
 
     # MOTMAX : trouve le mot le plus long avec les lettres données
