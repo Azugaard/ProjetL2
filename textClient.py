@@ -17,12 +17,12 @@ rep = requests.get(pathConnectionHTTP)
 
 @sio.on("connected")
 def joindreJeux():
-    global username
-    # while not username or len(username) > 24:
-    #     username = input("Entrez un pseudo pour joindre: ")
-    # print(username)
-    #! THIS IS THROWING A socketio.exceptions.BadNamespaceError ERROR, I DON'T KNOW WHY
-    sio.emit("inscrit", username)
+
+    pseudo = ""
+    while len(pseudo) == 0:
+        pseudo = input("Entrez un pseudo pour joindre: ")
+
+    sio.emit("inscrit", pseudo)
 
 
 # quand le serveur envoie des lettres choisis alleatoirement

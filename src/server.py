@@ -63,19 +63,19 @@ def trouverGagnant():
     global gDict
     nbJouersConnectes = 0 # on reset le nombre de jouer
     lenMax = 0
-    ptsJoueurs = gDict["jeuObj"].getPtsJoueurs()
+    ptsJoueurs = gDict["objJeu"].getPtsJoueurs()
     ptsMax = max(ptsJoueurs.values())
     gagnants = []
     for user,pts in ptsJoueurs:
         if pts == ptsMax:
             gagnants.append(user)
     motOpt = lw.motMax(lettres)
-    socketio.emit("gagnants", {"gagnants" : gagnant, "motOpt" : motOpt})
+    socketio.emit("gagnants", {"gagnants" : gagnants, "motOpt" : motOpt})
 
 @socketio.on("tentative")
 def onTentative(data): # data est un dico de forme {user: str, tentative: str}
     global lettres
-    jeu = gDict["jeuObj"]
+    jeu = gDict["objJeu"]
     pseudo = data["user"]
     tentative = data["tentative"]
     #? shouldn't they just get 0 points if the word isn't valid (they failed to find a word)
