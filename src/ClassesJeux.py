@@ -23,11 +23,15 @@ class LongWord(Jeu):
     # def __init__(self):
     #     pass
 
+    # CHOICE : génère un "c" ou "v" pour GENERELETTRE
     def choice(self):
         l=["c","v"]
         c=random.choice(l)
         return c
 
+    # GENERELETTRE : génère une seule lettre par rapport à la
+    # demande voyelle/consonne (ici actuellement généré aléatoirement
+    # conformément au cahier des charges de la phase 1
     def genereLettre(self, typelettre):
         voyelle='AEIOUY'
         consonne='BCDFGHJKLMNPQRSTVWXZ' 
@@ -44,12 +48,15 @@ class LongWord(Jeu):
         '''else:
             print("Vous n'avez pas écrit ce qui était attendu") '''
 
-    def genereListeLettre(self, nombreLettres):
-        l=[]
-
+    # GENEREMOT : utilise nombreLettres fois GENERELETTRE pour
+    # creer un mot
+    def genereMot(self, nombreLettres):
+        l=""
         for i in range(nombreLettres):
             l.append(self.genereLettre(self.choice()))
-        
+        return l
+
+    # MOTMAX : trouve le mot le plus long avec les lettres données
     def motMax(self, lettres):
         sortie=''
         longueur=len(lettres)
@@ -67,10 +74,9 @@ class LongWord(Jeu):
             longueur -= 1
         return sortie
 
-    # verifie que les lettres correspondent et qu'il utilise
-    # pas trop de lettre et que le mot qu'il forme soit dans le
-    # dictionnaire
-    
+    # VERIFMOT : verifie que les lettres correspondent et qu'il 
+    # utilise pas trop de lettre et que le mot qu'il forme
+    # soit dans le dictionnaire
     def verifMot(self, mot, lettres):
         longueurLettres=len(lettres)
         longueurMot=len(mot)
@@ -85,7 +91,7 @@ class LongWord(Jeu):
             return False
         return True
 
-
+    # testing
 if __name__ == "__main__":
     lw=LongWord()
     print(lw.motMax('VOINEPIESQC'))
