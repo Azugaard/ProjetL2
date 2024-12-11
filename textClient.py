@@ -4,7 +4,8 @@ import socketio
 sio = socketio.Client()
 
 host = "http://localhost:8888"
-pathConnectionHTTP = host + "/terminal"
+pathConnectionHTTP = host + "/terminal/bievenue"
+username = ""
 
 # connection initial avec HTTP
 rep = requests.get(pathConnectionHTTP)
@@ -12,41 +13,47 @@ print(rep.json())
 
 # quand le serveur envoie des lettres choisis alleatoirement
 @sio.on("lettres")
-def on_lettres(data):
+def on_Lettres(data):
     lets = data["lettres"]
     # ? make the letters colorful
     print("Voici des lettres pour ce tour: ", end="")
     print(" ".join(lets))
 
     tent = input("Veuillez entrer votre tentative:")
-    sio.emit("tentative", tent)
+    sio.emit("tentative", {"tentative" : tent, "user" : username})
 
 # si le mot tenté par le jouer n'était pas valide
 @sio.on("retente")
-def on_retente():
+def onRetente():
     tent = input("""\
                 La tentative precedente n'était pas valide. 
                 Veuillez retenter un autre mot: 
                 """)
-    sio.emit("tentative", tent)
+    sio.emit("tentative", {"tentative" : tent, "user" : username})
 
 # evalution de la tentative d'un joeur
 @sio.on("resultat")
-def on_resultat(data):
+def onResultat(data):
     message = data["message"]
     print(message)
-    if "motOpt" in data.keys():
-        print("Le mot optimale etait ", data["motOpt"])
+
+@sio.on("gagnants")
+def onGagnants(data):
+    gagnants = data["gagnants"]
+    print("Le(s) gagnant(s) est / sont ", " ".join(gagnants))
+    print("Un mot optimale etait ", data["motOpt"])
     # demander si le jouer veut rejouer
     encore = input("Voulez-vous rejouer? (O)ui / (N)on: ").upper()
     while encore not in ("O", "N"):
         encore = input("Voulez-vous rejourer? (entrez O pour oui, N pour Non): ").upper()
     if encore == "O":
         sio.emit("encore")
+    else:
+        pass # kill script for now
 
 # test local
 @sio.on("got it")
-def on_gotit(data):
+def onGotIt(data):
     print(data)
 
 # connection avec socket.io

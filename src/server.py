@@ -5,7 +5,10 @@ app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 
 #! should set a session variable that keeps track of which game we are currently playing
-
+nbJouers = -1 # set pendant le demmarage de serveur
+nbJouersConnectes = 0
+motsTentes = []
+lettres = ""
 
 @app.route("/")
 def gameHubPage():
@@ -19,14 +22,52 @@ def longestWordPage():
 def messageBienvenueDuTerminal():
     return "Hello"
 
+def commenceJeu():
+    global lettres
+    lettres = lw.genereListeLettre(10)
+    socketio.emit("lettres", { "lettres" : lettres })
 
+# ! treat disconnect
 @socketio.on("connect")
-def helloWorld():
-    flio.emit("serverHelloWorld", "Hello World")
+def onConnect():
+    nbJouersConnectes += 1
+    if nbJouersConnectes == nbJouers:
+        commenceJeu()
+
+def trouverGagnant():
+    nbJouersConnectes = 0 # on reset le nombre de jouer
+    lenMax = 0
+    gagnants = []
+    for user, score in motsTentes:
+        if score == lenMax:
+            gagnants.append(user)
+        elif score > lenMax:
+            gagnant = [user]
+    motOpt = lw.motMax()
+    socketio.emit("gagnants", {"gagnants" : gagnant, "motOpt" : motOpt})
+
+@socketio.on("tentative")
+def onTentative(data): # data est un dico de forme {user: str, tentative: str}
+    username = data["user"]
+    tentative = data["tentative"]
+    if lw.estValide(tentative):
+        motsTentes[username] = tentative
+        formatStr = "Ce mot vaut {} points."
+        flio.emit("resultat" : {"message": formatStr.format(len(tentative))})
+        if len(motsTentes) == nbJouers:
+            trouverGagnant()
+    else:
+        flio.emit("retente")
+
+@socketio.on("encore")
+def onEncore():
+    nbJouersConnectes += 1
+    if nbJouersConnectes == nbJouers:
+        commenceJeu()
 
 """
 # Reponse a un utilisateur qui a fait un tentative de mote
-emit -> client "resultat": {message:str, motOpt:str (mot optimal)}
+emit -> client "resultat": {message:str}
 
 # Renvoi des lettres aleatoires des joueurs. Ils doivent faire un mot avec ces lettres
 emit -> client "lettres": [str...]
@@ -34,8 +75,14 @@ emit -> client "lettres": [str...]
 # Mot tentative du joueur
 client -> on "tentative": str
 
+# Si le mot tente n'est pas valide, on demande le jouer de retenter
+emit -> client "retente"
 
+# Pour annoncer a tout le monde le gagnant + mot optimale
+emit -> tous "gagnants": {"gagnants" : list de str, "motOpt" : str}
 
+# Pour dire a serveur qu'un jouer veut rejouer
+client -> on "encore"
 """
 
 
