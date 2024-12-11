@@ -124,15 +124,15 @@ class LongWord(Jeu):
 
     # MOTMAX : trouve le mot le plus long avec les lettres données
     def motMax(self, lettres):
+        lettres = lettres.upper()
         sortie=''
         longueur=len(lettres)
         # dictionnaire transformé en set pour faire les recherches plus vites
-        dictionnaire=set(open("dictMots.txt","r").read().split("\n"))
         t=False
         while (longueur > 0 and t==False):
             for comb in permutations(lettres,longueur):
                 comb=''.join(comb)
-                if comb in dictionnaire:
+                if comb in Jeu.dictionnaire:
                     sortie=comb
                     print(sortie)
                     t=True
@@ -143,7 +143,7 @@ class LongWord(Jeu):
     # VERIFMOT : verifie que les lettres correspondent et qu'il 
     # utilise pas trop de lettre et que le mot qu'il forme
     # soit dans le dictionnaire
-    def verifMot(self, mot, lettres):
+    def estValid(self, mot, lettres):
         longueurLettres=len(lettres)
         longueurMot=len(mot)
         while (longueurLettres>0):
@@ -152,12 +152,13 @@ class LongWord(Jeu):
                     return False
             lettres.pop(mot[i])
         longueur-=1
-        dictionnaire=set(open("ODS9.txt","r").read().split("\n"))
-        if mot not in dictionnaire: 
+        if mot not in Jeu.dictionnaire: 
             return False
         return True
 
     # testing
 if __name__ == "__main__":
     lw=LongWord()
-    print(lw.motMax('VOINEPIESQC'))
+    maxLen = len(max(Jeu.dictionnaire, key=lambda x: len(x)))
+    # print(maxLen)
+    assert len(lw.motMax("OSTFISNLNAOICNIhgqwpioh")) == maxLen, "Mot max ne correspond pas"
