@@ -1,4 +1,5 @@
 import flask as fl
+from flask import g as globVar
 import flask_socketio as flio
 from ClassesJeux import *
 
@@ -39,6 +40,7 @@ def onConnect():
         commenceJeu()
 
 def trouverGagnant():
+    global lettres, nbJouersConnectes
     nbJouersConnectes = 0 # on reset le nombre de jouer
     lenMax = 0
     gagnants = []
@@ -47,7 +49,7 @@ def trouverGagnant():
             gagnants.append(user)
         elif score > lenMax:
             gagnant = [user]
-    motOpt = lw.motMax()
+    motOpt = lw.motMax(lettres)
     socketio.emit("gagnants", {"gagnants" : gagnant, "motOpt" : motOpt})
 
 @socketio.on("tentative")
@@ -56,7 +58,7 @@ def onTentative(data): # data est un dico de forme {user: str, tentative: str}
     username = data["user"]
     tentative = data["tentative"]
     if lw.estValide(tentative, lettres):
-        motsTentes[username] = tentative
+        motsTentes[username] = len(tentative)
         formatStr = "Ce mot vaut {} points."
         flio.emit("resultat", {"message": formatStr.format(len(tentative))})
         if len(motsTentes) == nbJouers:
@@ -69,7 +71,9 @@ def onTentative(data): # data est un dico de forme {user: str, tentative: str}
 
 @socketio.on("encore")
 def onEncore():
+    global nbJouers, nbJouersConnectes
     nbJouersConnectes += 1
+    print("in ecnore", nbJouersConnectes)
     if nbJouersConnectes == nbJouers:
         commenceJeu()
 

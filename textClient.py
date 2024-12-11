@@ -7,7 +7,7 @@ sio = socketio.Client()
 
 host = "http://localhost:5000"
 pathConnectionHTTP = host + "/terminal/bienvenue"
-username = ""
+username = "fish"
 
 # connection initial avec HTTP
 rep = requests.get(pathConnectionHTTP)
@@ -53,7 +53,7 @@ def onGagnants(data):
     if encore == "O":
         sio.emit("encore")
     else:
-        sys.exit()
+        sio.shutdown()
 
 # test local
 @sio.on("got it")
