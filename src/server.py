@@ -66,7 +66,7 @@ def onEncore():
         commenceJeu()
 
 """
-# Reponse a un utilisateur qui a fait un tentative de mote
+# Reponse a un utilisateur qui a fait un tentative de mot
 emit -> client "resultat": {message:str}
 
 # Renvoi des lettres aleatoires des joueurs. Ils doivent faire un mot avec ces lettres

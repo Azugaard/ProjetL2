@@ -1,10 +1,12 @@
 import requests
 import socketio
+from termcolor import colored
+import sys
 
 sio = socketio.Client()
 
 host = "http://localhost:8888"
-pathConnectionHTTP = host + "/terminal/bievenue"
+pathConnectionHTTP = host + "/terminal/bienvenue"
 username = ""
 
 # connection initial avec HTTP
@@ -15,10 +17,9 @@ print(rep.json())
 @sio.on("lettres")
 def on_Lettres(data):
     lets = data["lettres"]
-    # ? make the letters colorful
+    # ? make the letters colorful 
     print("Voici des lettres pour ce tour: ", end="")
-    print(" ".join(lets))
-
+    print(colored(" ".join(lets)),"red")
     tent = input("Veuillez entrer votre tentative:")
     sio.emit("tentative", {"tentative" : tent, "user" : username})
 
@@ -45,11 +46,11 @@ def onGagnants(data):
     # demander si le jouer veut rejouer
     encore = input("Voulez-vous rejouer? (O)ui / (N)on: ").upper()
     while encore not in ("O", "N"):
-        encore = input("Voulez-vous rejourer? (entrez O pour oui, N pour Non): ").upper()
+        encore = input("Voulez-vous rejouer? (entrez O pour oui, N pour Non): ").upper()
     if encore == "O":
         sio.emit("encore")
     else:
-        pass # kill script for now
+        sys.exit()
 
 # test local
 @sio.on("got it")

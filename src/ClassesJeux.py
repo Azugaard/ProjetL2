@@ -38,7 +38,7 @@ class Jeu(ABC):
         """
         Ajout un joueur si il y a de la place et si il n'y a personne avec le meme pseudo
         @param j: objet Joueur
-        @returns boolean si le joueur a etait ajoute ou non
+        @returns boolean si le joueur a été ajouté ou non
         """
         # si il y a deja quelqu'un avec le meme pseudo
         dejaPresent = any([j.getNom().lower() == jj.getNom().lower() for jj in self._joueurs])
@@ -52,7 +52,7 @@ class Jeu(ABC):
         """
         Ajoute un utilisateur dependant de son pseudo
         @param pseudo: str le pseudo du joueur
-        @returns boolean si il a etait enleve ou non
+        @returns boolean si il a été enlevé ou non
         """
         for i in range(len(self._joueurs)):
             if self._joueurs[i].getNom() == pseudo:
