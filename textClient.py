@@ -11,7 +11,6 @@ username = "fish"
 
 @sio.on("connected")
 def joindreJeux():
-
     pseudo = ""
     while len(pseudo) == 0:
         pseudo = input("Entrez un pseudo pour rejoindre la partie: ")
@@ -57,15 +56,11 @@ def onGagnants(data):
     while encore not in ("O", "N"):
         encore = input("Voulez-vous rejouer? (entrez O pour oui, N pour Non): ").upper()
     if encore == "O":
-        sio.emit("encore")
+        sio.emit("encore", username)
     else:
-        sio.shutdown() # il faut arreter la connection socket pour pouvoir exit
+        sio.emit("sortieJouer")
+        sio.shutdown() # il faut arreter la connection socket pour pouvoir terminer le script
         sys.exit()
-
-# test local
-@sio.on("got it")
-def onGotIt(data):
-    print(data)
 
 # connection avec socket.io
 sio.connect(host)
