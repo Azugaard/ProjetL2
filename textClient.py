@@ -20,12 +20,12 @@ def joindreJeux():
 
     pseudo = ""
     while len(pseudo) == 0:
-        pseudo = input("Entrez un pseudo pour joindre: ")
+        pseudo = input("Entrez un pseudo pour rejoindre la partie: ")
 
     sio.emit("inscrit", pseudo)
 
 
-# quand le serveur envoie des lettres choisis alleatoirement
+# quand le serveur envoie des lettres choisis aleatoirement
 @sio.on("lettres")
 def on_Lettres(data):
     def timeout(d):

@@ -176,7 +176,7 @@ class LongWord(Jeu):
     # creer un mot
     def genereMot(self, nombreLettres: int) -> str:
         l=""
-        # il fault 2 voyelles minimum d'apres nouveaux specifications
+        # il faut 2 voyelles minimum d'apres nouveaux specifications
         l += self.genereLettre("v")
         l += self.genereLettre("v")
         for i in range(nombreLettres-2):
