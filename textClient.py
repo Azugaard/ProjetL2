@@ -6,32 +6,35 @@ sio = socketio.Client()
 
 host = "http://localhost:5000"
 global username
-username = "fish"
 
 @sio.on("connected")
 def joindreJeux():
+    global username
 
-    pseudo = ""
-    while len(pseudo) == 0:
-        pseudo = input("Entrez un pseudo pour rejoindre la partie: ")
+    username = ""
+    while len(username) == 0:
+        username = input("Entrez un pseudo pour rejoindre la partie: ")
 
-    sio.emit("inscrit", pseudo)
+    sio.emit("inscrit", username)
 
 
 # quand le serveur envoie des lettres choisis aleatoirement
 @sio.on("lettres")
 def on_Lettres(data):
+    TIME_LIMIT = 10
+
     def timeout(d):
         d[0]=False
         print("\nTemps écoulé!")
+
     lets = data["lettres"]
     # ? make the letters colorful 
-    print("Voici des lettres pour ce tour: ", end="")
+    print("\nVoici des lettres pour ce tour: ", end="")
     print(" ".join(lets))
-    droit=[True]
-    t=Timer(15, timeout, [droit])
+    droit = [True]
+    t = Timer(TIME_LIMIT, timeout, [droit])
+    print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
     t.start()
-    print("Vous avez 40 secondes pour trouver une réponse.")
     tent = input("Veuillez entrer votre tentative: ")
     t.cancel()
     if droit[0]==True:
@@ -48,15 +51,22 @@ def onResultat(data):
 
 @sio.on("gagnants")
 def onGagnants(data):
+    global username
     gagnants = data["gagnants"]
-    print("Le(s) gagnant(s) est / sont ", " ".join(gagnants))
+    print("") # retour a la ligne
+    if not gagnants:
+        print("Il n'y a aucun gagnant!")
+    else:
+        print("Le(s) gagnant(s) est / sont ", " ".join(gagnants))
+
     print("Un mot optimale etait ", data["motOpt"])
+    print("")
     # demander si le jouer veut rejouer
     encore = input("Voulez-vous rejouer? (O)ui / (N)on: ").upper()
     while encore not in ("O", "N"):
         encore = input("Voulez-vous rejouer? (entrez O pour oui, N pour Non): ").upper()
     if encore == "O":
-        sio.emit("encore")
+        sio.emit("encore", username)
     else:
         sio.shutdown() # il faut arreter la connection socket pour pouvoir exit
         sys.exit()

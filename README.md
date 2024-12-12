@@ -31,6 +31,8 @@
 - [x] Plusieurs evenements qui recoivent les donnees envoyees par les serveur et / ou envoient envoient des donnes au serveur (Ema)
 - [x] Possibilite de rejouer apres la fin d'un tour - si le jouer ne veut pas, sa connection socket est fermee est le script client termine (Ema) 
 - [x] Timer limite pour donner mot reponse (Maxime)
+- [x] Bon fonctionnement du jeu entre client et serveur
+- [ ] Coloration des messages (si possible)
 
 ## Classes Python
 

@@ -26,7 +26,7 @@ def servePageMPL(filepath):
 def commenceJeu():
     global lettres
     print("jeu commenceeeee")
-    lettres = gDict["objJeu"].genereMot(10) ### on choisi la longueur max des mots
+    lettres = gDict["objJeu"].genereMot(10) # on choisi la longueur max des mots
     socketio.emit("lettres", { "lettres" : lettres })
 
 # ! treat disconnect
@@ -58,15 +58,17 @@ def joueurInscrit(pseudo):
 
 def trouverGagnant():
     global gDict
-    nbJouersConnectes = 0 # on reset le nombre de jouer
-    lenMax = 0
+
+    # on recuper la dictionnaire de points de tout les joueurs
     ptsJoueurs = gDict["objJeu"].getPtsJoueurs()
     ptsMax = max(ptsJoueurs.values())
     gagnants = []
-    for user,pts in ptsJoueurs:
-        if pts == ptsMax:
-            gagnants.append(user)
-    motOpt = lw.motMax(lettres)
+    if ptsMax > 0:
+        for user,pts in ptsJoueurs.items():
+            if pts == ptsMax:
+                gagnants.append(user)
+    motOpt = gDict["objJeu"].motMax(lettres)
+    gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     socketio.emit("gagnants", {"gagnants" : gagnants, "motOpt" : motOpt})
 
 @socketio.on("tentative")
@@ -75,18 +77,23 @@ def onTentative(data): # data est un dico de forme {user: str, tentative: str}
     jeu = gDict["objJeu"]
     pseudo = data["user"]
     tentative = data["tentative"]
-    if jeu.estValide(tentative, lettres):
+    motEstValide = len(tentative) > 0 and jeu.estValide(tentative, lettres)
+    if motEstValide:
         pts = len(tentative)
         jeu.ajoutePtJoueur(pseudo, pts)
-        formatStr = "Ce mot vaut {} points."
+        print(jeu.getPtsJoueurs())
+        formatStr = "MOT VALIDE: {} Points!!"
         flio.emit("resultat", {"message": formatStr.format(pts)})
     else:
-        jeu.ajoutePtJouer(pseudo, 0)
-        flio.emit("resultat", {"message": "Mot non valide. Vous ne gagnez aucun point cette manche."})
+        jeu.ajoutePtJoueur(pseudo, 0)
+        flio.emit("resultat", {"message": "MOT INVALIDE: 0 Points!!"})
+    
+    print(f"* {pseudo} A TENTE {tentative}: {'VALIDE' if motEstValide else 'INVALIDE'} *")
     
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
     if jeu.numTentatives() == jeu.getJoueursMax():
-            trouverGagnant()
+        print("* TOUT LE MONDE A JOUE, RECHERGHE DE GAGNANT *")
+        trouverGagnant()
 
 @socketio.on("encore")
 def onEncore(pseudo):
@@ -94,6 +101,7 @@ def onEncore(pseudo):
     jeu = gDict["objJeu"]
     jeu.ajouteJoueur(Joueur(pseudo))
     print("in encore", jeu.getNumJoueurs())
+    flio.emit("resultat", {"message": "En attente d'autre joueurs!"})
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
         commenceJeu()
 
