@@ -45,10 +45,6 @@ def onConnect():
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
 
-    # nbJouersConnectes += 1
-    # if nbJouersConnectes == nbJouers:
-    #     commenceJeu()
-
 @socketio.on("inscrit")
 def joueurInscrit(pseudo):
     global gDict
@@ -82,19 +78,18 @@ def onTentative(data): # data est un dico de forme {user: str, tentative: str}
     jeu = gDict["objJeu"]
     pseudo = data["user"]
     tentative = data["tentative"]
-    #? shouldn't they just get 0 points if the word isn't valid (they failed to find a word)
-    #? here we give them another chance
     if jeu.estValide(tentative, lettres):
-        jeu.ajoutePtJoueur(pseudo, len(tentative))
+        pts = len(tentative)
+        jeu.ajoutePtJoueur(pseudo, pts)
         formatStr = "Ce mot vaut {} points."
-        flio.emit("resultat", {"message": formatStr.format(len(tentative))})
-        if jeu.numTentatives() == jeu.getJoueursMax():
-            trouverGagnant()
+        flio.emit("resultat", {"message": formatStr.format(pts)})
     else:
-        tent = input("""\
-            La tentative precedente n'était pas valide. 
-            Vous ne gagnez aucun point cette manche.
-            """)
+        jeu.ajoutePtJouer(pseudo, 0)
+        flio.emit("resultat", {"message": "Mot non valide. Vous ne gagnez aucun point cette manche."})
+    
+    # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
+    if jeu.numTentatives() == jeu.getJoueursMax():
+            trouverGagnant()
 
 @socketio.on("encore")
 def onEncore(pseudo):
@@ -105,18 +100,21 @@ def onEncore(pseudo):
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
         commenceJeu()
 
-"""
-# Reponse a un utilisateur qui a fait un tentative de mot
-emit -> client "resultat": {message:str}
+""" socket events guide
+# Confirmation de connection d'un client
+emit -> client "connected"
+
+# Client s'incrit (dit son pseudo au serveur)
+client -> on "inscrit": str (pseudo)
 
 # Renvoi des lettres aleatoires des joueurs. Ils doivent faire un mot avec ces lettres
-emit -> client "lettres": [str...]
+emit -> client "lettres": {lettres: [str...]}
 
 # Mot tentative du joueur
-client -> on "tentative": str
+client -> on "tentative": {username: str, tentative: str}
 
-# Si le mot tente n'est pas valide, on demande le jouer de retenter
-emit -> client "retente"
+# Reponse a un utilisateur qui a fait un tentative de mot
+emit -> client "resultat": {message:str}
 
 # Pour annoncer a tout le monde le gagnant + mot optimale
 emit -> tous "gagnants": {"gagnants" : list de str, "motOpt" : str}

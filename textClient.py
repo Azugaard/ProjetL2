@@ -65,7 +65,8 @@ def onGagnants(data):
     if encore == "O":
         sio.emit("encore")
     else:
-        sio.shutdown()
+        sio.shutdown() # il faut arreter la connection socket pour pouvoir exit
+        sys.exit()
 
 # test local
 @sio.on("got it")
