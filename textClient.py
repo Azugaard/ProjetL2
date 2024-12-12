@@ -1,5 +1,5 @@
 import socketio
-import sys
+import sys, os
 from threading import Timer
 import pystyle
 from pystyle import Colors, Colorate
@@ -7,6 +7,9 @@ sio = socketio.Client()
 
 host = "http://localhost:5000"
 global username
+
+def clear():
+    os.system("cls" if os.name == "nt" else "clear")
 
 @sio.on("connected")
 def joindreJeux():
@@ -22,6 +25,7 @@ def joindreJeux():
 # quand le serveur envoie des lettres choisis aleatoirement
 @sio.on("lettres")
 def on_Lettres(data):
+    clear()
     TIME_LIMIT = 10
 
     def timeout(d):
