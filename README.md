@@ -47,6 +47,8 @@
 - [ ] Paramettre de la taille de tirage
 - [ ] Chaque joueur peut choisire un apres l'autre un consonne ou un voyelle justqu'a la taille du tirage max
 - [ ] Un joueur (n'importe lequel) peut initier le jeu
+- [ ] Permettre a un utilisateur de se deconnecter avec ctrl+C
+- [ ] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein 
 
 (phase 3)
 - [ ] Chaque lettre rapporte des points differentes

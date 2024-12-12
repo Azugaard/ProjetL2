@@ -31,23 +31,29 @@ def commenceJeu():
 @socketio.on("connect")
 def onConnect():
     global gDict
-    # une fois une connection, si ill n'y a pas un jeu initie deja, on en cree un
+    # une fois une connection, si il n'y a pas un jeu initie deja, on en cree un
     print("* CONNECTION D'UN CLIENT *")
     if gDict["objJeu"] is None:
         print("* INITIATION DU OBJET DE JEU *")
-        gDict["objJeu"] = LongWord(2) ## ici on peu changer le nombre de jouers max
-    
+        gDict["objJeu"] = LongWord(1) ## ici on peu changer le nombre de jouers max
+        
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
+
 
 @socketio.on("inscrit")
 def joueurInscrit(data: str):
     global gDict
+    if gDict["objJeu"].estPlein():
+        flio.emit("echecInscription", 
+                {"raison": "Impossible de joindre le jeu, le salon est plein."})
+        return
     socketId = fl.request.sid
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
     nouvJoueur = Joueur(data, socketId)
     gDict["objJeu"].ajouteJoueur(nouvJoueur)
     print(f"* UTILISATEUR {data} INSCRIT *")
+    flio.emit("reussitInscription")
 
     # si le salon est plein, on peut maintenant commencer le jeu
     if gDict["objJeu"].estPlein():
@@ -91,7 +97,7 @@ def onTentative(data): #* data est un dico de forme {user: str, tentative: str}
     print(f"* {pseudo} A TENTE \"{tentative}\": {'VALIDE' if motEstValide else 'INVALIDE'} *")
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
     if jeu.numTentatives() == jeu.getJoueursMax():
-        print("* TOUT LE MONDE A JOUE, RECHERGHE DE GAGNANT *")
+        print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
         trouverGagnant()
 
 @socketio.on("encore")

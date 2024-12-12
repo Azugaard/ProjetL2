@@ -7,7 +7,8 @@ from pystyle import Colors, Colorate
 sio = socketio.Client()
 
 host = "http://localhost:5000"
-global username
+global username, estSpectateur
+estSpectateur = True
 
 def clear():
     os.system("cls" if os.name == "nt" else "clear")
@@ -22,6 +23,16 @@ def joindreJeux():
 
     sio.emit("inscrit", username)
 
+@sio.on("reussitInscription")
+def onReussit():
+    global estSpectateur
+    estSpectateur = False
+
+# si le salon est plein, l'utilisateur peut quand meme regarder comme spectateur
+@sio.on("echecInscription")
+def onEchec(data):
+    print(data["raison"])
+    print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
 
 # quand le serveur envoie des lettres choisis aleatoirement
 @sio.on("lettres")
@@ -34,6 +45,7 @@ def on_Lettres(data):
         global timeOut
         timeOut = True
         print("\n\nTemps écoulé!")
+        # the focus has to be on the terminal for this to work
         keyboard.press("enter") # pour ne pas etre bloque sur l'input
     
     lets = data["lettres"]
@@ -41,6 +53,9 @@ def on_Lettres(data):
     print("\nVoici des lettres polur ce tour: ", end="")
     print(" ".join(lets))
     
+    if estSpectateur == True:
+        return
+
     print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
     t=Timer(TIME_LIMIT, onTimeOut)
     t.start()
@@ -73,6 +88,11 @@ def onGagnants(data):
 
     print("Un mot optimale etait ", data["motOpt"])
     print("")
+
+    print("estSpect",estSpectateur)
+    if estSpectateur == True: 
+        return
+
     # demander si le jouer veut rejouer
     encore = input("Voulez-vous rejouer? (O)ui / (N)on: ").upper()
     while encore not in ("O", "N"):
