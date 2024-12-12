@@ -1,6 +1,7 @@
 import socketio
 import sys
 from threading import Timer
+import keyboard
 import pystyle
 from pystyle import Colors, Colorate
 sio = socketio.Client()
@@ -21,20 +22,26 @@ def joindreJeux():
 # quand le serveur envoie des lettres choisis aleatoirement
 @sio.on("lettres")
 def on_Lettres(data):
-    def timeout(d):
-        d[0]=False
-        print("\nTemps écoulé!")
+    timeOut = False
+    def onTimeOut():
+        global timeOut
+        timeOut = True
+        print("\n\nTemps écoulé!")
+        keyboard.press("enter") # pour ne pas etre bloque sur l'input
+    
     lets = data["lettres"]
     # ? make the letters colorful 
+    print("------------------------")
     print("Voici des lettres pour ce tour: ", end="")
     print(" ".join(lets))
-    droit=[True]
-    t=Timer(15, timeout, [droit])
-    t.start()
+    
     print("Vous avez 40 secondes pour trouver une réponse.")
+    t=Timer(15, onTimeOut)
+    t.start()
+    
     tent = input("Veuillez entrer votre tentative: ")
-    t.cancel()
-    if droit[0]==True:
+    t.cancel() # timer est arreter si le joueur arrive a tente un mots dans le delai
+    if not timeOut:
         sio.emit("tentative", {"tentative" : tent, "user" : username})
     else:
         print("Tentative non acceptée car le temps est écoulé.")
