@@ -1,25 +1,27 @@
 import flask as fl
+import os
 import flask_socketio as flio
 from ClassesJeux import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
-
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
 gDict = {"objJeu": None}
+
+app.config["HOME_DIR"] = os.path.dirname(__file__)
 nbJouers = 1 # set pendant le demmarage de serveur
 lettres = ""
 # lw = LongWord()
 
 @app.route("/")
 def longestWordPage():
-    return fl.send_file("mpl/template/motlepluslongjeu.html")
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "mpl/template/motlepluslongjeu.html"))
 
 
 @app.route("/MotPlusLong/script/<path:filepath>")
 def servePageMPL(filepath: str):
-    return fl.send_from_directory("mpl/script/", filepath)
+    return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "mpl/script/"), filepath)
 
 def commenceJeu():
     global lettres

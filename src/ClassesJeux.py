@@ -1,4 +1,4 @@
-import random, json
+import random, json, os
 from itertools import permutations
 from abc import ABC, abstractmethod
 
@@ -45,7 +45,7 @@ class Joueur:
     
 class Jeu(ABC):
     # attributes statiques de Class
-    dictionnaire = set(open("dictMots.txt", "r").read().split("\n"))
+    dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
     motLenMax = len(max(dictionnaire, key=lambda w: len(w)))
     
     def __init__(self, nomDuJeu: str, joueursMax: int = 1):
