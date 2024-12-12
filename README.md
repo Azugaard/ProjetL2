@@ -12,8 +12,8 @@
 - [ ] Deplacer la liste des lettres dans la classe LongWord au lieux de l'avoir comme varaible global dans le serveur (Thor)
 - [ ] Stockage des donnees dans un variable globale pour utiliser des informations entres evenements socket (il marche, mais je suis toujours pas trop content avec)
 - [x] Traiter la deconnection d'un jouer (Ema)
-- [ ] Si le salon est plein, on ne peut plus se connecter 
-- [ ] Choisir le nombre de jouers au lancement du serveur (Ema)
+- [x] Si le salon est plein, on ne peut plus se connecter 
+- [x] Choisir le nombre de jouers au lancement du serveur (Ema)
 
 ## Client
 

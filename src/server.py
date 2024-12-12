@@ -1,5 +1,5 @@
 import flask as fl
-import os
+import os, sys
 import flask_socketio as flio
 from ClassesJeux import *
 
@@ -35,7 +35,7 @@ def onConnect():
     print("* CONNECTION D'UN CLIENT *")
     if gDict["objJeu"] is None:
         print("* INITIATION DU OBJET DE JEU *")
-        gDict["objJeu"] = LongWord(1) ## ici on peu changer le nombre de jouers max
+        gDict["objJeu"] = LongWord(int(sys.argv[1])) ## ici on peu changer le nombre de jouers max
         
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
@@ -148,4 +148,8 @@ client -> on "sortieJouer": str (son pseudo)
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 2: # nombreMax de joueurs pas specifie
+        print("Format inattendu de commande de lancement du serveur")
+        print(f"Format attendu: python {sys.argv[0]} <nombre max de joueurs>")
+        sys.exit()
     socketio.run(app, port=5000, debug=True)
