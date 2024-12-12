@@ -33,7 +33,7 @@ def onConnect():
     print("* CONNECTION D'UN CLIENT *")
     if gDict["objJeu"] is None:
         print("* INITIATION DU OBJET DE JEU *")
-        gDict["objJeu"] = LongWord(1) ## ici on peu changer le nombre de jouers max
+        gDict["objJeu"] = LongWord(2) ## ici on peu changer le nombre de jouers max
     
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
@@ -78,11 +78,11 @@ def onTentative(data): # data est un dico de forme {user: str, tentative: str}
     if motEstValide:
         pts = len(tentative)
         jeu.ajoutePtJoueur(pseudo, pts)
-        print(jeu.getPtsJoueurs())
+        # print(jeu.getPtsJoueurs())
         formatStr = "MOT VALIDE: {} Points!!"
         flio.emit("resultat", {"message": formatStr.format(pts)})
     else:
-        jeu.ajoutePtJoueuur(pseudo, 0)
+        jeu.ajoutePtJoueur(pseudo, 0)
         flio.emit("resultat", {"message": "MOT INVALIDE: 0 Points!!"})
     
     print(f"* {pseudo} A TENTE {tentative}: {'VALIDE' if motEstValide else 'INVALIDE'} *")
