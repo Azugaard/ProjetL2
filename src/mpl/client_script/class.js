@@ -37,10 +37,3 @@ class PlateauDeJeu{
     }
 }
 
-
-
-
-
-const CARTES = document.getElementById("cartes");
-const PLATEAU = document.getElementById("plateau");
-
