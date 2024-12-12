@@ -9,6 +9,7 @@
 - [x] Definitions de evenements socket point communiquer avec les clients
 - [x] Mis en place de quelques routes flask pour envoyer des donnes/pages au clients (Thor)
 - [x] Import et utilisation des classes python dans le serveur pour les Jeux (Thor)
+- [ ] Deplacer la liste des lettres dans la classe LongWord au lieux de l'avoir comme varaible global dans le serveur (Thor)
 - [ ] Stockage des donnees dans un variable globale pour utiliser des informations entres evenements socket (il marche, mais je suis toujours pas trop content avec)
 - [ ] Traiter la deconnection d'un jouer (Ema)
 - [ ] Si le salon est plein, on ne peut plus se connecter 

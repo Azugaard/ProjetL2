@@ -18,7 +18,7 @@ def longestWordPage():
 
 
 @app.route("/MotPlusLong/script/<path:filepath>")
-def servePageMPL(filepath):
+def servePageMPL(filepath: str):
     return fl.send_from_directory("mpl/script/", filepath)
 
 def commenceJeu():
@@ -39,7 +39,7 @@ def onConnect():
     flio.emit("connected")
 
 @socketio.on("inscrit")
-def joueurInscrit(data):
+def joueurInscrit(data: str):
     global gDict
     socketId = fl.request.sid
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
@@ -69,7 +69,7 @@ def trouverGagnant():
     socketio.emit("gagnants", {"gagnants" : gagnants, "motOpt" : motOpt})
 
 @socketio.on("tentative")
-def onTentative(data): # data est un dico de forme {user: str, tentative: str}
+def onTentative(data): #* data est un dico de forme {user: str, tentative: str}
     global lettres
     jeu = gDict["objJeu"]
     pseudo = data["user"]
@@ -92,7 +92,7 @@ def onTentative(data): # data est un dico de forme {user: str, tentative: str}
         trouverGagnant()
 
 @socketio.on("encore")
-def onEncore(pseudo):
+def onEncore(pseudo: str):
     global gDict
     jeu = gDict["objJeu"]
     jeu.ajouteJoueur(Joueur(fl.request.sid, pseudo))
