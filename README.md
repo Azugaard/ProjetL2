@@ -19,12 +19,22 @@
 
 ### Web
 
+- [ ] Une fois fonctionnel, changer le style pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
+
+### Plus Long Mot
 - [x] Creation du squelette html
 - [x] Habillage avec Tailwind du site et creation des containeurs
 - [x] Creation du modele basique d'affichage des cartes
 - [x] Classe JS des objets des cartes et plateaux de carte fait
 - [ ] Lier les objets graphiques avec les objets metiers {Khalil,maxime}
 - [ ] Faire les evenements sockets pour le fonctionnement du jeu
+
+### Opti'Mot
+
+- [ ] Client graphique qui fonctionne (sans deplacement mots et cartes action)
+- [ ] Ajout deplacement de lettres
+- [ ] Ajout Cartes Action
+- [ ] Ajout 
 
 ### Text
 
@@ -34,6 +44,14 @@
 - [x] Timer limite pour donner mot reponse (Maxime)
 - [x] Bon fonctionnement du jeu entre client et serveur
 - [ ] Coloration des messages (si possible)
+- [ ] Paramettre de la taille de tirage
+- [ ] Chaque joueur peut choisire un apres l'autre un consonne ou un voyelle justqu'a la taille du tirage max
+- [ ] Un joueur (n'importe le  quelle) peut initier le jeu
+
+(phase 3)
+- [ ] Chaque lettre rapporte des points differentes
+- [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres
+- [ ] Ajoute de langues Anglais est slovak?
 
 ## Classes Python
 
