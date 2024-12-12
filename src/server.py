@@ -18,9 +18,6 @@ lettres = ""
 def longestWordPage():
     return fl.send_file("mpl/template/motlepluslongjeu.html")
 
-@app.route("/terminal/bienvenue")
-def messageBienvenueDuTerminal():
-    return "Hello"
 
 @app.route("/MotPlusLong/script/<path:filepath>")
 def servePageMPL(filepath):
