@@ -11,7 +11,7 @@
 - [x] Import et utilisation des classes python dans le serveur pour les Jeux (Thor)
 - [ ] Deplacer la liste des lettres dans la classe LongWord au lieux de l'avoir comme varaible global dans le serveur (Thor)
 - [ ] Stockage des donnees dans un variable globale pour utiliser des informations entres evenements socket (il marche, mais je suis toujours pas trop content avec)
-- [ ] Traiter la deconnection d'un jouer (Ema)
+- [x] Traiter la deconnection d'un jouer (Ema)
 - [ ] Si le salon est plein, on ne peut plus se connecter 
 - [ ] Choisir le nombre de jouers au lancement du serveur (Ema)
 
@@ -46,7 +46,7 @@
 - [ ] Coloration des messages (si possible)
 - [ ] Paramettre de la taille de tirage
 - [ ] Chaque joueur peut choisire un apres l'autre un consonne ou un voyelle justqu'a la taille du tirage max
-- [ ] Un joueur (n'importe le  quelle) peut initier le jeu
+- [ ] Un joueur (n'importe lequel) peut initier le jeu
 
 (phase 3)
 - [ ] Chaque lettre rapporte des points differentes

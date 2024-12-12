@@ -38,8 +38,7 @@ def on_Lettres(data):
     
     lets = data["lettres"]
     # ? make the letters colorful 
-    print("------------------------")
-    print("\nVoici des lettres pour ce tour: ", end="")
+    print("\nVoici des lettres polur ce tour: ", end="")
     print(" ".join(lets))
     
     print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
