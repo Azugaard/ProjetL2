@@ -20,7 +20,7 @@ to complete...
 - [x] Habillage avec Tailwind du site et creation des containeurs
 - [x] Creation du modele basique d'affichage des cartes
 - [x] Classe JS des objets des cartes et plateaux de carte fait
-- [ ] Lier les objets graphiques avec les objets metiers
+- [ ] Lier les objets graphiques avec les objets metiers {Khalil,maxime}
 - [ ] Faire les evenements sockets pour le fonctionnement du jeu
 
 ### Text
