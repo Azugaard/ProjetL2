@@ -12,6 +12,7 @@
 - [ ] Stockage des donnees dans un variable globale pour utiliser des informations entres evenements socket (il marche, mais je suis toujours pas trop content avec)
 - [ ] Traiter la deconnection d'un jouer (Ema)
 - [ ] Si le salon est plein, on ne peut plus se connecter 
+- [ ] Choisir le nombre de jouers au lancement du serveur (Ema)
 
 ## Client
 
