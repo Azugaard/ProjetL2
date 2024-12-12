@@ -144,7 +144,7 @@ class LongWord(Jeu):
         
     def resetJeu(self):
         self._pointsJoueurs = {}
-        self._joueurs = {}
+        self._joueurs = []
 
     # CHOICE : génère un "c" ou "v" pour GENERELETTRE
     def choice(self) -> str:

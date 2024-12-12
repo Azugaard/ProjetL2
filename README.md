@@ -9,6 +9,7 @@
 - [x] Definitions de evenements socket point communiquer avec les clients
 - [x] Mis en place de quelques routes flask pour envoyer des donnes/pages au clients (Thor)
 - [x] Import et utilisation des classes python dans le serveur pour les Jeux (Thor)
+- [ ] Deplacer la liste des lettres dans la classe LongWord au lieux de l'avoir comme varaible global dans le serveur (Thor)
 - [ ] Stockage des donnees dans un variable globale pour utiliser des informations entres evenements socket (il marche, mais je suis toujours pas trop content avec)
 - [ ] Traiter la deconnection d'un jouer (Ema)
 - [ ] Si le salon est plein, on ne peut plus se connecter 
@@ -18,6 +19,9 @@
 
 ### Web
 
+- [ ] Une fois fonctionnel, changer le style pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
+
+### Plus Long Mot
 - [x] Creation du squelette html
 - [x] Habillage avec Tailwind du site et creation des containeurs
 - [x] Creation du modele basique d'affichage des cartes
@@ -25,12 +29,29 @@
 - [ ] Lier les objets graphiques avec les objets metiers {Khalil,maxime}
 - [ ] Faire les evenements sockets pour le fonctionnement du jeu
 
+### Opti'Mot
+
+- [ ] Client graphique qui fonctionne (sans deplacement mots et cartes action)
+- [ ] Ajout deplacement de lettres
+- [ ] Ajout Cartes Action
+- [ ] Ajout 
+
 ### Text
 
 - [x] Connection socket.io pour communiquer avec le serveur (Ema)
 - [x] Plusieurs evenements qui recoivent les donnees envoyees par les serveur et / ou envoient envoient des donnes au serveur (Ema)
 - [x] Possibilite de rejouer apres la fin d'un tour - si le jouer ne veut pas, sa connection socket est fermee est le script client termine (Ema) 
 - [x] Timer limite pour donner mot reponse (Maxime)
+- [x] Bon fonctionnement du jeu entre client et serveur
+- [ ] Coloration des messages (si possible)
+- [ ] Paramettre de la taille de tirage
+- [ ] Chaque joueur peut choisire un apres l'autre un consonne ou un voyelle justqu'a la taille du tirage max
+- [ ] Un joueur (n'importe le  quelle) peut initier le jeu
+
+(phase 3)
+- [ ] Chaque lettre rapporte des points differentes
+- [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres
+- [ ] Ajoute de langues Anglais est slovak?
 
 ## Classes Python
 

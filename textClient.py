@@ -1,5 +1,5 @@
 import socketio
-import sys
+import sys, os
 from threading import Timer
 import keyboard
 import pystyle
@@ -8,21 +8,28 @@ sio = socketio.Client()
 
 host = "http://localhost:5000"
 global username
-username = "fish"
+
+def clear():
+    os.system("cls" if os.name == "nt" else "clear")
 
 @sio.on("connected")
 def joindreJeux():
-    pseudo = ""
-    while len(pseudo) == 0:
-        pseudo = input("Entrez un pseudo pour rejoindre la partie: ")
+    global username
 
-    sio.emit("inscrit", pseudo)
+    username = ""
+    while len(username) == 0:
+        username = input("Entrez un pseudo pour rejoindre la partie: ")
+
+    sio.emit("inscrit", username)
 
 
 # quand le serveur envoie des lettres choisis aleatoirement
 @sio.on("lettres")
 def on_Lettres(data):
+    clear()
+    TIME_LIMIT = 10
     timeOut = False
+    
     def onTimeOut():
         global timeOut
         timeOut = True
@@ -32,15 +39,15 @@ def on_Lettres(data):
     lets = data["lettres"]
     # ? make the letters colorful 
     print("------------------------")
-    print("Voici des lettres pour ce tour: ", end="")
+    print("\nVoici des lettres pour ce tour: ", end="")
     print(" ".join(lets))
     
-    print("Vous avez 40 secondes pour trouver une réponse.")
-    t=Timer(15, onTimeOut)
+    print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
+    t=Timer(TIME_LIMIT, onTimeOut)
     t.start()
-    
     tent = input("Veuillez entrer votre tentative: ")
     t.cancel() # timer est arreter si le joueur arrive a tente un mots dans le delai
+    
     if not timeOut:
         sio.emit("tentative", {"tentative" : tent, "user" : username})
     else:
@@ -55,9 +62,16 @@ def onResultat(data):
 
 @sio.on("gagnants")
 def onGagnants(data):
+    global username
     gagnants = data["gagnants"]
-    print("Le(s) gagnant(s) est / sont ", " ".join(gagnants))
+    print("") # retour a la ligne
+    if not gagnants:
+        print("Il n'y a aucun gagnant!")
+    else:
+        print("Le(s) gagnant(s) est / sont ", " ".join(gagnants))
+
     print("Un mot optimale etait ", data["motOpt"])
+    print("")
     # demander si le jouer veut rejouer
     encore = input("Voulez-vous rejouer? (O)ui / (N)on: ").upper()
     while encore not in ("O", "N"):
