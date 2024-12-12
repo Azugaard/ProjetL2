@@ -1,36 +1,51 @@
 import requests
 import socketio
-from termcolor import colored
 import sys
+from threading import Timer
 
 sio = socketio.Client()
 
-host = "http://localhost:8888"
+host = "http://localhost:5000"
 pathConnectionHTTP = host + "/terminal/bienvenue"
-username = ""
+global username
+username = "fish"
 
 # connection initial avec HTTP
 rep = requests.get(pathConnectionHTTP)
-print(rep.json())
+#print(rep.json())
+
+
+@sio.on("connected")
+def joindreJeux():
+
+    pseudo = ""
+    while len(pseudo) == 0:
+        pseudo = input("Entrez un pseudo pour joindre: ")
+
+    sio.emit("inscrit", pseudo)
+
 
 # quand le serveur envoie des lettres choisis alleatoirement
 @sio.on("lettres")
 def on_Lettres(data):
+    def timeout(d):
+        d[0]=False
+        print("\nTemps écoulé!")
     lets = data["lettres"]
     # ? make the letters colorful 
     print("Voici des lettres pour ce tour: ", end="")
-    print(colored(" ".join(lets)),"red")
-    tent = input("Veuillez entrer votre tentative:")
-    sio.emit("tentative", {"tentative" : tent, "user" : username})
-
-# si le mot tenté par le jouer n'était pas valide
-@sio.on("retente")
-def onRetente():
-    tent = input("""\
-                La tentative precedente n'était pas valide. 
-                Veuillez retenter un autre mot: 
-                """)
-    sio.emit("tentative", {"tentative" : tent, "user" : username})
+    print(" ".join(lets))
+    droit=[True]
+    t=Timer(15, timeout, [droit])
+    t.start()
+    print("Vous avez 40 secondes pour trouver une réponse.")
+    tent = input("Veuillez entrer votre tentative: ")
+    t.cancel()
+    if droit[0]==True:
+        sio.emit("tentative", {"tentative" : tent, "user" : username})
+    else:
+        print("Tentative non acceptée car le temps est écoulé.")
+        sio.emit("tentative", {"tentative" : "", "user" : username})
 
 # evalution de la tentative d'un joeur
 @sio.on("resultat")
@@ -50,7 +65,7 @@ def onGagnants(data):
     if encore == "O":
         sio.emit("encore")
     else:
-        sys.exit()
+        sio.shutdown()
 
 # test local
 @sio.on("got it")

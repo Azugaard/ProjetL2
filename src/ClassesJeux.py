@@ -8,33 +8,48 @@ class Joueur:
         self._main = [] # cartes du joueur
     
     def getNom(self) -> str:
+        """Renvoi le pseudo du joueur"""
         return self._nom 
     
     def getMain(self) -> list[str]:
+        """Renvoi une liste des cartes dans la main du joueur"""
         return self._main.copy()
     
     def aEnMain(self, carte: str) -> bool:
+        """Renvoi si le joueur a cette carte en main"""
         return carte in self._main
 
     def ajouteCarte(self, carte: str):
+        """Ajoute un carte a la main du joueur"""
         self._main.append(carte)
     
-    def enleveCarte(self, carte) -> str:
+    def enleveCarte(self, carte: str) -> str:
+        """
+        Enleve un carte de la main du joueur qui correspond a celui donné
+
+        @param `carte`: la carte a enleve de la main du joueur
+        @returns string du carte enleve ou "" si la carte n'est pas present dans la main
+        """
         if carte in self._main:
             i = self._main.index(carte)
             return self._main.pop(i)
         return ""
     
-class Jeu(ABC):
-    dictionnaire = set(open("dictMots.txt", "r").read().split("\n"))
+    def __str__(self):
+        return self._nom + ": " + str(self._main)
     
-    def __init__(self, nomDuJeu, joueursMax=1):
+class Jeu(ABC):
+    # attributes statiques de Class
+    dictionnaire = set(open("dictMots.txt", "r").read().split("\n"))
+    motLenMax = len(max(dictionnaire, key=lambda w: len(w)))
+    
+    def __init__(self, nomDuJeu: str, joueursMax: int = 1):
         self._nomDuJeu = nomDuJeu
         self._joueursMax = joueursMax
 
         self._joueurs = []
     
-    def ajoutJoueur(self, j: Joueur) -> bool:
+    def ajouteJoueur(self, j: Joueur) -> bool:
         """
         Ajout un joueur si il y a de la place et si il n'y a personne avec le meme pseudo
         @param j: objet Joueur
@@ -43,7 +58,7 @@ class Jeu(ABC):
         # si il y a deja quelqu'un avec le meme pseudo
         dejaPresent = any([j.getNom().lower() == jj.getNom().lower() for jj in self._joueurs])
 
-        if not dejaPresent and len(self._joueurs) < self._joueursMax:
+        if not dejaPresent and not self.estPlein():
             self._joueurs.append(j)
             return True
         return False
@@ -60,22 +75,32 @@ class Jeu(ABC):
                 return True
         return False
     
-    def setJoueursMax(self, m: int):
-        self._joueursMax = m
+    def estPlein(self) -> bool:
+        """Renvoi si le nombre de joueurs a atteint le nombre max de joueurs que peut avoir le jeu"""
+        return len(self._joueurs) == self._joueursMax
+
+    def setJoueursMax(self, limit: int):
+        """Modifier le nombre nombre maximum de joueurs du jeu"""
+        self._joueursMax = limit
     
     def getJoueursMax(self) -> int:
+        """Renvoi le nombre maximum de joueurs du jeu"""
         return self._joueursMax
 
     def getNumJoueurs(self) -> int:
+        """Renvoi combien de joueurs sont dans le jeu en ce momment"""
         return len(self._joueurs)
 
     def getJoueurs(self) -> list[Joueur]:
-        # juste un copie de la liste internet. Les joueurs sont pas des copies
+        """Renvoi une liste de tout les joueurs dans le jeu 
+        
+        (les objets Joueur sont des references aux objets original et **non pas des copies**)"""
         return self._joueurs.copy() 
     
-    def getJoueurI(self, i: int) -> Joueur:
-        if i < len(self._joueurs):
-            return self._joueurs[i]
+    def getJoueurN(self, n: int) -> Joueur:
+        """Renvoi le n-ieme joueur dans le jeu (si il existe), sinon None"""
+        if n < len(self._joueurs):
+            return self._joueurs[n]
 
 
 class LongWord(Jeu):
@@ -85,20 +110,53 @@ class LongWord(Jeu):
     'L','L','L','L','L','M','M','M','N','N','N','N','N','N','P','P','Q','R',
     'R','R','R','R','R','S','S','S','S','S','S','T','T','T','T','T','T','V',
     'V','W','X','Z','Z']
-    
-    def __init__(self, joueursMax=2):
+    #? Changement Possible ?
+    # ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
+
+    def __init__(self, joueursMax: int = 2):
         super().__init__("Le Plus Long Mot", joueursMax)
+        self._pointsJoueurs = {} # {pseudo: points}
+    
+    def getPtsJoueurs(self) -> dict[str, int]:
+        """Renvoi une dictionnaire de points de tout les joueurs de form {pseudo:points}"""
+        return self._pointsJoueurs.copy()
+
+    def numTentatives(self) -> int:
+        """Renvoi combien de gens ont deja tenté un mot (et qui ont donc aussi reçu des points)"""    
+
+        # Vue que quand quelqu'un fait un tentative, leur points sont mis dans _pointsJoueurs
+        # On peut compter combien de gens ont fait un tentative en comptent combien d'elements sont dans _pointsJoueurs
+        return len(self._pointsJoueurs)
+
+    def ajoutePtJoueur(self, pseudo: str, points: int):
+        """Ajout `points` au compteur de points pour le joueur `pseudo`"""
+
+        if pseudo not in self._pointsJoueurs: # initialize a 0 si il n'a pas encore de points
+            self._pointsJoueurs[pseudo] = 0
+        self._pointsJoueurs[pseudo] += points
+    
+    def resetJeu(self):
+        self._pointsJoueurs = {}
+        self._joueurs = {}
 
     # CHOICE : génère un "c" ou "v" pour GENERELETTRE
-    def choice(self):
+    def choice(self) -> str:
         l=["c","v"]
         c=random.choice(l)
         return c
 
     # GENERELETTRE : génère une seule lettre par rapport à la
     # demande voyelle/consonne (ici actuellement généré aléatoirement
-    # conformément au cahier des charges de la phase 1
-    def genereLettre(self, typelettre):
+    # conformément au cahier des charges de la phase 1 (peut-etre avec cum_weights dans random.choices())
+    def genereLettre(self, typelettre: str) -> str:
+        """
+        Dependant d'un type de lettre donné, renvoi au hasard un consonne ou un voyelle
+
+        Si `typelettre` est:
+        - "v": renvoyer un voyelle au hasard
+        - "c": renvoyer un consonne au hasard
+        """
+
         voyelle='AEIOUY'
         consonne='BCDFGHJKLMNPQRSTVWXZ' 
         if typelettre=='v':
@@ -107,7 +165,7 @@ class LongWord(Jeu):
                 v2=random.choice(self.ALPHABET)
             return v2
         elif typelettre=='c':
-            c2=random.choice(self.CONSONNE)
+            c2=random.choice(self.ALPHABET)
             while c2 not in consonne:
                 c2=random.choice(self.ALPHABET)
             return c2
@@ -116,23 +174,26 @@ class LongWord(Jeu):
 
     # GENEREMOT : utilise nombreLettres fois GENERELETTRE pour
     # creer un mot
-    def genereMot(self, nombreLettres):
+    def genereMot(self, nombreLettres: int) -> str:
         l=""
-        for i in range(nombreLettres):
-            l.append(self.genereLettre(self.choice()))
+        # il fault 2 voyelles minimum d'apres nouveaux specifications
+        l += self.genereLettre("v")
+        l += self.genereLettre("v")
+        for i in range(nombreLettres-2):
+            l += self.genereLettre(self.choice())
         return l
 
     # MOTMAX : trouve le mot le plus long avec les lettres données
-    def motMax(self, lettres):
+    def motMax(self, lettres: str) -> str:
+        """Renvoi le plus long mot valid qu'on peut former avec `lettres`"""
+        lettres = lettres.upper()
         sortie=''
-        longueur=len(lettres)
-        # dictionnaire transformé en set pour faire les recherches plus vites
-        dictionnaire=set(open("dictMots.txt","r").read().split("\n"))
+        longueur=len(lettres) #? devrais etre init a la longeur max d'un mot dans Jeu.dictionnaire ?
         t=False
         while (longueur > 0 and t==False):
             for comb in permutations(lettres,longueur):
                 comb=''.join(comb)
-                if comb in dictionnaire:
+                if comb in Jeu.dictionnaire:
                     sortie=comb
                     print(sortie)
                     t=True
@@ -143,21 +204,84 @@ class LongWord(Jeu):
     # VERIFMOT : verifie que les lettres correspondent et qu'il 
     # utilise pas trop de lettre et que le mot qu'il forme
     # soit dans le dictionnaire
-    def verifMot(self, mot, lettres):
-        longueurLettres=len(lettres)
-        longueurMot=len(mot)
-        while (longueurLettres>0):
-            for i in range(longueurMot):
-                if mot[i] not in lettres:
-                    return False
-            lettres.pop(mot[i])
-        longueur-=1
-        dictionnaire=set(open("ODS9.txt","r").read().split("\n"))
-        if mot not in dictionnaire: 
+    def estValide(self, mot: str, lettres: str) -> bool:
+        """Verifie si un `mot` donné est valid par rapport a `lettres` et le dictionnaire
+        
+        Pour qu'un mot soit valid, il doit:
+        - Pas depaser le nombre de lettres dans `lettres`
+        - Avoir MAX le meme occurence de chaque lettre dans `lettres`
+        - Etre present dans notre dictionnaire de mots qui sont valide
+        """
+
+        if len(lettres) < len(mot): # mot plus long que nombre de lettres
+            return False
+        lettres = list(lettres)
+        mot = mot.upper()
+        for i in range(len(mot)):
+            indLettre = -1
+            if mot[i] in lettres:
+                indLettre = lettres.index(mot[i])
+            if indLettre == -1:
+                return False
+            lettres.pop(indLettre)
+        
+        if mot not in Jeu.dictionnaire: 
             return False
         return True
 
     # testing
 if __name__ == "__main__":
     lw=LongWord()
-    print(lw.motMax('VOINEPIESQC'))
+
+    #* attendre une optimisation a motMax() avant qu'on peut bien tester ça
+    # assert len(lw.motMax("OSTFISNLNA")) == Jeu.motLenMax, "Mot max ne correspond pas"
+
+    # testes estValide()
+    assert lw.estValide("ananas", "SNAPTTABLENAPKIN"), "Test Failed: 'ananas' est valide"
+    assert lw.estValide("patin", "SNAPTTABLENAPKIN"), "Test Failed: 'patin' est valide"
+    assert not lw.estValide("porcupine", "SNAPTTABLENAPKIN"), "Test Failed: 'porcupine' est invalide"
+    # help(lw.estValide)
+
+
+
+
+    # testes de l'implementations d'un arbre de prefix pour
+    # mieux structurer le dictionnaire a mots
+    # et rechercher un motMax plus rapidement
+    testArbreDePrefix = False
+    if testArbreDePrefix:
+
+        def buildTree(words: list[str]) -> dict[str, dict]:
+            # use a recursive function to then search this and find the longest word with our given letteres
+            tree = {}
+            for word in words:
+                currNode = tree
+                for char in word:
+                    # le prochain noeud apres un lettre sera {} (un dict vide signifie alors la fin d'un mot)
+                    currNode.setdefault(char, {})
+                    currNode = currNode[char]
+                currNode = tree
+            return tree
+        
+        def countWordsInTree(tree: dict[str,dict]) -> int:
+            if not tree:
+                # we reach the end of a word
+                return 1
+            else:
+                s = 0
+                for char in tree:
+                    s += countWordsInTree(tree[char])
+                return s
+        
+        def longestWordWithLetters(tree: dict[str, dict], letters: (str|list[str])) -> str:
+            pass
+        
+        testWords = ("hi", "there", "my", "theater", "man")
+        tree = buildTree(testWords)
+        import json
+        print(json.dumps(tree, indent=4))
+        print(countWordsInTree(tree) == len(testWords))
+
+        
+
+        
