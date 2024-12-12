@@ -67,6 +67,7 @@ def trouverGagnant():
             if pts == ptsMax:
                 gagnants.append(user)
     motOpt = gDict["objJeu"].motMax(lettres)
+    print(f"* MOT OPTIMAL: \"{motOpt}\" *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     socketio.emit("gagnants", {"gagnants" : gagnants, "motOpt" : motOpt})
 
@@ -87,7 +88,7 @@ def onTentative(data): #* data est un dico de forme {user: str, tentative: str}
         jeu.ajoutePtJoueur(pseudo, 0)
         flio.emit("resultat", {"message": "MOT INVALIDE: 0 Points!!"})
     
-    print(f"* {pseudo} A TENTE {tentative}: {'VALIDE' if motEstValide else 'INVALIDE'} *")
+    print(f"* {pseudo} A TENTE \"{tentative}\": {'VALIDE' if motEstValide else 'INVALIDE'} *")
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
     if jeu.numTentatives() == jeu.getJoueursMax():
         print("* TOUT LE MONDE A JOUE, RECHERGHE DE GAGNANT *")

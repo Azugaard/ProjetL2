@@ -202,7 +202,6 @@ class LongWord(Jeu):
                 comb=''.join(comb)
                 if comb in Jeu.dictionnaire:
                     sortie=comb
-                    print(sortie)
                     t=True
                     break
             longueur -= 1

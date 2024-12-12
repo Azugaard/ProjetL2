@@ -67,7 +67,9 @@ def onGagnants(data):
     if not gagnants:
         print("Il n'y a aucun gagnant!")
     else:
-        print("Le(s) gagnant(s) est / sont ", " ".join(gagnants))
+        pUn = len(gagnants) > 1 # si il y a plus que 1 gagnant
+        debutMsg = "Le{plur} gagnant{plur} {etre}: ".format(plur = "s" if pUn else "", etre="sont" if pUn else "est")
+        print(debutMsg + ", ".join(gagnants).strip(", "))
 
     print("Un mot optimale etait ", data["motOpt"])
     print("")
