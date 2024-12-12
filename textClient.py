@@ -2,7 +2,8 @@ import requests
 import socketio
 import sys
 from threading import Timer
-
+import pystyle
+from pystyle import Colors, Colorate
 sio = socketio.Client()
 
 host = "http://localhost:5000"

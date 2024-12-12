@@ -40,7 +40,7 @@ def onConnect():
     print("* CONNECTION D'UN CLIENT *")
     if gDict["objJeu"] is None:
         print("* INITIATION DU OBJET DE JEU *")
-        gDict["objJeu"] = LongWord()
+        gDict["objJeu"] = LongWord(1)
     
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
@@ -84,12 +84,12 @@ def onTentative(data): # data est un dico de forme {user: str, tentative: str}
         formatStr = "Ce mot vaut {} points."
         flio.emit("resultat", {"message": formatStr.format(pts)})
     else:
-        jeu.ajoutePtJouer(pseudo, 0)
+        jeu.ajoutePtJoueur(pseudo, 0)
         flio.emit("resultat", {"message": "Mot non valide. Vous ne gagnez aucun point cette manche."})
-    
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
     if jeu.numTentatives() == jeu.getJoueursMax():
-            trouverGagnant()
+        print("* RENTRE *")
+        trouverGagnant()
 
 @socketio.on("encore")
 def onEncore(pseudo):
