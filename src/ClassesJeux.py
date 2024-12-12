@@ -147,7 +147,7 @@ class LongWord(Jeu):
 
     # GENERELETTRE : génère une seule lettre par rapport à la
     # demande voyelle/consonne (ici actuellement généré aléatoirement
-    # conformément au cahier des charges de la phase 1
+    # conformément au cahier des charges de la phase 1 (peut-etre avec cum_weights dans random.choices())
     def genereLettre(self, typelettre: str) -> str:
         """
         Dependant d'un type de lettre donné, renvoi au hasard un consonne ou un voyelle
@@ -176,7 +176,10 @@ class LongWord(Jeu):
     # creer un mot
     def genereMot(self, nombreLettres: int) -> str:
         l=""
-        for i in range(nombreLettres):
+        # il fault 2 voyelles minimum d'apres nouveaux specifications
+        l += self.genereLettre("v")
+        l += self.genereLettre("v")
+        for i in range(nombreLettres-2):
             l += self.genereLettre(self.choice())
         return l
 
