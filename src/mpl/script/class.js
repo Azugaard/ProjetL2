@@ -24,16 +24,4 @@ class Deck{
     }
 }
 
-class PlateauDeJeu{
-    nombreDeLettre;
-    plateau = Array.apply(null, Array(nombreDeLettre)).map(function () {});
-
-    constructor(nbr){
-        nombreDeLettre = nbr;
-    }
-
-    setIndexValeur(i,carte){
-        plateau[i] = carte;
-    }
-}
 

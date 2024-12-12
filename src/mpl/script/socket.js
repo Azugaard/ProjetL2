@@ -1,12 +1,33 @@
-sio = io();
+let sio = io();
+
+let deck;
+let reponse = ""
+let map = {}
+
+sio.on("connected",()=> {
+    let pseudo = (Math.random() + 1).toString(36).substring(7);
+    sio.emit("inscrit", pseudo);
+});
+
 
 sio.on("lettres",data =>{
     let liste=[];
-    i = 1;
     for (d of data){
-        liste.push(new Carte(d));
+        let carte = new Carte(d)
+        liste.push(d);
+        map.set(d,carte)
+        document.getElementById("cartes").innerHTML += `<div id= class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[260px] w-[130px] cursor-grab" draggable="true">${d}</div>`
     }
     deck = new Deck(liste);
-    plateau = new PlateauDeJeu;
-    cartes.innerHTML =
 });
+
+function jouer(){
+    let cartesReponse = document.querySelectorAll('#plateau.item');
+    for (c of cartesReponse){
+        let id = c.innerText;
+        reponse+=map[c.id];
+    }
+    io.emit("tentative",reponse);
+}
+
+

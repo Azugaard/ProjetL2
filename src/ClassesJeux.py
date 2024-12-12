@@ -141,7 +141,7 @@ class LongWord(Jeu):
         if pseudo not in self._pointsJoueurs: # initialize a 0 si il n'a pas encore de points
             self._pointsJoueurs[pseudo] = 0
         self._pointsJoueurs[pseudo] += points
-    
+        
     def resetJeu(self):
         self._pointsJoueurs = {}
         self._joueurs = {}
