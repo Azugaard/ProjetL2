@@ -11,7 +11,6 @@ gDict = {"objJeu": None}
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 nbJouers = 1 # set pendant le demmarage de serveur
-lettres = ""
 # lw = LongWord()
 
 @app.route("/")
@@ -24,9 +23,8 @@ def servePageMPL(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "mpl/script/"), filepath)
 
 def commenceJeu():
-    global lettres
-    lettres = gDict["objJeu"].genereMot(10) # on choisi la longueur max des mots
-    socketio.emit("lettres", { "lettres" : lettres })
+    gDict["objJeu"].genererLettres(10) # on choisi la longueur max des mots
+    socketio.emit("lettres", { "lettres" : gDict["objJeu"].getLettres() })
 
 @socketio.on("connect")
 def onConnect():
@@ -72,18 +70,17 @@ def trouverGagnant():
         for user,pts in ptsJoueurs.items():
             if pts == ptsMax:
                 gagnants.append(user)
-    motOpt = gDict["objJeu"].motMax(lettres)
+    motOpt = gDict["objJeu"].motMax()
     print(f"* MOT OPTIMAL: \"{motOpt}\" *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     socketio.emit("gagnants", {"gagnants" : gagnants, "motOpt" : motOpt})
 
 @socketio.on("tentative")
 def onTentative(data): #* data est un dico de forme {user: str, tentative: str}
-    global lettres
     jeu = gDict["objJeu"]
     pseudo = data["user"]
     tentative = data["tentative"]
-    motEstValide = len(tentative) > 0 and jeu.estValide(tentative, lettres)
+    motEstValide = len(tentative) > 0 and jeu.estValide(tentative)
     if motEstValide:
         pts = len(tentative)
         jeu.ajoutePtJoueur(pseudo, pts)
