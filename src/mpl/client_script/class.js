@@ -1,4 +1,3 @@
-socket = io();
 class Carte{
     lettre;
 
@@ -37,4 +36,11 @@ class PlateauDeJeu{
         plateau[i] = carte;
     }
 }
+
+
+
+
+
+const CARTES = document.getElementById("cartes");
+const PLATEAU = document.getElementById("plateau");
 
