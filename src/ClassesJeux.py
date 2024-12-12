@@ -241,3 +241,47 @@ if __name__ == "__main__":
     assert lw.estValide("patin", "SNAPTTABLENAPKIN"), "Test Failed: 'patin' est valide"
     assert not lw.estValide("porcupine", "SNAPTTABLENAPKIN"), "Test Failed: 'porcupine' est invalide"
     # help(lw.estValide)
+
+
+
+
+    # testes de l'implementations d'un arbre de prefix pour
+    # mieux structurer le dictionnaire a mots
+    # et rechercher un motMax plus rapidement
+    testArbreDePrefix = False
+    if testArbreDePrefix:
+
+        def buildTree(words: list[str]) -> dict[str, dict]:
+            # use a recursive function to then search this and find the longest word with our given letteres
+            tree = {}
+            for word in words:
+                currNode = tree
+                for char in word:
+                    # le prochain noeud apres un lettre sera {} (un dict vide signifie alors la fin d'un mot)
+                    currNode.setdefault(char, {})
+                    currNode = currNode[char]
+                currNode = tree
+            return tree
+        
+        def countWordsInTree(tree: dict[str,dict]) -> int:
+            if not tree:
+                # we reach the end of a word
+                return 1
+            else:
+                s = 0
+                for char in tree:
+                    s += countWordsInTree(tree[char])
+                return s
+        
+        def longestWordWithLetters(tree: dict[str, dict], letters: (str|list[str])) -> str:
+            pass
+        
+        testWords = ("hi", "there", "my", "theater", "man")
+        tree = buildTree(testWords)
+        import json
+        print(json.dumps(tree, indent=4))
+        print(countWordsInTree(tree) == len(testWords))
+
+        
+
+        
