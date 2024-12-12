@@ -1,4 +1,3 @@
-import requests
 import socketio
 import sys
 from threading import Timer
@@ -7,14 +6,8 @@ from pystyle import Colors, Colorate
 sio = socketio.Client()
 
 host = "http://localhost:5000"
-pathConnectionHTTP = host + "/terminal/bienvenue"
 global username
 username = "fish"
-
-# connection initial avec HTTP
-rep = requests.get(pathConnectionHTTP)
-#print(rep.json())
-
 
 @sio.on("connected")
 def joindreJeux():
