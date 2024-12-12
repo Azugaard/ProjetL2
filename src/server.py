@@ -7,12 +7,12 @@ socketio = flio.SocketIO(app)
 
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
-gDict = {}
+gDict = {"objJeu": None}
 nbJouers = 1 # set pendant le demmarage de serveur
 nbJouersConnectes = 0
 motsTentes = {}
 lettres = ""
-lw = LongWord()
+# lw = LongWord()
 
 @app.route("/")
 def gameHubPage():
@@ -37,7 +37,9 @@ def commenceJeu():
 def onConnect():
     global gDict
     # une fois une connection, si ill n'y a pas un jeu initie deja, on en cree un
-    if not "objJeu" in gDict:
+    print("* CONNECTION D'UN CLIENT *")
+    if gDict["objJeu"] is None:
+        print("* INITIATION DU OBJET DE JEU *")
         gDict["objJeu"] = LongWord()
     
     # on dit au client qu'il a reussi a se connecter
@@ -53,9 +55,11 @@ def joueurInscrit(pseudo):
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
     nouvJoueur = Joueur(pseudo)
     gDict["objJeu"].ajouteJoueur(nouvJoueur)
+    print(f"* UTILISATEUR {pseudo} INSCRIT *")
 
     # si le salon est plein, on peut maintenant commencer le jeu
     if gDict["objJeu"].estPlein():
+        print("* ROOM REMPLIT, DEBUT DU JEU *")
         commenceJeu()
 
 
