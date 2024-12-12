@@ -15,16 +15,16 @@ lettres = ""
 # lw = LongWord()
 
 @app.route("/")
-def gameHubPage():
-    return fl.send_file("testing/jssockettesting.html")
-
-@app.route("/longestWord/")
 def longestWordPage():
-    return "<h1>test</h1>"
+    return fl.send_file("mpl/template/motlepluslongjeu.html")
 
 @app.route("/terminal/bienvenue")
 def messageBienvenueDuTerminal():
     return "Hello"
+
+@app.route("/MotPlusLong/script/<path:filepath>")
+def servePageMPL(filepath):
+    return fl.send_from_directory("mpl/script/", filepath)
 
 def commenceJeu():
     global lettres
