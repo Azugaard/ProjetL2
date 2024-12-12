@@ -1,7 +1,8 @@
 import socketio
 import sys
 from threading import Timer
-
+import pystyle
+from pystyle import Colors, Colorate
 sio = socketio.Client()
 
 host = "http://localhost:5000"
@@ -68,13 +69,9 @@ def onGagnants(data):
     if encore == "O":
         sio.emit("encore", username)
     else:
-        sio.shutdown() # il faut arreter la connection socket pour pouvoir exit
+        sio.emit("sortieJouer")
+        sio.shutdown() # il faut arreter la connection socket pour pouvoir terminer le script
         sys.exit()
-
-# test local
-@sio.on("got it")
-def onGotIt(data):
-    print(data)
 
 # connection avec socket.io
 sio.connect(host)

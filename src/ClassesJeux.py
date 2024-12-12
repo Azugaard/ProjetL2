@@ -3,14 +3,19 @@ from itertools import permutations
 from abc import ABC, abstractmethod
 
 class Joueur:
-    def __init__(self, nom: str):
+    def __init__(self, nom: str, socketId: str):
         self._nom = nom
+        self._socketId = socketId
         self._main = [] # cartes du joueur
     
     def getNom(self) -> str:
-        """Renvoi le pseudo du joueur"""
+        """Renvoie le pseudo du joueur"""
         return self._nom 
     
+    def getSocketId(self) -> str:
+        """Renvoie le socketId du jouer """
+        return self._socketId
+
     def getMain(self) -> list[str]:
         """Renvoi une liste des cartes dans la main du joueur"""
         return self._main.copy()
@@ -63,16 +68,18 @@ class Jeu(ABC):
             return True
         return False
     
-    def enleveJoueur(self, pseudo: str) -> bool:
+    def enleveJoueur(self, socketId: str) -> bool:
         """
-        Ajoute un utilisateur dependant de son pseudo
-        @param pseudo: str le pseudo du joueur
+        Ajoute un utilisateur dependant de son socketId
+        @param socketId: str le socketId d'un jouer
         @returns boolean si il a été enlevé ou non
         """
         for i in range(len(self._joueurs)):
-            if self._joueurs[i].getNom() == pseudo:
+            if self._joueurs[i].getSocketId() == socketId:
+                print(f"* SORTIE DE JOUER {self._joueurs[i].getNom()} *")
                 self._joueurs.pop(i)
                 return True
+        print("* SORTIE D'UN UTILISATEUR NON INSCRIT *")
         return False
     
     def estPlein(self) -> bool:
@@ -134,7 +141,7 @@ class LongWord(Jeu):
         if pseudo not in self._pointsJoueurs: # initialize a 0 si il n'a pas encore de points
             self._pointsJoueurs[pseudo] = 0
         self._pointsJoueurs[pseudo] += points
-    
+        
     def resetJeu(self):
         self._pointsJoueurs = {}
         self._joueurs = []
