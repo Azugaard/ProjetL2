@@ -10,26 +10,48 @@
 - [x] Mis en place de quelques routes flask pour envoyer des donnes/pages au clients (Thor)
 - [x] Import et utilisation des classes python dans le serveur pour les Jeux (Thor)
 - [x] Deplacer la liste des lettres dans la classe LongWord au lieux de l'avoir comme varaible global dans le serveur (Thor)
-- [ ] Stockage des donnees dans un variable globale pour utiliser des informations entres evenements socket (il marche, mais je suis toujours pas trop content avec)
+- [x] Stockage des donnees dans un variable globale pour utiliser des informations entres evenements socket 
 - [x] Traiter la deconnection d'un jouer (Ema)
 - [x] Si le salon est plein, on ne peut plus rejoindre le jeu (Ema)
 - [x] Choisir le nombre de jouers au lancement du serveur (Ema)
-- [ ] Traiter cas ou un joueur choisi un pseudo meme pseudo de quelqu'un qui est deja en jeu (Thor)
+- [ ] Traiter cas ou un joueur choisi un meme pseudo de quelqu'un qui est deja en jeu (Thor)
+- [ ] Paramètre pour la taille de tirage
 - [x] Le temps limite du choix de mot de la manche devrais etre envoye aux clients depuis le serveur quand le jeu commence
 
 ## Client
 
-### Web
-
-- [ ] Une fois fonctionnel, changer le style pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
+- [ ] Une fois fonctionnel, changer les styles WEB pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
 
 ### Plus Long Mot
+
+- [ ] Un joueur (n'importe lequel) peut commencer une partie
+- [x] Timer limite pour donner mot reponse (Maxime, Khalil)
+- [ ] Possibilite de rejouer apres la fin d'un tour (Ema)
+- [ ] Envoyer a chaque client quel type de lettre (connsonne, voyelle) a ete choisit par chaque joueur (pendant que les choix sont en cours)
+
+#### Web
 - [x] Creation du squelette html
 - [x] Habillage avec Tailwind du site et creation des containeurs
 - [x] Creation du modele basique d'affichage des cartes
 - [x] Classe JS des objets des cartes et plateaux de carte fait
 - [x] Lier les objets graphiques avec les objets metiers {Khalil,maxime}
 - [x] Faire les evenements sockets pour le fonctionnement du jeu
+
+#### Text
+
+- [x] Connection socket.io pour communiquer avec le serveur (Ema)
+- [x] Plusieurs evenements qui recoivent les donnees envoyees par les serveur et / ou envoient envoient des donnes au serveur (Ema)
+- [x] Si le jouer ne veut pas rejouer, sa connection socket est fermee est le script client termine (Ema) 
+- [x] Bon fonctionnement du jeu entre client et serveur
+- [x] Coloration des messages (si possible) (Maxime)
+- [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
+- [ ] Permettre à un utilisateur de se déconnecter avec ctrl+C
+- [ ] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein 
+
+(phase 3)
+- [ ] Chaque lettre rapporte des points differents
+- [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres
+- [ ] Ajout des langues Anglais et Slovaque?
 
 ### Opti'Mot
 
@@ -38,24 +60,6 @@
 - [ ] Ajout Cartes Action
 - [ ] Ajout 
 
-### Text
-
-- [x] Connection socket.io pour communiquer avec le serveur (Ema)
-- [x] Plusieurs evenements qui recoivent les donnees envoyees par les serveur et / ou envoient envoient des donnes au serveur (Ema)
-- [x] Possibilite de rejouer apres la fin d'un tour - si le jouer ne veut pas, sa connection socket est fermee est le script client termine (Ema) 
-- [x] Timer limite pour donner mot reponse (Maxime)
-- [x] Bon fonctionnement du jeu entre client et serveur
-- [x] Coloration des messages (si possible) (Maxime)
-- [ ] Paramètre pour la taille de tirage
-- [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
-- [ ] Un joueur (n'importe lequel) peut commencer une partie
-- [ ] Permettre à un utilisateur de se déconnecter avec ctrl+C
-- [ ] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein 
-
-(phase 3)
-- [ ] Chaque lettre rapporte des points differents
-- [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres
-- [ ] Ajout des langues Anglais et Slovaque?
 
 ## Classes Python
 
