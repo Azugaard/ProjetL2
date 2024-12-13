@@ -1,3 +1,4 @@
 flask-socketio
 pystyle
+argparse
 python-socketio[client]

@@ -1,6 +1,6 @@
 import flask as fl
 import os, sys
-import argsparse as argp
+import argparse as argp
 import flask_socketio as flio
 from ClassesJeux import *
 
@@ -171,15 +171,25 @@ client -> on "sortieJouer": str (son pseudo)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2: # nombreMax de joueurs pas specifie / trop d'arguments
-        print("Format inattendu de commande de lancement du serveur")
-        print(f"Format attendu: python {sys.argv[0]} <nombre max de joueurs>")
-        sys.exit()
-    # parser = argp.ArgumentParser(
-    #                 prog="Serveur Project Programmation",
-    #                 description="Permet de commencer le serveur flask et servir des donnes aux clients web et textuel")
+    # if len(sys.argv) != 2: # nombreMax de joueurs pas specifie / trop d'arguments
+    #     print("Format inattendu de commande de lancement du serveur")
+    #     print(f"Format attendu: python {sys.argv[0]} <nombre max de joueurs>")
+    #     sys.exit()
+    parser = argp.ArgumentParser(
+                    prog="Serveur Project Programmation",
+                    description="Permet de commencer le serveur flask et servir des donnes aux clients web et textuel")
 
-    # parser.add_argument("-t", "--tailleTirage", default=)
+    parser.add_argument("-nt", "--taille_tirage", type=int, 
+                        metavar="n",
+                        help="Definie combien de lettres vont etre disponibles aux joueurs",
+                        default=10)
+    parser.add_argument("-nj", "--n_joueurs", type=int,
+                        metavar="n",
+                        help="Nombre maximum de joueurs qui peuvent joindre le jeu",
+                        default=2)
+    args = parser.parse_args()
+    gDict["joueursMax"] = args.n_joueurs
+    gDict["tailleTirage"] = args.taille_tirage
 
 
     socketio.run(app, port=5000, debug=True)
