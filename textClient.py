@@ -1,7 +1,7 @@
 import socketio
 import sys, os
 from threading import Timer
-import keyboard
+# import keyboard
 import pystyle
 from pystyle import Colors, Colorate
 sio = socketio.Client()
@@ -46,7 +46,7 @@ def on_Lettres(data):
         timeOut = True
         print(Colorate.Horizontal(Colors.red,"\n\nTemps écoulé!"))
         # the focus has to be on the terminal for this to work
-        keyboard.press("enter") # pour ne pas etre bloque sur l'input
+        # keyboard.press("enter") # pour ne pas etre bloque sur l'input
     
     lets = data["lettres"]
     # ? make the letters colorful 

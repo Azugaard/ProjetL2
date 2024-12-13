@@ -4,12 +4,13 @@ let deck;
 // de la forme {String lettre: Carte carte}
 let main = {};
 let timer = 40;
+let timeout;
 
 function updateTimer(){
     if (timer > 0){ 
         document.getElementById("timer").innerHTML = `${timer}”`;
         timer--;
-        setTimeout(updateTimer, 1000);
+        timeout = setTimeout(updateTimer, 1000);
     } else {
         tempsEcoule();
     }
@@ -34,11 +35,12 @@ function rejouer(){
 
 sio.on("lettres",data =>{
     let liste=[];
-    for (d of data){
+    data = data["lettres"];
+    for (let d of data){
         let carte = new Carte(d)
         liste.push(d);
-        main.set(d,carte)
-        document.getElementById("cartes").innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[260px] w-[130px] cursor-grab" draggable="true">${d}</div>`
+        main[d] = carte;
+        document.getElementById("cartes").innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[208px] w-[104px] cursor-grab" draggable="true">${d}</div>`
     }
     deck = new Deck(liste);
     const newSpan = document.createElement("span");
@@ -49,32 +51,34 @@ sio.on("lettres",data =>{
 });
 
 sio.on("resultat", data =>{
+    clearTimeout(timeout);
     clearContainers();
     document.getElementById("points").innerHTML = data.message;
 })
 
 function tempsEcoule(){
-    io.emit("tentative",{"user": pseudo, "tentative":""});
+    sio.emit("tentative",{"user": pseudo, "tentative":""});
 }
 
 function jouer(){
     let reponse = "";
-    let cartesReponse = document.querySelectorAll('#plateau.item');
-    for (c of cartesReponse){
+    let cartesReponse = document.getElementById("plateau").children;
+    for (let c of cartesReponse){
         let lettre = c.innerText;
         reponse+=main[lettre].getCarteValeur();
     }
-    io.emit("tentative",{"user":pseudo, "tentative":reponse});
+    sio.emit("tentative",{"user":pseudo, "tentative":reponse});
 }
 
-sio.on("gagnant",data =>{
-    for (d of data.motOpt){
+sio.on("gagnants",data =>{
+    // console.log(data);
+    for (let d of data.motOpt){
         let carte = new Carte(d);
-        document.getElementById("cartes").innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[260px] w-[130px] cursor-grab" draggable="false">${d}</div>`
+        document.getElementById("plateau").innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[208px] w-[104px] cursor-grab" draggable="false">${d}</div>`
     }
-    if (data.gagnants > 0) {
+    if (data.gagnants.length > 0) {
 
-        let plur = (data.gagnants > 1);
+        let plur = (data.gagnants.length > 1);
         document.getElementById("gagnant").innerHTML = `Le${(plur)?"s":""} gagnant${(plur)?"s":""} ${(plur)?"sont":"est"} : ${data.gagnants}!`;
     } else {
         document.getElementById("gagnant").innerHTML = "Il n'y a aucun gagnants!"

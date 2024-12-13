@@ -15,6 +15,7 @@
 - [x] Si le salon est plein, on ne peut plus se connecter 
 - [x] Choisir le nombre de jouers au lancement du serveur (Ema)
 - [ ] Traiter cas ou un joueur choisi un pseudo meme pseudo de quelqu'un qui est deja en jeu (Thor)
+- [ ] Le temps limite du choix de mot de la manche devrais etre envoye aux clients une foix connecte
 
 ## Client
 
