@@ -126,7 +126,7 @@ def onEncore(pseudo: str):
     jeu = gDict["objJeu"]
     gDict["typesLettres"] = []
     gDict["posJoueur"] = 0
-    jeu.ajouteJoueur(Joueur(fl.request.sid, pseudo))
+    jeu.ajouteJoueur(Joueur(pseudo, fl.request.sid))
     #print("in encore", jeu.getNumJoueurs())
     flio.emit("resultat", {"message": "En attente d'autre joueurs!"})
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
