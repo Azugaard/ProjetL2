@@ -7,7 +7,7 @@ app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
-gDict = {"objJeu": None, "timerPartie": 15}
+gDict = {"objJeu": None, "timerPartie": 40}
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 nbJouers = 1 # set pendant le demmarage de serveur
