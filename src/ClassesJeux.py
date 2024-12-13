@@ -120,10 +120,19 @@ class LongWord(Jeu):
     #? Changement Possible ?
     # ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
 
-    def __init__(self, joueursMax: int = 2):
+    def __init__(self, joueursMax: int = 2, lettresMax: int = 10):
         super().__init__("Le Plus Long Mot", joueursMax)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
+        self._numLettresMax = lettresMax
+
+    def getLettresMax(self) -> int:
+        """Renvoi la longeur max d'un mot"""
+        return self._numLettresMax
+    
+    def setLettresMax(self, limit: int):
+        """Changer la longeur max d'un mot"""
+        self._numLettresMax = limit
     
     def getLettres(self) -> str:
         """Renvoi le string contennant les lettres random du jeu en cours"""
@@ -178,7 +187,8 @@ class LongWord(Jeu):
 
     # GENERERLETTRE : utilise nombreLettres fois PIOCHELETTRE pour
     # creer un mot
-    def genererLettres(self, typesLettres: int):
+    def genererLettres(self, typesLettres: list[str]):
+        """A partire d'un liste de strings 'v' et 'c', choisit un nombre de voyelles et consonnes correspondants"""
         lettres=""
         # il faut 2 voyelles minimum d'apres nouveaux specifications
         lettres += self.piocheLettre("v")

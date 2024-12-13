@@ -61,6 +61,7 @@ sio.on("connected",()=> {
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
 // et que nous les affichons sous forme de carte.
 sio.on("lettres",data =>{
+    console.log("in letters", data["lettres"])
     let liste=[];
     let lettresMot = data["lettres"]; //LettreMot contiens sous forme de (liste/string<-)
     timer = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
@@ -76,12 +77,19 @@ sio.on("lettres",data =>{
     newSpan.className = "item text-4xl flex items-center justify-center font-bold text-gray-700";
     document.getElementById("msg").parentNode.insertBefore(newSpan, msg.nextSibling);// Cette ligne ainsi que les 3 au dessus nous permettent de crée notre timer graphique
     updateTimer();// Et ici on le déclanche
+    document.getElementById("points").innerHTML = "Construisez un mot sur le plateau à l'aide des cartes tirées";
+    document.getElementById("gagnant").innerHTML = "Vous remporterez un point par carte utilisée";
+    document.getElementById("opti").innerHTML = "Bonne Chance!";
+    updateTimer();
 });
 
 sio.on("resultat", data =>{
     clearTimeout(timeout);
     clearContainers();
     document.getElementById("points").innerHTML = data.message;
+    // effacer texte
+    document.getElementById("gagnant").innerHTML = "";
+    document.getElementById("opti").innerHTML = "";
 })
 
 sio.on("gagnants",data =>{
