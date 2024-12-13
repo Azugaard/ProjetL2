@@ -44,17 +44,17 @@
 - [x] Possibilite de rejouer apres la fin d'un tour - si le jouer ne veut pas, sa connection socket est fermee est le script client termine (Ema) 
 - [x] Timer limite pour donner mot reponse (Maxime)
 - [x] Bon fonctionnement du jeu entre client et serveur
-- [ ] Coloration des messages (si possible)
-- [ ] Paramettre de la taille de tirage
-- [ ] Chaque joueur peut choisire un apres l'autre un consonne ou un voyelle justqu'a la taille du tirage max
-- [ ] Un joueur (n'importe lequel) peut initier le jeu
-- [ ] Permettre a un utilisateur de se deconnecter avec ctrl+C
+- [x] Coloration des messages (si possible) (Maxime)
+- [ ] Paramètre pour la taille de tirage
+- [ ] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
+- [ ] Un joueur (n'importe lequel) peut commencer une partie
+- [ ] Permettre à un utilisateur de se déconnecter avec ctrl+C
 - [ ] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein 
 
 (phase 3)
-- [ ] Chaque lettre rapporte des points differentes
+- [ ] Chaque lettre rapporte des points differents
 - [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres
-- [ ] Ajoute de langues Anglais est slovak?
+- [ ] Ajout des langues Anglais et Slovaque?
 
 ## Classes Python
 
