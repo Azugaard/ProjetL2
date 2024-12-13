@@ -1,26 +1,24 @@
 class Carte{
-    lettre;
 
     constructor(valeur){
-        lettre = valeur;
+        this.lettre = valeur;
     }
 
     getCarteValeur(){
-        return lettre;
+        return this.lettre;
     }
 }
 
 class Deck{
-    listeCarte = [];
-
     constructor(liste){
-        for (c of liste){
-            listeCarte.push(c);
+        this.listeCarte = []
+        for (let c of liste){
+            this.listeCarte.push(c);
         }
     }
 
     getDeckLongueur(){
-        return listeCarte.length
+        return this.listeCarte.length
     }
 }
 

@@ -1,7 +1,7 @@
 import socketio
 import sys, os
 from threading import Timer
-import keyboard
+# import keyboard
 import pystyle
 from pystyle import Colors, Colorate
 sio = socketio.Client()
@@ -46,7 +46,7 @@ def onChoisir():
 @sio.on("lettres")
 def on_Lettres(data):
     clear()
-    TIME_LIMIT = 10
+    TIME_LIMIT = data["timer"]
     timeOut = False
     
     def onTimeOut():
@@ -54,8 +54,8 @@ def on_Lettres(data):
         timeOut = True
         print(Colorate.Horizontal(Colors.red,"\n\nTemps écoulé!"))
         # the focus has to be on the terminal for this to work
-        keyboard.press("enter") # pour ne pas etre bloque sur l'input
-    listeTypeLettre
+        # keyboard.press("enter") # pour ne pas etre bloque sur l'input
+    
     lets = data["lettres"]
     print("\nVoici des lettres polur ce tour: ", end="")
     print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
@@ -92,11 +92,13 @@ def onGagnants(data):
         pUn = len(gagnants) > 1 # si il y a plus que 1 gagnant
         debutMsg = "Le{plur} gagnant{plur} {etre}: ".format(plur = "s" if pUn else "", etre="sont" if pUn else "est")
         print(debutMsg + ", ".join(gagnants).strip(", "))
+        print("\nVoila toutes les tentatives:")
+        for user, tent in data["toutesTentatives"].items():
+            print("{}: {} ({})".format(user, tent["mot"], tent["pts"]))
 
-    print("Un mot optimale etait ", data["motOpt"])
+    print("\nUn mot optimale etait ", data["motOpt"])
     print("")
 
-    print("estSpect",estSpectateur)
     if estSpectateur == True: 
         return
 
