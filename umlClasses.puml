@@ -60,4 +60,46 @@ note left of LongWord::tentativesJoueurs
 end note
 Jeu <|-- LongWord
 
+enum TypeAction {
+    MOINS4
+    MOINS5
+    ECHANGER
+    ECHANGERT
+    INTERDIT
+}
+
+class CarteAction {
+    - effect: TypeAction
+    - interdits: list[CarteValeur]
+    __
+    + getEffect(): TypeAction
+    + getInterdits: list[CarteValeur] (copy)
+}
+
+class CarteValeur {
+    - valeur: str
+    __
+    + getValeur(): str
+}
+
+class OptiMot {
+    - plateau: list[list[CarteValeur]]
+    - actionsEnCours: list[tuple[CarteAction, int]]
+    - joueurEnCours: int
+    - pioche: list[CarteValeur, CarteAction]
+    - deFausse: list[CarteValeur, CarteAction]
+    - scoresJoueurs: dict[Joueur, int]
+    {static} frequencesCartes: dict[str, int]
+    __
+    + OptiMot()
+    + joueur(cartesValeur: dict[tuple[int,int], CarteValeur],
+    \t      cartesAction: list[CarteAction],
+    \t      aDepacer: list[tuple, tuple])
+    + piocherCarte(): (CarteValeur | CarteAction)
+    + jeterCarte(aJeter: list[CarteValeur]): list[CarteValeur]
+    ==
+    to continue
+}
+Jeu <|-- OptiMot
+
 @enduml
