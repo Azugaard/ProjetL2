@@ -146,6 +146,20 @@ class Jeu(ABC):
         """Renvoi le n-ieme joueur dans le jeu (si il existe), sinon None"""
         if n < len(self._joueurs):
             return self._joueurs[n]
+    
+    def getJoueurFromSID(self, socketID: str) -> Joueur:
+        """Renvoi le joueur avec le socket ID correspondant s'il existe, sinon None"""
+        joueur = None
+        i = 0
+        # pour chaque jouer, regarde si sont socketID match
+        while i < len(self._joueurs) and joueur is None:
+            if self._joueurs[i].getSocketId() == socketID:
+                joueur = self._joueurs[i]
+            i += 1
+        
+        return joueur
+
+
 
 
 class LongWord(Jeu):
