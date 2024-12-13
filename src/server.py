@@ -1,5 +1,6 @@
 import flask as fl
 import os, sys
+import argsparse as argp
 import flask_socketio as flio
 from ClassesJeux import *
 
@@ -7,11 +8,9 @@ app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
-gDict = {"objJeu": None, "typesLettres":[], "posJoueur":0, "timerPartie": 40, "tailleTirage":10}
-tailleTirage
+gDict = {"objJeu": None, "typesLettres":[], "posJoueur":0, "timerPartie": 40, "joueursMax": 2, "tailleTirage":10}
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
-nbJouers = 1 # set pendant le demmarage de serveur
 # lw = LongWord()
 
 @app.route("/")
@@ -33,7 +32,7 @@ def onConnect():
     print("* CONNECTION D'UN CLIENT *")
     if gDict["objJeu"] is None:
         print("* INITIATION DU OBJET DE JEU *")
-        gDict["objJeu"] = LongWord(int(sys.argv[1]),int(sys.argv[2])) ## ici on peu changer le nombre de jouers max et la taille du tirage
+        gDict["objJeu"] = LongWord(gDict["joueursMax"],gDict["tailleTirage"]) ## ici on peu changer le nombre de jouers max et la taille du tirage
         
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
@@ -176,4 +175,11 @@ if __name__ == "__main__":
         print("Format inattendu de commande de lancement du serveur")
         print(f"Format attendu: python {sys.argv[0]} <nombre max de joueurs>")
         sys.exit()
+    # parser = argp.ArgumentParser(
+    #                 prog="Serveur Project Programmation",
+    #                 description="Permet de commencer le serveur flask et servir des donnes aux clients web et textuel")
+
+    # parser.add_argument("-t", "--tailleTirage", default=)
+
+
     socketio.run(app, port=5000, debug=True)
