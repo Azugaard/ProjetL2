@@ -69,7 +69,16 @@ class CarteAction:
 
     def __init__(self, typeAct: TypeAction, interdits: list[CarteValeur] = None):
         self._typeAction = typeAct
+        self._interdits = []
+        if interdits is not None:
+            for carte in interdits:
+                self._interdits.append(carte)
+
         self._interdits = interdits if interdits is not None else []
+    
+    def ajouteCarteInterdit(self, carte: CarteValeur):
+        """Ajoute un carte interdit de plus (si besoin)"""
+        self._interdits.append(carte)
     
     def getEffect(self) -> TypeAction:
         """Renvoi l'effect de cette carte"""
@@ -291,6 +300,72 @@ class LongWord(Jeu):
             lettres.pop(indLettre)
         
         return mot in Jeu.dictionnaire
+
+class OptiMot(Jeu):
+
+    # de la forme: {stringLettre: combien dans le deck}
+    tmpfstr = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
+    FREQUENCES_CARTES = {char:OptiMot.tmpfstr.count(char) for char in set(tmpfstr)}
+    # j'avais pas la determination de tout ecrire a la main
+
+    def __init__(self, joueursMax: int = 2):
+        super().__init__("Opti'mot", joueursMax)
+        self._plateau = [[]]
+        self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
+        self._joueurEnCours = 0 # indice du joueur a qui c'est leur tour
+        self._pioche = [] 
+        # contient les cartes jetes des mains.
+        # Quand _pioche vide, shuffle _deFausse et mettre dans _pioche
+        self._deFausse = []
+        self._scoresJoueurs = {} # forme: {objetJoueur: points}
+
+    #! voir a quelles momments differents on increment _joueurEnCours
+
+    def jouer(self, cartesValeurs: dict[tuple, CarteValeur], # forme: {(row,column):CarteValeur}
+              cartesAction: list[CarteAction],
+              aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
+        """
+        Fonction qui traite l'action fait par un joueur pendant leur tour
+
+        @param cartesValeurs: une dict de coordonees vers ou le joueur veut placer certains cartes
+        @param cartesAction: une liste de cartes action que le joueur veut placer
+        @param aDeplacer: list de couples de positions pour traiter le deplacement d'un carte a un autre position
+
+        @returns (?) liste de nouvelles positoins de cartes + suppressions de cartes ? (a voir) 
+        """
+        pass
+
+    def piocherCarte(self) -> (CarteValeur | CarteAction):
+        """Pioche un carte pour le joueur et le met dans leur main"""
+
+        if len(self._pioche) == 0:
+
+            # tant que la deFausse n'est pas vide
+            # deplace tout les cartes de deFausse a pioche
+            while self._deFausse:
+                self._pioche.append(self._deFausse.pop())
+            # melange les cartes vue qu'il y a l'ordre du deck de pioche precedent
+            random.shuffle(self._pioche)
+        
+        # prend la carte du haut et met la dans la main du joueur
+        carte = self._pioche.pop()
+        self.getJoueurN(self._joueurEnCours).ajouteCarte(carte)
+        return carte
+    
+    def jeterCarte(self, aJeter: list[CarteValeur]) -> list[CarteValeur]:
+        """
+        - Jete des cartes de la main du joueur dans deFausse.
+        - Pioche le meme nombre de cartes que jeté
+        - Met ces nouvelles cartes dans la main du joueur + renvoi ces cartes
+
+        @param aJeter: liste de cartes a jeter/enlever de la main du joueur
+        @returns liste des nouvelles cartes qu'a pioché le joueur
+        """
+        pass
+
+    def prochainTour(self):
+        """Passe le tour au prochain joueur"""
+        self._joueurEnCours = (self._joueurEnCours+1) % self.getNumJoueurs()
 
     # testing
 if __name__ == "__main__":

@@ -3,6 +3,8 @@ class Joueur {
     - nom: String
     - socketId: str
     - main: list[str]
+    __
+    + <<create>> Joueur(nom: str, socketId: str)
     + getNom(): str
     + getSocketId(): str
     + getMain(): list[str]
@@ -27,6 +29,7 @@ abstract class Jeu {
     + getNumjoueurs(): int
     + getJoueurs(): list[Joueur]
     + getJoueurN(n: int): Joueur
+    + getJoueurFromSID(socketID: str): Joueur
 }
 Joueur "-joueurs *" <-- Jeu: Participe a >
 
@@ -36,8 +39,8 @@ class LongWord {
     - lettres: str
     - numlettresMax: int
     __
-    + LongWord(joueursMax: int = 2,
-    \t\t        lettresMax: int = 10)
+    + <<create>> LongWord(joueursMax: int = 2,
+    \t\t\t        lettresMax: int = 10)
     + ajouteTentativeJoueur(pseudo: str, tentative: str)
     + resetJeu()
     + choice(): str
@@ -72,13 +75,18 @@ class CarteAction {
     - effect: TypeAction
     - interdits: list[CarteValeur]
     __
+    + <<create>> CarteAction(effect: TypeAction
+    \t\t\t                  interdits: liste[CarteValeur])
+    + ajouteCarteInterdit(carte: CarteValeur)
+    ..Getters..
     + getEffect(): TypeAction
-    + getInterdits: list[CarteValeur] (copy)
+    + getInterdits: list[CarteValeur]
 }
 
 class CarteValeur {
     - valeur: str
     __
+    ..Getters..
     + getValeur(): str
 }
 
@@ -89,14 +97,15 @@ class OptiMot {
     - pioche: list[CarteValeur, CarteAction]
     - deFausse: list[CarteValeur, CarteAction]
     - scoresJoueurs: dict[Joueur, int]
-    {static} frequencesCartes: dict[str, int]
+    {static} <<readonly>> FREQUENCES_CARTES: dict[str, int]
     __
-    + OptiMot()
+    + <<create>> OptiMot(joueursMax: int)
     + joueur(cartesValeur: dict[tuple[int,int], CarteValeur],
     \t      cartesAction: list[CarteAction],
-    \t      aDepacer: list[tuple, tuple])
+    \t      aDepacer: list[tuple[tuple, tuple]])
     + piocherCarte(): (CarteValeur | CarteAction)
     + jeterCarte(aJeter: list[CarteValeur]): list[CarteValeur]
+    + prochainTour()
     ==
     to continue
 }
