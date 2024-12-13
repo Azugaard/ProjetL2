@@ -39,7 +39,6 @@ sio.on("lettres",data =>{
     let liste=[];
     lettresMot = data["lettres"];
     timer = data["timer"];
-    console.log(data);
     for (let d of lettresMot){
         let carte = new Carte(d)
         liste.push(d);
@@ -98,3 +97,15 @@ sio.on("gagnants",data =>{
     document.getElementById("rejouerJeu").disabled = false;
 })
 
+sio.on("choisirTypeLettre", () => {
+    console.log("fairexhoix")
+    choixVoyelle.disabled = false;
+    choixConsonne.disabled = false;
+});
+
+document.getElementById("choixVoyelle").addEventListener("click", () => {
+    sio.emit("recoitTypeLettre", "v");
+});
+document.getElementById("choixConsonne").addEventListener("click", () => {
+    sio.emit("recoitTypeLettre", "c");
+});
