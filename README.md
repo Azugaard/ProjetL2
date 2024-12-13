@@ -26,7 +26,7 @@
 
 - [ ] Un joueur (n'importe lequel) peut commencer une partie
 - [x] Timer limite pour donner mot reponse (Maxime, Khalil)
-- [ ] Possibilite de rejouer apres la fin d'un tour (Ema)
+- [x] Possibilite de rejouer apres la fin d'un tour (Ema)
 - [ ] Envoyer a chaque client quel type de lettre (connsonne, voyelle) a ete choisit par chaque joueur (pendant que les choix sont en cours)
 
 #### Web
@@ -46,7 +46,7 @@
 - [x] Coloration des messages (si possible) (Maxime)
 - [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
 - [ ] Permettre à un utilisateur de se déconnecter avec ctrl+C
-- [ ] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein 
+- [x] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein (impossible de devenir joueur sans deconnection) 
 
 (phase 3)
 - [ ] Chaque lettre rapporte des points differents

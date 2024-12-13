@@ -1,8 +1,7 @@
 import socketio
-import sys, os
+import sys, os, time
 from threading import Timer
-# import keyboard
-import pystyle
+import multiprocessing as mp
 from pystyle import Colors, Colorate
 sio = socketio.Client()
 
@@ -48,29 +47,52 @@ def onChoisir():
 def on_Lettres(data):
     clear()
     TIME_LIMIT = data["timer"]
-    timeOut = False
+    # timeOut = False
     
-    def onTimeOut():
-        global timeOut
-        timeOut = True
-        print(Colorate.Horizontal(Colors.red,"\n\nTemps écoulé!"))
-        # the focus has to be on the terminal for this to work
-        # keyboard.press("enter") # pour ne pas etre bloque sur l'input
+    # def onTimeOut():
+    #     global timeOut
+    #     timeOut = True
+    #     print(Colorate.Horizontal(Colors.red,"\n\nTemps écoulé!"))
     
-    lets = data["lettres"]
-    print("\nVoici des lettres polur ce tour: ", end="")
-    print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
+    # lets = data["lettres"]
+    # print("\nVoici des lettres pour ce tour: ", end="")
+    # print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
 
-    if estSpectateur == True:
-        return None
+    # if estSpectateur == True:
+    #     return None
 
-    print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
-    t=Timer(TIME_LIMIT, onTimeOut)
-    t.start()
-    tent = input("Veuillez entrer votre tentative: ")
-    t.cancel() # timer est arreter si le joueur arrive a tente un mots dans le delai
+    # print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
+    # t=Timer(TIME_LIMIT, onTimeOut)
+    # t.start()
+    # tent = input("Veuillez entrer votre tentative: ")
+    # t.cancel() # timer est arreter si le joueur arrive a tente un mots dans le delai
     
-    if not timeOut:
+    def inputAvecTimeout(queue):
+        tent = input("Veuillez entrer votre tentative: ")
+        queue.put(tent)
+
+    def killer(proc, queue, limit):
+        if limit > 0:
+            time.sleep(0.5)
+            if queue.empty():
+                return killer(proc, queue, limit-0.5)
+            else:
+                return None
+        else:
+            queue.put(None)
+            proc.get().terminate()
+
+    infoQueue = mp.Queue()
+    procQueue = mp.Queue()
+    procInput = mp.Process(target = inputAvecTimeout, args = (infoQueue,))
+    procQueue.put(procInput)
+    procKill = mp.Process(target = killer, args = (procQueue, infoQueue, TIME_LIMIT))
+    procInput.start()
+    procKill.start()
+
+    tent = infoQueue.get()
+
+    if tent != None:
         sio.emit("tentative", {"tentative" : tent, "user" : username})
     else:
         print(Colorate.Horizontal(Colors.red,"Tentative non acceptée car le temps est écoulé."))
@@ -115,7 +137,36 @@ def onGagnants(data):
         sys.exit()
 
 # connection avec socket.io
-sio.connect(host)
-sio.emit("termTest")
-sio.wait() # instance de socket.io ecoute pour les emits de serveur
+# sio.connect(host)
+# sio.wait() # instance de socket.io ecoute pour les emits de serveur
 
+# shout out to this guy for the help https://stackoverflow.com/a/71535659
+def inputAvecTimeout(queue1):
+    stdin = open(0)
+    print("Veuillez entrer votre tentative: ")
+    tent = stdin.readline()
+    queue1.put(tent)
+
+def killer(proc, queue, limit):
+    if limit > 0:
+        time.sleep(0.5)
+        if queue.empty():
+            return killer(proc, queue, limit-0.5)
+        else:
+            return None
+    else:
+        queue.put(None)
+
+if __name__ == "__main__":
+    infoQueue = mp.Queue()
+    procQueue = mp.Queue()
+    procInput = mp.Process(target = inputAvecTimeout, args = (infoQueue,))
+    procQueue.put(procInput)
+    procKill = mp.Process(target = killer, args = (procQueue, infoQueue, 5))
+    procInput.start()
+    procKill.start()
+    print(infoQueue.get())
+    if procKill.is_alive():
+        procKill.terminate()
+    if procInput.is_alive():
+        procInput.terminate()

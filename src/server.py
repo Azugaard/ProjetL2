@@ -8,7 +8,6 @@ socketio = flio.SocketIO(app)
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
 gDict = {"objJeu": None, "typesLettres":[], "posJoueur":0, "timerPartie": 40, "tailleTirage":10}
-tailleTirage
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 nbJouers = 1 # set pendant le demmarage de serveur
@@ -172,8 +171,8 @@ client -> on "sortieJouer": str (son pseudo)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2: # nombreMax de joueurs pas specifie / trop d'arguments
+    if len(sys.argv) != 3: # nombreMax de joueurs pas specifie / trop d'arguments
         print("Format inattendu de commande de lancement du serveur")
-        print(f"Format attendu: python {sys.argv[0]} <nombre max de joueurs>")
+        print(f"Format attendu: python {sys.argv[0]} <nombre max de joueurs> <taille du tirage>")
         sys.exit()
     socketio.run(app, port=5000, debug=True)
