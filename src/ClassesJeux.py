@@ -244,6 +244,10 @@ class LongWord(Jeu):
 if __name__ == "__main__":
     lw=LongWord()
 
+    j1 = Joueur("fish", "randomId")
+    print(j1.getNom())
+    print(j1.getSocketId())
+
     #* attendre une optimisation a motMax() avant qu'on peut bien tester ça
     # assert len(lw.motMax("OSTFISNLNA")) == Jeu.motLenMax, "Mot max ne correspond pas"
 
