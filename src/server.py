@@ -7,7 +7,7 @@ app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
-gDict = {"objJeu": None, "timerPartie": 40}
+gDict = {"objJeu": None, "lettres":"", "indiceJoueur":0, "timerPartie": 40}
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 nbJouers = 1 # set pendant le demmarage de serveur
@@ -22,9 +22,9 @@ def longestWordPage():
 def servePageMPL(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "mpl/script/"), filepath)
 
-def commenceJeu():
-    gDict["objJeu"].genererLettres(10) # on choisi la longueur max des mots
-    socketio.emit("lettres", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"]})
+def commenceJeu(liste):
+    gDict["objJeu"].genererLettres(liste) # on choisi la longueur max des mots
+    socketio.emit("lettres", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
 
 @socketio.on("connect")
 def onConnect():
@@ -38,6 +38,23 @@ def onConnect():
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
 
+@socketio.on("recoitTypeLettre")
+def onReceptionTypeLettre(lettreType: str):
+    n=gDict["objJeu"].getNumJoueurs()
+    i=1
+    lettres+=lettreType
+    print(lettres)
+    print("entree reception")
+    if len(lettres)==10: #! deplacer lettres max 10 au classe LongWord
+        commenceJeu(lettres)
+    if i>=n:
+        i=0
+        print("premiere boucle")
+        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(i).getSocketId())
+    else:    
+        print("double boucle")
+        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(i).getSocketId())
+        i+=1
 
 @socketio.on("inscrit")
 def joueurInscrit(data: str):
@@ -56,7 +73,7 @@ def joueurInscrit(data: str):
     # si le salon est plein, on peut maintenant commencer le jeu
     if gDict["objJeu"].estPlein():
         print("* ROOM REMPLIT, DEBUT DU JEU *")
-        commenceJeu()
+        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(0).getSocketId())
 
 
 def trouverGagnant():
