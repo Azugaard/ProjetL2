@@ -3,7 +3,14 @@ let sio = io();
 let deck;
 let reponse = "";
 let main = {};
-let timer;
+let timer = 40;
+
+"”"
+function updateTimer(){
+    if (timer > 0){
+        document.getElementById("timer");
+    }
+}
 
 function clearContainers(){
     document.getElementById("plateau").replaceChildren;
@@ -42,11 +49,12 @@ function jouer(){
     io.emit("tentative",reponse);
 }
 
-sio.on("resultat",data =>{
+sio.on("gagnant",data =>{
     clearContainers();
-    for (d of data){
+    for (d of data.motOpt){
         let carte = new Carte(d);
         document.getElementById("cartes").innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[260px] w-[130px] cursor-grab" draggable="false">${d}</div>`
     }
+    document.getElementById("mots").innerHTML += ``
 })
 
