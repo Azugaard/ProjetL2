@@ -1,9 +1,14 @@
 let sio = io();
 
 let deck;
-let reponse = ""
-let map = {}
+let reponse = "";
+let main = {};
 let timer;
+
+function clearContainers(){
+    document.getElementById("plateau").replaceChildren;
+    document.getElementById("cartes").replaceChildren;
+}
 
 sio.on("connected",()=> {
     let pseudo = (Math.random() + 1).toString(36).substring(7);
@@ -16,14 +21,14 @@ sio.on("lettres",data =>{
     for (d of data){
         let carte = new Carte(d)
         liste.push(d);
-        map.set(d,carte)
+        main.set(d,carte)
         document.getElementById("cartes").innerHTML += `<div id= class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[260px] w-[130px] cursor-grab" draggable="true">${d}</div>`
     }
     deck = new Deck(liste);
-    timer = setTimeout(plusDeTemps(),40000)
+    timer = setTimeout(tempsEcoule(),40000)
 });
 
-function plusDeTemps(){
+function tempsEcoule(){
     io.emit("tentative","");
 }
 
@@ -32,10 +37,16 @@ function jouer(){
     let cartesReponse = document.querySelectorAll('#plateau.item');
     for (c of cartesReponse){
         let id = c.innerText;
-        reponse+=map[c.id];
+        reponse+=main[id];
     }
     io.emit("tentative",reponse);
 }
 
-sio.on("resultat")
+sio.on("resultat",data =>{
+    clearContainers();
+    for (d of data){
+        let carte = new Carte(d);
+        document.getElementById("cartes").innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[260px] w-[130px] cursor-grab" draggable="false">${d}</div>`
+    }
+})
 

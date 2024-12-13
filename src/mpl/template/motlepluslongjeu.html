@@ -41,8 +41,13 @@
             <div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[208px] w-[104px] cursor-grab" draggable="true">Item 5</div>
             <div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[208px] w-[104px] cursor-grab" draggable="true">Item 6</div>
         </div>
-        <div id="mots" class="flex flex-row w-11/12 mb-10 gap-2 p-2 border border-gray-300 h-[208px] rounded-lg ">
-            <div class="flex-grow"></div>
+        <div id="mots" class="flex flex-row w-11/12 mb-10 gap-2 p-2 border border-gray-300 h-[140px] rounded-lg ">
+            <div class="flex-grow">
+                <div id="points">Construisez un mots sur le plateau à l'aide des cartes tirée</div>
+                <div id="gagnant">Vous remporterez un points par carte utilisé</div>
+                <div id="opti">Bonne Chance!</div>
+            </div>
+            <span id="timer" class="item text-4xl flex items-center justify-center font-bold text-gray-700" id="seconds"></span>
             <button type="button" class="w-16" id="envoyermot" onclick="jouer()"> Envoyer </button>
             
         </div>
