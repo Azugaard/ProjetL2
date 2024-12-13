@@ -86,7 +86,7 @@ sio.on("gagnants",data =>{
     } else {
         document.getElementById("gagnant").innerHTML = "Il n'y a aucun gagnants!"
     }
-    document.getElementById("opti").innerHTML = `La réponse optimal est écrit sur le plateau`;
+    document.getElementById("opti").innerHTML = `Une réponse optimal est écrit sur le plateau`;
     document.getElementById("rejouerJeu").disabled = false;
 })
 
