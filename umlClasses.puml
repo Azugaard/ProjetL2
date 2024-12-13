@@ -1,0 +1,114 @@
+@startuml ClassesJeux
+class Joueur {
+    - nom: String
+    - socketId: str
+    - main: list[str]
+    __
+    + <<create>> Joueur(nom: str, socketId: str)
+    + getNom(): str
+    + getSocketId(): str
+    + getMain(): list[str]
+    + aEnMain(carte: String): bool
+    + ajouteCarte(carte: str)
+    + enleveCarte(carte: str): str
+}
+
+abstract class Jeu {
+    {static} dictionnaire: list[str] 
+    {static} /motLenMax: int
+    - nomDujeu: str
+    - joueursMax: int = 1
+    __
+    + ajouteJoueur(j: Joueur): bool
+    + enleveJoueur(socketId: str): bool
+    + estPlein(): bool
+    ..Setters..
+    + setJoueurMax(limit: int)
+    ..Getters..
+    + getJoueursmax(): int
+    + getNumjoueurs(): int
+    + getJoueurs(): list[Joueur]
+    + getJoueurN(n: int): Joueur
+    + getJoueurFromSID(socketID: str): Joueur
+}
+Joueur "-joueurs *" <-- Jeu: Participe a >
+
+class LongWord {
+    {static} <<readonly>> ALPHABET: list[str]
+    - tentativesJoueurs: dict[str, dict]
+    - lettres: str
+    - numlettresMax: int
+    __
+    + <<create>> LongWord(joueursMax: int = 2,
+    \t\t\t        lettresMax: int = 10)
+    + ajouteTentativeJoueur(pseudo: str, tentative: str)
+    + resetJeu()
+    + choice(): str
+    + piocheLettre(typeLettre: str): str
+    + genererLettres(typesLettres: list[str])
+    + motMax(): str
+    + estValide(mot: str): bool
+    ..Setters..
+    + setLettresMax(limit: int)
+    ..Getters..
+    + getLettresMax(): int
+    + getLettres(): str
+    + getTentativseJoueurs(): dict[str, dict]
+    + numTentatives(): int
+    
+
+}
+note left of LongWord::tentativesJoueurs
+    of form: {String pseudo: {"mot": String, "pts": Integer}}
+end note
+Jeu <|-- LongWord
+
+enum TypeAction {
+    MOINS4
+    MOINS5
+    ECHANGER
+    ECHANGERT
+    INTERDIT
+}
+
+class CarteAction {
+    - effect: TypeAction
+    - interdits: list[CarteValeur]
+    __
+    + <<create>> CarteAction(effect: TypeAction
+    \t\t\t                  interdits: liste[CarteValeur])
+    + ajouteCarteInterdit(carte: CarteValeur)
+    ..Getters..
+    + getEffect(): TypeAction
+    + getInterdits: list[CarteValeur]
+}
+
+class CarteValeur {
+    - valeur: str
+    __
+    ..Getters..
+    + getValeur(): str
+}
+
+class OptiMot {
+    - plateau: list[list[CarteValeur]]
+    - actionsEnCours: list[tuple[CarteAction, int]]
+    - joueurEnCours: int
+    - pioche: list[CarteValeur, CarteAction]
+    - deFausse: list[CarteValeur, CarteAction]
+    - scoresJoueurs: dict[Joueur, int]
+    {static} <<readonly>> FREQUENCES_CARTES: dict[str, int]
+    __
+    + <<create>> OptiMot(joueursMax: int)
+    + joueur(cartesValeur: dict[tuple[int,int], CarteValeur],
+    \t      cartesAction: list[CarteAction],
+    \t      aDepacer: list[tuple[tuple, tuple]])
+    + piocherCarte(): (CarteValeur | CarteAction)
+    + jeterCarte(aJeter: list[CarteValeur]): list[CarteValeur]
+    + prochainTour()
+    ==
+    to continue
+}
+Jeu <|-- OptiMot
+
+@enduml

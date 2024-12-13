@@ -42,7 +42,54 @@ class Joueur:
     
     def __str__(self):
         return self._nom + ": " + str(self._main)
+
+class CarteValeur:
+
+    def __init__(self, valeur: str):
+        self._valeur = valeur
     
+    def getValeur(self) -> str:
+        """Renvoi la valeur de cette carte"""
+        return self._valeur
+
+class TypeAction:
+    """
+    Enumeration des differents Types d'actions pour OptiMot
+    """
+    MOINS4 = 1
+    MOINS5 = 2
+    ECHANGER = 3
+    ECHANGERT = 4
+    INTERDIT = 5
+
+class CarteAction:
+    """
+    Classe definit pour les cartes action pour OptiMot
+    """
+
+    def __init__(self, typeAct: TypeAction, interdits: list[CarteValeur] = None):
+        self._typeAction = typeAct
+        self._interdits = []
+        if interdits is not None:
+            for carte in interdits:
+                self._interdits.append(carte)
+
+        self._interdits = interdits if interdits is not None else []
+    
+    def ajouteCarteInterdit(self, carte: CarteValeur):
+        """Ajoute un carte interdit de plus (si besoin)"""
+        self._interdits.append(carte)
+    
+    def getEffect(self) -> TypeAction:
+        """Renvoi l'effect de cette carte"""
+        return self._typeAction
+    
+    def getInterdits(self) -> list[CarteValeur]:
+        """Renvoi la liste des Cartes Valeurs interdits a ce tour 
+
+        Seulement utile pour les cartes de type TypeAction.INTERDIT"""
+        return self._interdits.copy()
+
 class Jeu(ABC):
     # attributes statiques de Class
     dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
@@ -108,6 +155,20 @@ class Jeu(ABC):
         """Renvoi le n-ieme joueur dans le jeu (si il existe), sinon None"""
         if n < len(self._joueurs):
             return self._joueurs[n]
+    
+    def getJoueurFromSID(self, socketID: str) -> Joueur:
+        """Renvoi le joueur avec le socket ID correspondant s'il existe, sinon None"""
+        joueur = None
+        i = 0
+        # pour chaque jouer, regarde si sont socketID match
+        while i < len(self._joueurs) and joueur is None:
+            if self._joueurs[i].getSocketId() == socketID:
+                joueur = self._joueurs[i]
+            i += 1
+        
+        return joueur
+
+
 
 
 class LongWord(Jeu):
@@ -138,7 +199,7 @@ class LongWord(Jeu):
         """Renvoi le string contennant les lettres random du jeu en cours"""
         return self._lettres
     
-    def getTentativesJoueurs(self) -> dict[str, int]:
+    def getTentativesJoueurs(self) -> dict[str, dict]:
         """Renvoi une dictionnaire des tentatives de tous les joueurs de form {pseudo: tentative}"""
         return self._tentativesJoueurs.copy()
 
@@ -240,6 +301,72 @@ class LongWord(Jeu):
         
         return mot in Jeu.dictionnaire
 
+class OptiMot(Jeu):
+
+    # de la forme: {stringLettre: combien dans le deck}
+    tmpfstr = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
+    FREQUENCES_CARTES = {char:OptiMot.tmpfstr.count(char) for char in set(tmpfstr)}
+    # j'avais pas la determination de tout ecrire a la main
+
+    def __init__(self, joueursMax: int = 2):
+        super().__init__("Opti'mot", joueursMax)
+        self._plateau = [[]]
+        self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
+        self._joueurEnCours = 0 # indice du joueur a qui c'est leur tour
+        self._pioche = [] 
+        # contient les cartes jetes des mains.
+        # Quand _pioche vide, shuffle _deFausse et mettre dans _pioche
+        self._deFausse = []
+        self._scoresJoueurs = {} # forme: {objetJoueur: points}
+
+    #! voir a quelles momments differents on increment _joueurEnCours
+
+    def jouer(self, cartesValeurs: dict[tuple, CarteValeur], # forme: {(row,column):CarteValeur}
+              cartesAction: list[CarteAction],
+              aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
+        """
+        Fonction qui traite l'action fait par un joueur pendant leur tour
+
+        @param cartesValeurs: une dict de coordonees vers ou le joueur veut placer certains cartes
+        @param cartesAction: une liste de cartes action que le joueur veut placer
+        @param aDeplacer: list de couples de positions pour traiter le deplacement d'un carte a un autre position
+
+        @returns (?) liste de nouvelles positoins de cartes + suppressions de cartes ? (a voir) 
+        """
+        pass
+
+    def piocherCarte(self) -> (CarteValeur | CarteAction):
+        """Pioche un carte pour le joueur et le met dans leur main"""
+
+        if len(self._pioche) == 0:
+
+            # tant que la deFausse n'est pas vide
+            # deplace tout les cartes de deFausse a pioche
+            while self._deFausse:
+                self._pioche.append(self._deFausse.pop())
+            # melange les cartes vue qu'il y a l'ordre du deck de pioche precedent
+            random.shuffle(self._pioche)
+        
+        # prend la carte du haut et met la dans la main du joueur
+        carte = self._pioche.pop()
+        self.getJoueurN(self._joueurEnCours).ajouteCarte(carte)
+        return carte
+    
+    def jeterCarte(self, aJeter: list[CarteValeur]) -> list[CarteValeur]:
+        """
+        - Jete des cartes de la main du joueur dans deFausse.
+        - Pioche le meme nombre de cartes que jeté
+        - Met ces nouvelles cartes dans la main du joueur + renvoi ces cartes
+
+        @param aJeter: liste de cartes a jeter/enlever de la main du joueur
+        @returns liste des nouvelles cartes qu'a pioché le joueur
+        """
+        pass
+
+    def prochainTour(self):
+        """Passe le tour au prochain joueur"""
+        self._joueurEnCours = (self._joueurEnCours+1) % self.getNumJoueurs()
+
     # testing
 if __name__ == "__main__":
     lw=LongWord()
@@ -252,6 +379,7 @@ if __name__ == "__main__":
     # assert len(lw.motMax("OSTFISNLNA")) == Jeu.motLenMax, "Mot max ne correspond pas"
 
     # testes estValide()
+    #* Cest testes ne marchent pas comme avant vue qu'on a deplace la ou on prend les lettres de pioche
     # assert lw.estValide("ananas", "SNAPTTABLENAPKIN"), "Test Failed: 'ananas' est valide"
     # assert lw.estValide("patin", "SNAPTTABLENAPKIN"), "Test Failed: 'patin' est valide"
     # assert not lw.estValide("porcupine", "SNAPTTABLENAPKIN"), "Test Failed: 'porcupine' est invalide"
@@ -267,9 +395,10 @@ if __name__ == "__main__":
     if testArbreDePrefix:
 
         def buildTree(words: list[str]) -> dict[str, dict]:
+            wordsSorted = [sorted(list(word)) for word in words]
             # use a recursive function to then search this and find the longest word with our given letteres
             tree = {}
-            for word in words:
+            for word in wordsSorted:
                 currNode = tree
                 for char in word:
                     # le prochain noeud apres un lettre sera {} (un dict vide signifie alors la fin d'un mot)
@@ -278,24 +407,25 @@ if __name__ == "__main__":
                 currNode = tree
             return tree
         
-        def countWordsInTree(tree: dict[str,dict]) -> int:
-            if not tree:
-                # we reach the end of a word
-                return 1
-            else:
-                s = 0
-                for char in tree:
-                    s += countWordsInTree(tree[char])
-                return s
+        def wordInTree(tree: dict[str, dict], word: str) -> bool:
+            sortedWord = sorted(list(word))
+            currNode = tree
+            i = 0
+            while i < len(sortedWord) and currNode.get(sortedWord[i]) is not None:
+                currNode = currNode.get(sortedWord[i])
+                i += 1
+            
+            return i == len(sortedWord)
+
         
         def longestWordWithLetters(tree: dict[str, dict], letters: (str|list[str])) -> str:
             pass
         
         testWords = ("hi", "there", "my", "theater", "man")
         tree = buildTree(testWords)
-        import json
-        print(json.dumps(tree, indent=4))
-        print(countWordsInTree(tree) == len(testWords))
+        # import json
+        # print(json.dumps(tree, indent=4))
+        print(wordInTree(tree, "theater"))
 
         
 
