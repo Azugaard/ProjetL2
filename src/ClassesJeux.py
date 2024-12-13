@@ -157,10 +157,10 @@ class LongWord(Jeu):
             return "c"
         else: 
             return "v"
-
+    
     # PIOCHELETTRE : génère une seule lettre par rapport à la
     # demande voyelle/consonne (ici actuellement généré aléatoirement
-    # conformément au cahier des charges de la phase 1 (peut-etre avec cum_weights dans random.choices())
+    # conformément au cahier des charges de la phase 1 (peut-etre avec cum_weights dans random.choices()))
     def piocheLettre(self, typelettre: str) -> str:
         """
         Dependant d'un type de lettre donné, renvoi au hasard un consonne ou un voyelle
@@ -178,18 +178,16 @@ class LongWord(Jeu):
         elif typelettre=='c':
             c2=random.choice([lettre for lettre in self.ALPHABET if lettre in consonne])
             return c2
-        '''else:
-            print("Vous n'avez pas écrit ce qui était attendu") '''
 
     # GENERERLETTRE : utilise nombreLettres fois PIOCHELETTRE pour
     # creer un mot
-    def genererLettres(self, nombreLettres: int):
+    def genererLettres(self, typesLettres: int):
         lettres=""
         # il faut 2 voyelles minimum d'apres nouveaux specifications
         lettres += self.piocheLettre("v")
         lettres += self.piocheLettre("v")
-        for i in range(nombreLettres-2):
-            lettres += self.piocheLettre(self.choice())
+        for i in range(len(typesLettres)-2):
+            lettres += self.piocheLettre(typesLettres[i])
         
         self._lettres = lettres
 

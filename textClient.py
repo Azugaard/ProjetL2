@@ -34,6 +34,14 @@ def onEchec(data):
     print(data["raison"])
     print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
 
+@sio.on("choisirTypeLettre")
+def onChoisir():
+    entree=""
+    while entree not in ("c", "v"):
+        entree=input("\nChoisissez le type de lettre ('v' ou 'c') : ").lower()
+    print("dans onchoisir pret a envoyer a reception")
+    sio.emit("recoitTypeLettre", entree)
+
 # quand le serveur envoie des lettres choisis aleatoirement
 @sio.on("lettres")
 def on_Lettres(data):
@@ -47,9 +55,8 @@ def on_Lettres(data):
         print(Colorate.Horizontal(Colors.red,"\n\nTemps écoulé!"))
         # the focus has to be on the terminal for this to work
         keyboard.press("enter") # pour ne pas etre bloque sur l'input
-    
+    listeTypeLettre
     lets = data["lettres"]
-    # ? make the letters colorful 
     print("\nVoici des lettres polur ce tour: ", end="")
     print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
 
