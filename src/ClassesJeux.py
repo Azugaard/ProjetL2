@@ -42,7 +42,45 @@ class Joueur:
     
     def __str__(self):
         return self._nom + ": " + str(self._main)
+
+class CarteValeur:
+
+    def __init__(self, valeur: str):
+        self._valeur = valeur
     
+    def getValeur(self) -> str:
+        """Renvoi la valeur de cette carte"""
+        return self._valeur
+
+class TypeAction:
+    """
+    Enumeration des differents Types d'actions pour OptiMot
+    """
+    MOINS4 = 1
+    MOINS5 = 2
+    ECHANGER = 3
+    ECHANGERT = 4
+    INTERDIT = 5
+
+class CarteAction:
+    """
+    Classe definit pour les cartes action pour OptiMot
+    """
+
+    def __init__(self, typeAct: TypeAction, interdits: list[CarteValeur] = None):
+        self._typeAction = typeAct
+        self._interdits = interdits if interdits is not None else []
+    
+    def getEffect(self) -> TypeAction:
+        """Renvoi l'effect de cette carte"""
+        return self._typeAction
+    
+    def getInterdits(self) -> list[CarteValeur]:
+        """Renvoi la liste des Cartes Valeurs interdits a ce tour 
+
+        Seulement utile pour les cartes de type TypeAction.INTERDIT"""
+        return self._interdits.copy()
+
 class Jeu(ABC):
     # attributes statiques de Class
     dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
