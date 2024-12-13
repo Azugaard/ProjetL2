@@ -7,7 +7,8 @@ app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
-gDict = {"objJeu": None, "typesLettres":[], "posJoueur":0, "timerPartie": 40}
+gDict = {"objJeu": None, "typesLettres":[], "posJoueur":0, "timerPartie": 40, "tailleTirage":10}
+tailleTirage
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 nbJouers = 1 # set pendant le demmarage de serveur
@@ -16,7 +17,6 @@ nbJouers = 1 # set pendant le demmarage de serveur
 @app.route("/")
 def longestWordPage():
     return fl.send_file(os.path.join(app.config["HOME_DIR"], "mpl/template/motlepluslongjeu.html"))
-
 
 @app.route("/MotPlusLong/script/<path:filepath>")
 def servePageMPL(filepath: str):
@@ -33,7 +33,7 @@ def onConnect():
     print("* CONNECTION D'UN CLIENT *")
     if gDict["objJeu"] is None:
         print("* INITIATION DU OBJET DE JEU *")
-        gDict["objJeu"] = LongWord(int(sys.argv[1])) ## ici on peu changer le nombre de jouers max
+        gDict["objJeu"] = LongWord(int(sys.argv[1]),int(sys.argv[2])) ## ici on peu changer le nombre de jouers max et la taille du tirage
         
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
