@@ -63,17 +63,22 @@ def trouverGagnant():
     global gDict
 
     # on recuper la dictionnaire de points de tout les joueurs
-    ptsJoueurs = gDict["objJeu"].getPtsJoueurs()
-    ptsMax = max(ptsJoueurs.values())
+    tentativesJoueurs = gDict["objJeu"].getTentativesJoueurs()
+    ptsMax = 0
     gagnants = []
-    if ptsMax > 0:
-        for user,pts in ptsJoueurs.items():
-            if pts == ptsMax:
-                gagnants.append(user)
+    for user, tent in tentativesJoueurs.items():
+        pts = tent["pts"]
+        if pts > ptsMax:
+            gagnants = [user]
+        elif ptsMax != 0 and pts == ptsMax:
+            gagnants.append(user)
     motOpt = gDict["objJeu"].motMax()
     print(f"* MOT OPTIMAL: \"{motOpt}\" *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
-    socketio.emit("gagnants", {"gagnants" : gagnants, "motOpt" : motOpt})
+    print(tentativesJoueurs)
+    socketio.emit("gagnants", {"gagnants" : gagnants,
+                                "motOpt" : motOpt, 
+                                "toutesTentatives": tentativesJoueurs})
 
 @socketio.on("tentative")
 def onTentative(data): #* data est un dico de forme {user: str, tentative: str}
@@ -83,12 +88,12 @@ def onTentative(data): #* data est un dico de forme {user: str, tentative: str}
     motEstValide = len(tentative) > 0 and jeu.estValide(tentative)
     if motEstValide:
         pts = len(tentative)
-        jeu.ajoutePtJoueur(pseudo, pts)
+        jeu.ajouteTentativeJoueur(pseudo, tentative)
         # print(jeu.getPtsJoueurs())
         formatStr = "MOT VALIDE: {} Points!!"
         flio.emit("resultat", {"message": formatStr.format(pts)})
     else:
-        jeu.ajoutePtJoueur(pseudo, 0)
+        jeu.ajouteTentativeJoueur(pseudo, "")
         flio.emit("resultat", {"message": "MOT INVALIDE: 0 Points!!"})
     
     print(f"* {pseudo} A TENTE \"{tentative}\": {'VALIDE' if motEstValide else 'INVALIDE'} *")
@@ -145,7 +150,7 @@ client -> on "sortieJouer": str (son pseudo)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2: # nombreMax de joueurs pas specifie
+    if len(sys.argv) != 2: # nombreMax de joueurs pas specifie / trop d'arguments
         print("Format inattendu de commande de lancement du serveur")
         print(f"Format attendu: python {sys.argv[0]} <nombre max de joueurs>")
         sys.exit()

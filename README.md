@@ -12,7 +12,7 @@
 - [x] Deplacer la liste des lettres dans la classe LongWord au lieux de l'avoir comme varaible global dans le serveur (Thor)
 - [ ] Stockage des donnees dans un variable globale pour utiliser des informations entres evenements socket (il marche, mais je suis toujours pas trop content avec)
 - [x] Traiter la deconnection d'un jouer (Ema)
-- [x] Si le salon est plein, on ne peut plus se connecter 
+- [x] Si le salon est plein, on ne peut plus rejoindre le jeu (Ema)
 - [x] Choisir le nombre de jouers au lancement du serveur (Ema)
 - [ ] Traiter cas ou un joueur choisi un pseudo meme pseudo de quelqu'un qui est deja en jeu (Thor)
 - [x] Le temps limite du choix de mot de la manche devrais etre envoye aux clients depuis le serveur quand le jeu commence
