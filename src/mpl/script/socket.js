@@ -3,7 +3,7 @@ pseudo = ""
 let deck;
 // de la forme {String lettre: Carte carte}
 let main = {};
-let timer = 40;
+let timer;
 let timeout;
 
 function updateTimer(){
@@ -31,12 +31,15 @@ sio.on("connected",()=> {
 
 function rejouer(){
     sio.emit("encore", pseudo);
+    document.getElementById("rejouerJeu").disabled = true;
 }
 
 sio.on("lettres",data =>{
     let liste=[];
-    data = data["lettres"];
-    for (let d of data){
+    lettresMot = data["lettres"];
+    timer = data["timer"];
+    console.log(data);
+    for (let d of lettresMot){
         let carte = new Carte(d)
         liste.push(d);
         main[d] = carte;
@@ -84,5 +87,6 @@ sio.on("gagnants",data =>{
         document.getElementById("gagnant").innerHTML = "Il n'y a aucun gagnants!"
     }
     document.getElementById("opti").innerHTML = `La réponse optimal est écrit sur le plateau`;
+    document.getElementById("rejouerJeu").disabled = false;
 })
 

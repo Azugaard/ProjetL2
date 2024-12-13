@@ -7,7 +7,7 @@ app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
-gDict = {"objJeu": None}
+gDict = {"objJeu": None, "timerPartie": 15}
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 nbJouers = 1 # set pendant le demmarage de serveur
@@ -24,7 +24,7 @@ def servePageMPL(filepath: str):
 
 def commenceJeu():
     gDict["objJeu"].genererLettres(10) # on choisi la longueur max des mots
-    socketio.emit("lettres", { "lettres" : gDict["objJeu"].getLettres() })
+    socketio.emit("lettres", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"]})
 
 @socketio.on("connect")
 def onConnect():

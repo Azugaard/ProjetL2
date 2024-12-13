@@ -38,7 +38,7 @@ def onEchec(data):
 @sio.on("lettres")
 def on_Lettres(data):
     clear()
-    TIME_LIMIT = 10
+    TIME_LIMIT = data["timer"]
     timeOut = False
     
     def onTimeOut():
