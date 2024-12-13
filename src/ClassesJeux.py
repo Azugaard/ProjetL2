@@ -122,33 +122,30 @@ class LongWord(Jeu):
 
     def __init__(self, joueursMax: int = 2):
         super().__init__("Le Plus Long Mot", joueursMax)
-        self._pointsJoueurs = {} # {pseudo: points}
+        self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
     
     def getLettres(self) -> str:
         """Renvoi le string contennant les lettres random du jeu en cours"""
         return self._lettres
     
-    def getPtsJoueurs(self) -> dict[str, int]:
-        """Renvoi une dictionnaire de points de tout les joueurs de form {pseudo:points}"""
-        return self._pointsJoueurs.copy()
+    def getTentativesJoueurs(self) -> dict[str, int]:
+        """Renvoi une dictionnaire des tentatives de tous les joueurs de form {pseudo: tentative}"""
+        return self._tentativesJoueurs.copy()
 
     def numTentatives(self) -> int:
         """Renvoi combien de gens ont deja tenté un mot (et qui ont donc aussi reçu des points)"""    
 
         # Vue que quand quelqu'un fait un tentative, leur points sont mis dans _pointsJoueurs
         # On peut compter combien de gens ont fait un tentative en comptent combien d'elements sont dans _pointsJoueurs
-        return len(self._pointsJoueurs)
+        return len(self._tentativesJoueurs)
 
-    def ajoutePtJoueur(self, pseudo: str, points: int):
-        """Ajout `points` au compteur de points pour le joueur `pseudo`"""
-
-        if pseudo not in self._pointsJoueurs: # initialize a 0 si il n'a pas encore de points
-            self._pointsJoueurs[pseudo] = 0
-        self._pointsJoueurs[pseudo] += points
+    def ajouteTentativeJoueur(self, pseudo: str, tentative: str):
+        """Ajout `tentative` pour le joueur `pseudo`"""
+        self._tentativesJoueurs[pseudo] = {"mot": tentative, "pts": len(tentative)}
         
     def resetJeu(self):
-        self._pointsJoueurs = {}
+        self._tentativesJoueurs = {}
         self._joueurs = []
 
     # CHOICE : génère un "c" ou "v" pour PIOCHELETTRE

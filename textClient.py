@@ -45,7 +45,7 @@ def on_Lettres(data):
         global timeOut
         timeOut = True
         print("\n\nTemps écoulé!")
-        # the focus has to be on the terminal for this to work
+        #! the focus has to be on the terminal for this to work so maybe change
         keyboard.press("enter") # pour ne pas etre bloque sur l'input
     
     lets = data["lettres"]
@@ -85,11 +85,13 @@ def onGagnants(data):
         pUn = len(gagnants) > 1 # si il y a plus que 1 gagnant
         debutMsg = "Le{plur} gagnant{plur} {etre}: ".format(plur = "s" if pUn else "", etre="sont" if pUn else "est")
         print(debutMsg + ", ".join(gagnants).strip(", "))
+        print("\nVoila toutes les tentatives:")
+        for user, tent in data["toutesTentatives"].items():
+            print("{}: {} ({})".format(user, tent["mot"], tent["pts"]))
 
-    print("Un mot optimale etait ", data["motOpt"])
+    print("\nUn mot optimale etait ", data["motOpt"])
     print("")
 
-    print("estSpect",estSpectateur)
     if estSpectateur == True: 
         return
 
