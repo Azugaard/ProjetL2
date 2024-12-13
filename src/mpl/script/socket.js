@@ -1,12 +1,12 @@
 let sio = io();
 pseudo = ""
 let deck;
+// de la forme {String lettre: Carte carte}
 let main = {};
 let timer = 40;
 
-"”"
 function updateTimer(){
-    if (timer > 0){
+    if (timer > 0){ 
         document.getElementById("timer").innerHTML = `${timer}”`;
         timer--;
         setTimeout(updateTimer, 1000);
@@ -16,8 +16,8 @@ function updateTimer(){
 }
 
 function clearContainers(){
-    document.getElementById("plateau").replaceChildren;
-    document.getElementById("cartes").replaceChildren;
+    document.getElementById("plateau").replaceChildren();
+    document.getElementById("cartes").replaceChildren();
     document.getElementById("mots").removeChild(document.getElementById("timer"));
 }
 
@@ -29,7 +29,7 @@ sio.on("connected",()=> {
 });
 
 function rejouer(){
-    sio.emit("inscrit", pseudo);
+    sio.emit("encore", pseudo);
 }
 
 sio.on("lettres",data =>{
@@ -38,7 +38,7 @@ sio.on("lettres",data =>{
         let carte = new Carte(d)
         liste.push(d);
         main.set(d,carte)
-        document.getElementById("cartes").innerHTML += `<div id= class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[260px] w-[130px] cursor-grab" draggable="true">${d}</div>`
+        document.getElementById("cartes").innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[260px] w-[130px] cursor-grab" draggable="true">${d}</div>`
     }
     deck = new Deck(liste);
     const newSpan = document.createElement("span");
@@ -46,7 +46,6 @@ sio.on("lettres",data =>{
     newSpan.className = "item text-4xl flex items-center justify-center font-bold text-gray-700";
     document.getElementById("msg").parentNode.insertBefore(newSpan, msg.nextSibling);
     updateTimer();
-    jouer();
 });
 
 sio.on("resultat", data =>{
@@ -55,18 +54,17 @@ sio.on("resultat", data =>{
 })
 
 function tempsEcoule(){
-    io.emit("tentative","");
+    io.emit("tentative",{"user": pseudo, "tentative":""});
 }
 
 function jouer(){
     let reponse = "";
     let cartesReponse = document.querySelectorAll('#plateau.item');
     for (c of cartesReponse){
-        let id = c.innerText;
-        reponse+=main[id];
+        let lettre = c.innerText;
+        reponse+=main[lettre].getCarteValeur();
     }
-    document.getElementById("mots").removeChild(document.getElementById("timer"))
-    io.emit("tentative",reponse);
+    io.emit("tentative",{"user":pseudo, "tentative":reponse});
 }
 
 sio.on("gagnant",data =>{
@@ -74,7 +72,13 @@ sio.on("gagnant",data =>{
         let carte = new Carte(d);
         document.getElementById("cartes").innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[260px] w-[130px] cursor-grab" draggable="false">${d}</div>`
     }
-    document.getElementById("gagnant").innerHTML = `Le(s) gagnant(s) est/sont : ${data.gagnants}!`;
+    if (data.gagnants > 0) {
+
+        let plur = (data.gagnants > 1);
+        document.getElementById("gagnant").innerHTML = `Le${(plur)?"s":""} gagnant${(plur)?"s":""} ${(plur)?"sont":"est"} : ${data.gagnants}!`;
+    } else {
+        document.getElementById("gagnant").innerHTML = "Il n'y a aucun gagnants!"
+    }
     document.getElementById("opti").innerHTML = `La réponse optimal est écrit sur le plateau`;
 })
 
