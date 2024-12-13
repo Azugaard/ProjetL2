@@ -35,6 +35,7 @@ function rejouer(){
 }
 
 sio.on("lettres",data =>{
+    console.log("in letters", data["lettres"])
     let liste=[];
     lettresMot = data["lettres"];
     timer = data["timer"];
@@ -50,6 +51,10 @@ sio.on("lettres",data =>{
     newSpan.id = "timer"
     newSpan.className = "item text-4xl flex items-center justify-center font-bold text-gray-700";
     document.getElementById("msg").parentNode.insertBefore(newSpan, msg.nextSibling);
+    // effacer texte extra
+    document.getElementById("points").innerHTML = "";
+    document.getElementById("gagnant").innerHTML = "";
+    document.getElementById("opti").innerHTML = "";
     updateTimer();
 });
 
@@ -57,6 +62,9 @@ sio.on("resultat", data =>{
     clearTimeout(timeout);
     clearContainers();
     document.getElementById("points").innerHTML = data.message;
+    // effacer texte
+    document.getElementById("gagnant").innerHTML = "";
+    document.getElementById("opti").innerHTML = "";
 })
 
 function tempsEcoule(){
@@ -86,7 +94,7 @@ sio.on("gagnants",data =>{
     } else {
         document.getElementById("gagnant").innerHTML = "Il n'y a aucun gagnants!"
     }
-    document.getElementById("opti").innerHTML = `La réponse optimal est écrit sur le plateau`;
+    document.getElementById("opti").innerHTML = `Une réponse optimal est écrit sur le plateau`;
     document.getElementById("rejouerJeu").disabled = false;
 })
 
