@@ -1,2 +1,3 @@
 flask-socketio
+pystyle
 python-socketio[client]

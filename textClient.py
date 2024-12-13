@@ -1,12 +1,17 @@
 import socketio
-import sys
+import sys, os
 from threading import Timer
+import keyboard
 import pystyle
 from pystyle import Colors, Colorate
 sio = socketio.Client()
 
 host = "http://localhost:5000"
-global username
+global username, estSpectateur
+estSpectateur = True
+
+def clear():
+    os.system("cls" if os.name == "nt" else "clear")
 
 @sio.on("connected")
 def joindreJeux():
@@ -18,27 +23,46 @@ def joindreJeux():
 
     sio.emit("inscrit", username)
 
+@sio.on("reussitInscription")
+def onReussit():
+    global estSpectateur
+    estSpectateur = False
+
+# si le salon est plein, l'utilisateur peut quand meme regarder comme spectateur
+@sio.on("echecInscription")
+def onEchec(data):
+    print(data["raison"])
+    print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
 
 # quand le serveur envoie des lettres choisis aleatoirement
 @sio.on("lettres")
 def on_Lettres(data):
+    clear()
     TIME_LIMIT = 10
-
-    def timeout(d):
-        d[0]=False
-        print("\nTemps écoulé!")
-
+    timeOut = False
+    
+    def onTimeOut():
+        global timeOut
+        timeOut = True
+        print("\n\nTemps écoulé!")
+        # the focus has to be on the terminal for this to work
+        keyboard.press("enter") # pour ne pas etre bloque sur l'input
+    
     lets = data["lettres"]
     # ? make the letters colorful 
-    print("\nVoici des lettres pour ce tour: ", end="")
+    print("\nVoici des lettres polur ce tour: ", end="")
     print(" ".join(lets))
-    droit = [True]
-    t = Timer(TIME_LIMIT, timeout, [droit])
+    
+    if estSpectateur == True:
+        return
+
     print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
+    t=Timer(TIME_LIMIT, onTimeOut)
     t.start()
     tent = input("Veuillez entrer votre tentative: ")
-    t.cancel()
-    if droit[0]==True:
+    t.cancel() # timer est arreter si le joueur arrive a tente un mots dans le delai
+    
+    if not timeOut:
         sio.emit("tentative", {"tentative" : tent, "user" : username})
     else:
         print("Tentative non acceptée car le temps est écoulé.")
@@ -58,10 +82,17 @@ def onGagnants(data):
     if not gagnants:
         print("Il n'y a aucun gagnant!")
     else:
-        print("Le(s) gagnant(s) est / sont ", " ".join(gagnants))
+        pUn = len(gagnants) > 1 # si il y a plus que 1 gagnant
+        debutMsg = "Le{plur} gagnant{plur} {etre}: ".format(plur = "s" if pUn else "", etre="sont" if pUn else "est")
+        print(debutMsg + ", ".join(gagnants).strip(", "))
 
     print("Un mot optimale etait ", data["motOpt"])
     print("")
+
+    print("estSpect",estSpectateur)
+    if estSpectateur == True: 
+        return
+
     # demander si le jouer veut rejouer
     encore = input("Voulez-vous rejouer? (O)ui / (N)on: ").upper()
     while encore not in ("O", "N"):

@@ -1,4 +1,4 @@
-import random, json
+import random, json, os
 from itertools import permutations
 from abc import ABC, abstractmethod
 
@@ -45,7 +45,7 @@ class Joueur:
     
 class Jeu(ABC):
     # attributes statiques de Class
-    dictionnaire = set(open("dictMots.txt", "r").read().split("\n"))
+    dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
     motLenMax = len(max(dictionnaire, key=lambda w: len(w)))
     
     def __init__(self, nomDuJeu: str, joueursMax: int = 1):
@@ -123,6 +123,11 @@ class LongWord(Jeu):
     def __init__(self, joueursMax: int = 2):
         super().__init__("Le Plus Long Mot", joueursMax)
         self._pointsJoueurs = {} # {pseudo: points}
+        self._lettres = ""
+    
+    def getLettres(self) -> str:
+        """Renvoi le string contennant les lettres random du jeu en cours"""
+        return self._lettres
     
     def getPtsJoueurs(self) -> dict[str, int]:
         """Renvoi une dictionnaire de points de tout les joueurs de form {pseudo:points}"""
@@ -146,16 +151,17 @@ class LongWord(Jeu):
         self._pointsJoueurs = {}
         self._joueurs = []
 
-    # CHOICE : génère un "c" ou "v" pour GENERELETTRE
+    # CHOICE : génère un "c" ou "v" pour PIOCHELETTRE
     def choice(self) -> str:
-        l=["c","v"]
-        c=random.choice(l)
-        return c
+        if random.random() > 0.5:
+            return "c"
+        else: 
+            return "v"
 
-    # GENERELETTRE : génère une seule lettre par rapport à la
+    # PIOCHELETTRE : génère une seule lettre par rapport à la
     # demande voyelle/consonne (ici actuellement généré aléatoirement
     # conformément au cahier des charges de la phase 1 (peut-etre avec cum_weights dans random.choices())
-    def genereLettre(self, typelettre: str) -> str:
+    def piocheLettre(self, typelettre: str) -> str:
         """
         Dependant d'un type de lettre donné, renvoi au hasard un consonne ou un voyelle
 
@@ -167,42 +173,37 @@ class LongWord(Jeu):
         voyelle='AEIOUY'
         consonne='BCDFGHJKLMNPQRSTVWXZ' 
         if typelettre=='v':
-            v2=random.choice(self.ALPHABET)
-            while v2 not in voyelle:
-                v2=random.choice(self.ALPHABET)
+            v2=random.choice([lettre for lettre in self.ALPHABET if lettre in voyelle])
             return v2
         elif typelettre=='c':
-            c2=random.choice(self.ALPHABET)
-            while c2 not in consonne:
-                c2=random.choice(self.ALPHABET)
+            c2=random.choice([lettre for lettre in self.ALPHABET if lettre in consonne])
             return c2
         '''else:
             print("Vous n'avez pas écrit ce qui était attendu") '''
 
-    # GENEREMOT : utilise nombreLettres fois GENERELETTRE pour
+    # GENERERLETTRE : utilise nombreLettres fois PIOCHELETTRE pour
     # creer un mot
-    def genereMot(self, nombreLettres: int) -> str:
-        l=""
+    def genererLettres(self, nombreLettres: int):
+        lettres=""
         # il faut 2 voyelles minimum d'apres nouveaux specifications
-        l += self.genereLettre("v")
-        l += self.genereLettre("v")
+        lettres += self.piocheLettre("v")
+        lettres += self.piocheLettre("v")
         for i in range(nombreLettres-2):
-            l += self.genereLettre(self.choice())
-        return l
+            lettres += self.piocheLettre(self.choice())
+        
+        self._lettres = lettres
 
     # MOTMAX : trouve le mot le plus long avec les lettres données
-    def motMax(self, lettres: str) -> str:
-        """Renvoi le plus long mot valid qu'on peut former avec `lettres`"""
-        lettres = lettres.upper()
+    def motMax(self) -> str:
+        """Renvoi le plus long mot valid qu'on peut former avec les lettres du jeu"""
         sortie=''
-        longueur=len(lettres) #? devrais etre init a la longeur max d'un mot dans Jeu.dictionnaire ?
+        longueur=len(self._lettres)
         t=False
         while (longueur > 0 and t==False):
-            for comb in permutations(lettres,longueur):
+            for comb in permutations(self._lettres,longueur):
                 comb=''.join(comb)
                 if comb in Jeu.dictionnaire:
                     sortie=comb
-                    print(sortie)
                     t=True
                     break
             longueur -= 1
@@ -211,8 +212,8 @@ class LongWord(Jeu):
     # VERIFMOT : verifie que les lettres correspondent et qu'il 
     # utilise pas trop de lettre et que le mot qu'il forme
     # soit dans le dictionnaire
-    def estValide(self, mot: str, lettres: str) -> bool:
-        """Verifie si un `mot` donné est valid par rapport a `lettres` et le dictionnaire
+    def estValide(self, mot: str) -> bool:
+        """Verifie si un `mot` donné est valid par rapport aux lettres du jeu en cours et le dictionnaire
         
         Pour qu'un mot soit valid, il doit:
         - Pas depaser le nombre de lettres dans `lettres`
@@ -220,9 +221,9 @@ class LongWord(Jeu):
         - Etre present dans notre dictionnaire de mots qui sont valide
         """
 
-        if len(lettres) < len(mot): # mot plus long que nombre de lettres
+        if len(self._lettres) < len(mot): # mot plus long que nombre de lettres
             return False
-        lettres = list(lettres)
+        lettres = list(self._lettres) # split le string en list
         mot = mot.upper()
         for i in range(len(mot)):
             indLettre = -1
@@ -232,9 +233,7 @@ class LongWord(Jeu):
                 return False
             lettres.pop(indLettre)
         
-        if mot not in Jeu.dictionnaire: 
-            return False
-        return True
+        return mot in Jeu.dictionnaire
 
     # testing
 if __name__ == "__main__":

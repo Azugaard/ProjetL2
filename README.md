@@ -9,22 +9,33 @@
 - [x] Definitions de evenements socket point communiquer avec les clients
 - [x] Mis en place de quelques routes flask pour envoyer des donnes/pages au clients (Thor)
 - [x] Import et utilisation des classes python dans le serveur pour les Jeux (Thor)
-- [ ] Deplacer la liste des lettres dans la classe LongWord au lieux de l'avoir comme varaible global dans le serveur (Thor)
+- [x] Deplacer la liste des lettres dans la classe LongWord au lieux de l'avoir comme varaible global dans le serveur (Thor)
 - [ ] Stockage des donnees dans un variable globale pour utiliser des informations entres evenements socket (il marche, mais je suis toujours pas trop content avec)
-- [ ] Traiter la deconnection d'un jouer (Ema)
-- [ ] Si le salon est plein, on ne peut plus se connecter 
-- [ ] Choisir le nombre de jouers au lancement du serveur (Ema)
+- [x] Traiter la deconnection d'un jouer (Ema)
+- [x] Si le salon est plein, on ne peut plus se connecter 
+- [x] Choisir le nombre de jouers au lancement du serveur (Ema)
+- [ ] Traiter cas ou un joueur choisi un pseudo meme pseudo de quelqu'un qui est deja en jeu (Thor)
 
 ## Client
 
 ### Web
 
+- [ ] Une fois fonctionnel, changer le style pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
+
+### Plus Long Mot
 - [x] Creation du squelette html
 - [x] Habillage avec Tailwind du site et creation des containeurs
 - [x] Creation du modele basique d'affichage des cartes
 - [x] Classe JS des objets des cartes et plateaux de carte fait
 - [ ] Lier les objets graphiques avec les objets metiers {Khalil,maxime}
 - [ ] Faire les evenements sockets pour le fonctionnement du jeu
+
+### Opti'Mot
+
+- [ ] Client graphique qui fonctionne (sans deplacement mots et cartes action)
+- [ ] Ajout deplacement de lettres
+- [ ] Ajout Cartes Action
+- [ ] Ajout 
 
 ### Text
 
@@ -34,6 +45,16 @@
 - [x] Timer limite pour donner mot reponse (Maxime)
 - [x] Bon fonctionnement du jeu entre client et serveur
 - [ ] Coloration des messages (si possible)
+- [ ] Paramettre de la taille de tirage
+- [ ] Chaque joueur peut choisire un apres l'autre un consonne ou un voyelle justqu'a la taille du tirage max
+- [ ] Un joueur (n'importe lequel) peut initier le jeu
+- [ ] Permettre a un utilisateur de se deconnecter avec ctrl+C
+- [ ] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein 
+
+(phase 3)
+- [ ] Chaque lettre rapporte des points differentes
+- [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres
+- [ ] Ajoute de langues Anglais est slovak?
 
 ## Classes Python
 
