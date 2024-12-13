@@ -47,6 +47,7 @@
 - [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
 - [ ] Permettre à un utilisateur de se déconnecter avec ctrl+C
 - [x] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein (impossible de devenir joueur sans deconnection) 
+- [x] Implimenter un temps limit pour envoyer une reponse (Ema) 
 
 (phase 3)
 - [ ] Chaque lettre rapporte des points differents

@@ -129,19 +129,25 @@ def onEncore(pseudo: str):
     #print("in encore", jeu.getNumJoueurs())
     flio.emit("resultat", {"message": "En attente d'autre joueurs!"})
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
+        gDict["typesLettres"] = [] 
         # demare le choix des joueurs des consonnes et voyelles
         print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
         socketio.emit("choisirTypeLettre")
 
+def onSortie(sid):
+    global gDict
+    OJ = gDict["objJeu"]
+    OJ.enleveJoueur(sid)
+    if OJ.getNumJoueurs() == 0:
+        gDict["typesLettres"] = []
+
 @socketio.on("sortieJouer")
 def onSortieJouer():
-    global gDict
-    gDict["objJeu"].enleveJoueur(fl.request.sid)
+    onSortie(fl.request.sid)
 
 @socketio.on("disconnect")
 def onDisconnect():
-    global gDict
-    gDict["objJeu"].enleveJoueur(fl.request.sid)
+    onSortie(fl.request.sid)
 
 """ socket events guide
 # Confirmation de connection d'un client

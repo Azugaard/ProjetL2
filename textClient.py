@@ -1,6 +1,5 @@
 import socketio
 import sys, os, time
-from threading import Timer
 import multiprocessing as mp
 from pystyle import Colors, Colorate
 sio = socketio.Client()
@@ -11,6 +10,22 @@ estSpectateur = True
 
 def clear():
     os.system("cls" if os.name == "nt" else "clear")
+
+
+
+def inputAvecTimeout(queue: mp.Queue):
+    """
+    fonction utilisee pour recouperer un input client avec un temps limit
+
+    @param queue multiprocessing.Queue permet la communication entre
+        des processus differents 
+
+    vient partiellement de https://stackoverflow.com/a/71535659
+    """
+    stdin = open(0) # impossible d'utiliser input() ici
+    print("Veuillez entrer votre tentative: ")
+    tent = stdin.readline()
+    queue.put(tent)
 
 @sio.on("connected")
 def joindreJeux():
@@ -47,50 +62,38 @@ def onChoisir():
 def on_Lettres(data):
     clear()
     TIME_LIMIT = data["timer"]
-    # timeOut = False
-    
-    # def onTimeOut():
-    #     global timeOut
-    #     timeOut = True
-    #     print(Colorate.Horizontal(Colors.red,"\n\nTemps écoulé!"))
-    
-    # lets = data["lettres"]
-    # print("\nVoici des lettres pour ce tour: ", end="")
-    # print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
+    # TIME_LIMIT = 5
 
-    # if estSpectateur == True:
-    #     return None
+    lets = data["lettres"]
+    print("\nVoici des lettres pour ce tour: ", end="")
+    print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
 
-    # print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
-    # t=Timer(TIME_LIMIT, onTimeOut)
-    # t.start()
-    # tent = input("Veuillez entrer votre tentative: ")
-    # t.cancel() # timer est arreter si le joueur arrive a tente un mots dans le delai
-    
-    def inputAvecTimeout(queue):
-        tent = input("Veuillez entrer votre tentative: ")
-        queue.put(tent)
+    if estSpectateur == True:
+        return None
 
-    def killer(proc, queue, limit):
-        if limit > 0:
-            time.sleep(0.5)
-            if queue.empty():
-                return killer(proc, queue, limit-0.5)
-            else:
-                return None
-        else:
-            queue.put(None)
-            proc.get().terminate()
-
+    # pour communication entre des processus differents
     infoQueue = mp.Queue()
-    procQueue = mp.Queue()
-    procInput = mp.Process(target = inputAvecTimeout, args = (infoQueue,))
-    procQueue.put(procInput)
-    procKill = mp.Process(target = killer, args = (procQueue, infoQueue, TIME_LIMIT))
-    procInput.start()
-    procKill.start()
+    # cree un nouveau process (methode: spawn) qui execute inputAvecTimeout
+    procInput = mp.Process(target = inputAvecTimeout ,args = (infoQueue,))
 
-    tent = infoQueue.get()
+    print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
+    procInput.start() # on appele le processus
+
+    limit = TIME_LIMIT
+    while limit > 0: # boucle de timer
+        time.sleep(0.5)
+        # seule maniere de mettre qqch dans infoQueue est de donner une tentative
+        if infoQueue.empty():
+            limit -= 0.5
+        else:
+            break
+    if limit == 0: # si le joueur a pris trop de temps, sa tentative compte pas
+        tent = None
+    else: # sinon on recupere la tentative 
+        tent = infoQueue.get().strip()
+
+    if procInput.is_alive():
+        procInput.terminate() # tue le processus procInput
 
     if tent != None:
         sio.emit("tentative", {"tentative" : tent, "user" : username})
@@ -136,37 +139,11 @@ def onGagnants(data):
         sio.shutdown() # il faut arreter la connection socket pour pouvoir terminer le script
         sys.exit()
 
-# connection avec socket.io
-# sio.connect(host)
-# sio.wait() # instance de socket.io ecoute pour les emits de serveur
-
-# shout out to this guy for the help https://stackoverflow.com/a/71535659
-def inputAvecTimeout(queue1):
-    stdin = open(0)
-    print("Veuillez entrer votre tentative: ")
-    tent = stdin.readline()
-    queue1.put(tent)
-
-def killer(proc, queue, limit):
-    if limit > 0:
-        time.sleep(0.5)
-        if queue.empty():
-            return killer(proc, queue, limit-0.5)
-        else:
-            return None
-    else:
-        queue.put(None)
 
 if __name__ == "__main__":
-    infoQueue = mp.Queue()
-    procQueue = mp.Queue()
-    procInput = mp.Process(target = inputAvecTimeout, args = (infoQueue,))
-    procQueue.put(procInput)
-    procKill = mp.Process(target = killer, args = (procQueue, infoQueue, 5))
-    procInput.start()
-    procKill.start()
-    print(infoQueue.get())
-    if procKill.is_alive():
-        procKill.terminate()
-    if procInput.is_alive():
-        procInput.terminate()
+    # choisi la methode de creation d'un nouveau processus
+    # obligatoire a cause des diffs entre Windows, macOS, POSIX (Linux)
+    mp.set_start_method("spawn") 
+    # connection avec socket.io
+    sio.connect(host)
+    sio.wait() # instance de socket.io ecoute pour les emits de serveur
