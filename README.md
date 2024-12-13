@@ -47,7 +47,7 @@
 - [x] Bon fonctionnement du jeu entre client et serveur
 - [x] Coloration des messages (si possible) (Maxime)
 - [ ] Paramètre pour la taille de tirage
-- [ ] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
+- [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
 - [ ] Un joueur (n'importe lequel) peut commencer une partie
 - [ ] Permettre à un utilisateur de se déconnecter avec ctrl+C
 - [ ] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein 

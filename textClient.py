@@ -36,10 +36,11 @@ def onEchec(data):
 
 @sio.on("choisirTypeLettre")
 def onChoisir():
+    # l'utilisateur doit choisire si 
     entree=""
     while entree not in ("c", "v"):
-        entree=input("\nChoisissez le type de lettre ('v' ou 'c') : ").lower()
-    print("dans onchoisir pret a envoyer a reception")
+        entree=input("Choisissez soit (c)onsonne ou (v)oyelle : ").lower()
+
     sio.emit("recoitTypeLettre", entree)
 
 # quand le serveur envoie des lettres choisis aleatoirement
@@ -61,7 +62,7 @@ def on_Lettres(data):
     print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
 
     if estSpectateur == True:
-        return
+        return None
 
     print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
     t=Timer(TIME_LIMIT, onTimeOut)
@@ -100,7 +101,7 @@ def onGagnants(data):
     print("")
 
     if estSpectateur == True: 
-        return
+        return None
 
     # demander si le jouer veut rejouer
     encore = input("Voulez-vous rejouer? (O)ui / (N)on: ").upper()

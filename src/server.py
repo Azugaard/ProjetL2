@@ -7,7 +7,7 @@ app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
-gDict = {"objJeu": None, "lettres":"", "indiceJoueur":0, "timerPartie": 40}
+gDict = {"objJeu": None, "typesLettres":[], "posJoueur":0, "timerPartie": 40}
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 nbJouers = 1 # set pendant le demmarage de serveur
@@ -38,31 +38,14 @@ def onConnect():
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
 
-@socketio.on("recoitTypeLettre")
-def onReceptionTypeLettre(lettreType: str):
-    n=gDict["objJeu"].getNumJoueurs()
-    i=1
-    lettres+=lettreType
-    print(lettres)
-    print("entree reception")
-    if len(lettres)==10: #! deplacer lettres max 10 au classe LongWord
-        commenceJeu(lettres)
-    if i>=n:
-        i=0
-        print("premiere boucle")
-        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(i).getSocketId())
-    else:    
-        print("double boucle")
-        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(i).getSocketId())
-        i+=1
-
 @socketio.on("inscrit")
 def joueurInscrit(data: str):
     global gDict
     if gDict["objJeu"].estPlein():
         flio.emit("echecInscription", 
                 {"raison": "Impossible de joindre le jeu, le salon est plein."})
-        return
+        return None
+
     socketId = fl.request.sid
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
     nouvJoueur = Joueur(data, socketId)
@@ -72,9 +55,28 @@ def joueurInscrit(data: str):
 
     # si le salon est plein, on peut maintenant commencer le jeu
     if gDict["objJeu"].estPlein():
-        print("* ROOM REMPLIT, DEBUT DU JEU *")
-        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(0).getSocketId())
+        print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
+        jCourant = gDict["posJoueur"]
+        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(jCourant).getSocketId())
+        gDict["posJoueur"] = (jCourant+1) % gDict["objJeu"].getNumJoueurs()
 
+
+@socketio.on("recoitTypeLettre")
+def onReceptionTypeLettre(lettreType: str):
+    """Choix du joueur de soit un voyelle soit un consonne"""
+    global gDict
+    gDict["typesLettres"].append(lettreType) # on log leur choix
+    # si il y a toujours pas eu tout les choix
+    if len(gDict["typesLettres"]) < gDict["objJeu"].getLettresMax():
+        jCourant = gDict["posJoueur"]
+        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(gDict["posJoueur"]).getSocketId())
+        # update l'indice de quel joueur doit choisire ensuit
+        gDict["posJoueur"] = (jCourant+1) % gDict["objJeu"].getNumJoueurs()
+    else:
+        print("* LES JOUEURS ONT CHOISIT LES TYPES DE LETTRES *")
+        print("* VOYELLES:", gDict["typesLettres"].count("v"),"*")
+        print("* CONSONNES:", gDict["typesLettres"].count("c"),"*")
+        commenceJeu(gDict["typesLettres"])
 
 def trouverGagnant():
     global gDict
@@ -92,7 +94,6 @@ def trouverGagnant():
     motOpt = gDict["objJeu"].motMax()
     print(f"* MOT OPTIMAL: \"{motOpt}\" *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
-    print(tentativesJoueurs)
     socketio.emit("gagnants", {"gagnants" : gagnants,
                                 "motOpt" : motOpt, 
                                 "toutesTentatives": tentativesJoueurs})
@@ -123,11 +124,15 @@ def onTentative(data): #* data est un dico de forme {user: str, tentative: str}
 def onEncore(pseudo: str):
     global gDict
     jeu = gDict["objJeu"]
+    gDict["typesLettres"] = []
+    gDict["posJoueur"] = 0
     jeu.ajouteJoueur(Joueur(fl.request.sid, pseudo))
     #print("in encore", jeu.getNumJoueurs())
     flio.emit("resultat", {"message": "En attente d'autre joueurs!"})
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
-        commenceJeu()
+        # demare le choix des joueurs des consonnes et voyelles
+        print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
+        socketio.emit("choisirTypeLettre")
 
 @socketio.on("sortieJouer")
 def onSortieJouer():
