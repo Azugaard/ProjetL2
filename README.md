@@ -15,6 +15,7 @@
 - [x] Si le salon est plein, on ne peut plus rejoindre le jeu (Ema)
 - [x] Choisir le nombre de jouers au lancement du serveur (Ema)
 - [ ] Traiter cas ou un joueur choisi un pseudo meme pseudo de quelqu'un qui est deja en jeu (Thor)
+- [x] Le temps limite du choix de mot de la manche devrais etre envoye aux clients depuis le serveur quand le jeu commence
 
 ## Client
 
@@ -27,8 +28,8 @@
 - [x] Habillage avec Tailwind du site et creation des containeurs
 - [x] Creation du modele basique d'affichage des cartes
 - [x] Classe JS des objets des cartes et plateaux de carte fait
-- [ ] Lier les objets graphiques avec les objets metiers {Khalil,maxime}
-- [ ] Faire les evenements sockets pour le fonctionnement du jeu
+- [x] Lier les objets graphiques avec les objets metiers {Khalil,maxime}
+- [x] Faire les evenements sockets pour le fonctionnement du jeu
 
 ### Opti'Mot
 
@@ -44,17 +45,17 @@
 - [x] Possibilite de rejouer apres la fin d'un tour - si le jouer ne veut pas, sa connection socket est fermee est le script client termine (Ema) 
 - [x] Timer limite pour donner mot reponse (Maxime)
 - [x] Bon fonctionnement du jeu entre client et serveur
-- [ ] Coloration des messages (si possible)
-- [ ] Paramettre de la taille de tirage
-- [ ] Chaque joueur peut choisire un apres l'autre un consonne ou un voyelle justqu'a la taille du tirage max
-- [ ] Un joueur (n'importe lequel) peut initier le jeu
-- [ ] Permettre a un utilisateur de se deconnecter avec ctrl+C
+- [x] Coloration des messages (si possible) (Maxime)
+- [ ] Paramètre pour la taille de tirage
+- [ ] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
+- [ ] Un joueur (n'importe lequel) peut commencer une partie
+- [ ] Permettre à un utilisateur de se déconnecter avec ctrl+C
 - [ ] Mode spectateur si lors d'une tentative d'une inscription, le salon est plein 
 
 (phase 3)
-- [ ] Chaque lettre rapporte des points differentes
+- [ ] Chaque lettre rapporte des points differents
 - [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres
-- [ ] Ajoute de langues Anglais est slovak?
+- [ ] Ajout des langues Anglais et Slovaque?
 
 ## Classes Python
 

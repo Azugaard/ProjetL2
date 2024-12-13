@@ -1,7 +1,7 @@
 import socketio
 import sys, os
 from threading import Timer
-import keyboard
+# import keyboard
 import pystyle
 from pystyle import Colors, Colorate
 sio = socketio.Client()
@@ -38,21 +38,21 @@ def onEchec(data):
 @sio.on("lettres")
 def on_Lettres(data):
     clear()
-    TIME_LIMIT = 10
+    TIME_LIMIT = data["timer"]
     timeOut = False
     
     def onTimeOut():
         global timeOut
         timeOut = True
-        print("\n\nTemps écoulé!")
-        #! the focus has to be on the terminal for this to work so maybe change
-        keyboard.press("enter") # pour ne pas etre bloque sur l'input
+        print(Colorate.Horizontal(Colors.red,"\n\nTemps écoulé!"))
+        # the focus has to be on the terminal for this to work
+        # keyboard.press("enter") # pour ne pas etre bloque sur l'input
     
     lets = data["lettres"]
     # ? make the letters colorful 
     print("\nVoici des lettres polur ce tour: ", end="")
-    print(" ".join(lets))
-    
+    print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
+
     if estSpectateur == True:
         return
 
@@ -65,7 +65,7 @@ def on_Lettres(data):
     if not timeOut:
         sio.emit("tentative", {"tentative" : tent, "user" : username})
     else:
-        print("Tentative non acceptée car le temps est écoulé.")
+        print(Colorate.Horizontal(Colors.red,"Tentative non acceptée car le temps est écoulé."))
         sio.emit("tentative", {"tentative" : "", "user" : username})
 
 # evalution de la tentative d'un joeur
