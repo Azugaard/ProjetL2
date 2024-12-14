@@ -73,4 +73,6 @@
 
 ### Optimot
 
-- [ ] Le Commencer
+- [x] Le Commencer
+- [ ] Definitions de methods utils dans la class
+- [ ] Etre assez complet pour acommoder tout le fonctionnement du jeux de OptiMot 
