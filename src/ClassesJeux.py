@@ -399,55 +399,69 @@ if __name__ == "__main__":
     #* attendre une optimisation a motMax() avant qu'on peut bien tester ça
     # assert len(lw.motMax("OSTFISNLNA")) == Jeu.motLenMax, "Mot max ne correspond pas"
 
-    # testes estValide()
-    #* Cest testes ne marchent pas comme avant vue qu'on a deplace la ou on prend les lettres de pioche
-    # assert lw.estValide("ananas", "SNAPTTABLENAPKIN"), "Test Failed: 'ananas' est valide"
-    # assert lw.estValide("patin", "SNAPTTABLENAPKIN"), "Test Failed: 'patin' est valide"
-    # assert not lw.estValide("porcupine", "SNAPTTABLENAPKIN"), "Test Failed: 'porcupine' est invalide"
-    # help(lw.estValide)
-
-
-
 
     # testes de l'implementations d'un arbre de prefix pour
     # mieux structurer le dictionnaire a mots
     # et rechercher un motMax plus rapidement
-    testArbreDePrefix = False
+    testArbreDePrefix = True
     if testArbreDePrefix:
 
         def buildTree(words: list[str]) -> dict[str, dict]:
-            wordsSorted = [sorted(list(word)) for word in words]
             # use a recursive function to then search this and find the longest word with our given letteres
-            tree = {}
-            for word in wordsSorted:
-                currNode = tree
+            root = {}
+            for word in words:
+                currNode = root
                 for char in word:
-                    # le prochain noeud apres un lettre sera {} (un dict vide signifie alors la fin d'un mot)
                     currNode.setdefault(char, {})
                     currNode = currNode[char]
-                currNode = tree
-            return tree
+                currNode[""] = ""
+                currNode = root
+            return root
         
         def wordInTree(tree: dict[str, dict], word: str) -> bool:
-            sortedWord = sorted(list(word))
             currNode = tree
             i = 0
-            while i < len(sortedWord) and currNode.get(sortedWord[i]) is not None:
-                currNode = currNode.get(sortedWord[i])
+            while i < len(word) and word[i] in currNode:
+                currNode = currNode.get(word[i])
                 i += 1
             
-            return i == len(sortedWord)
+            return i == len(word)
 
         
+        # Doesn't work
         def longestWordWithLetters(tree: dict[str, dict], letters: (str|list[str])) -> str:
-            pass
+            results = [""]
+            print("START")
+            print(tree.keys())
+            for i in range(len(letters)):
+                if letters[i] in tree:
+                    word = letters[i] + longestWordWithLetters(tree[letters[i]],
+                                                               letters[:i] + letters[i+1:]
+                                                               )
+                    results.append(word)
+                print(letters[i])
+            
+            print(results)
+            maxWord = max(results, key = lambda x: len(x))
+            print(maxWord)
+            return maxWord
+            
+
+        def countChars(tree):
+
+            if not tree:
+                return 0
+            else:
+                s = 0
+                for letter in tree:
+                    s += 1 + countChars(tree[letter])
+                return s
         
-        testWords = ("hi", "there", "my", "theater", "man")
+        
+        testWords = ("hi", "there", "my", "theater", "the", "man")
         tree = buildTree(testWords)
         # import json
         # print(json.dumps(tree, indent=4))
-        print(wordInTree(tree, "theater"))
-
-        
-
-        
+        print(longestWordWithLetters(tree, "teaht"))
+        # WORD = "AA"
+        # print(longestWordWithLetters(tree, "D"))
