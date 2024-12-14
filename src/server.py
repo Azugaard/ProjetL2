@@ -2,7 +2,9 @@ import flask as fl
 import os, sys
 import argparse as argp
 import flask_socketio as flio
-from ClassesJeux import *
+from Classes.ClassesJeux import *
+from Classes.ClasseJoueur import *
+from Classes.ClassesCartes import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)

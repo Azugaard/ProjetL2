@@ -67,7 +67,8 @@
 - [x] Definition de classe abstrait Jeu et des classes fils de jeux
 - [x] Ecriture de descriptions et signatures type pour chaque methode
 - [ ] Cree nouveau structure pour la dictionnair pour faire des recherches plus efficaces et moins "brute force" (Thor)
-- [ ] Cree un class abstrait Carte pour CarteValeur et CarteAction qui a en comun la methode .val() (renvoi type action / la valeur du carte)
+- [x] Cree un class abstrait Carte pour CarteValeur et CarteAction qui a en comun la methode .val() (renvoi type action / la valeur du carte) (Thor)
+- [x] Restructuration des classes dans de fichiers differents pour moins se perdre :) (Thor)
 
 ### Plus Long Mot
 - [x] Methods de generations de mots, reponses optimales et verification de reponses (Maxime)

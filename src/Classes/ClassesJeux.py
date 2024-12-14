@@ -1,93 +1,9 @@
 import random, json, os
 from itertools import permutations
 from abc import ABC, abstractmethod
+from ClasseJoueur import *
+from ClassesCartes import *
 
-class Joueur:
-    def __init__(self, nom: str, socketId: str):
-        self._nom = nom
-        self._socketId = socketId
-        self._main = [] # cartes du joueur
-    
-    def getNom(self) -> str:
-        """Renvoie le pseudo du joueur"""
-        return self._nom 
-    
-    def getSocketId(self) -> str:
-        """Renvoie le socketId du jouer """
-        return self._socketId
-
-    def getMain(self) -> list[str]:
-        """Renvoi une liste des cartes dans la main du joueur"""
-        return self._main.copy()
-    
-    def aEnMain(self, carte: str) -> bool:
-        """Renvoi si le joueur a cette carte en main"""
-        return carte in self._main
-
-    def ajouteCarte(self, carte: str):
-        """Ajoute un carte a la main du joueur"""
-        self._main.append(carte)
-    
-    def enleveCarte(self, carte: str) -> str:
-        """
-        Enleve un carte de la main du joueur qui correspond a celui donné
-
-        @param `carte`: la carte a enleve de la main du joueur
-        @returns string du carte enleve ou "" si la carte n'est pas present dans la main
-        """
-        if carte in self._main:
-            i = self._main.index(carte)
-            return self._main.pop(i)
-        return ""
-    
-    def __str__(self):
-        return self._nom + ": " + str(self._main)
-
-class CarteValeur:
-
-    def __init__(self, valeur: str):
-        self._valeur = valeur
-    
-    def val(self) -> str:
-        """Renvoi la valeur de cette carte"""
-        return self._valeur
-
-class TypeAction:
-    """
-    Enumeration des differents Types d'actions pour OptiMot
-    """
-    MOINS4 = 1
-    MOINS5 = 2
-    ECHANGER = 3
-    ECHANGERT = 4
-    INTERDIT = 5
-
-class CarteAction:
-    """
-    Classe definit pour les cartes action pour OptiMot
-    """
-
-    def __init__(self, typeAct: TypeAction, interdits: list[CarteValeur] = None):
-        self._typeAction = typeAct
-        self._interdits = []
-        if interdits is not None: # si une liste d'interdits est donné, recopie les cartes
-            for carte in interdits:
-                self._interdits.append(carte)
-
-    
-    def ajouteCarteInterdit(self, carte: CarteValeur):
-        """Ajoute un carte interdit de plus (si besoin)"""
-        self._interdits.append(carte)
-    
-    def getEffect(self) -> TypeAction:
-        """Renvoi l'effect de cette carte"""
-        return self._typeAction
-    
-    def getInterdits(self) -> list[CarteValeur]:
-        """Renvoi la liste des Cartes Valeurs interdits a ce tour 
-
-        Seulement utile pour les cartes de type TypeAction.INTERDIT"""
-        return self._interdits.copy()
 
 class Jeu(ABC):
     # attributes statiques de Class
@@ -166,9 +82,6 @@ class Jeu(ABC):
             i += 1
         
         return joueur
-
-
-
 
 class PlusLongMot(Jeu):
     ALPHABET=['A','A','A','A','A','A','A','A','A','E','E','E','E','E','E',
@@ -320,7 +233,7 @@ class OptiMot(Jeu):
 
     #! voir a quelles momments differents on increment _numTour
 
-    def jouer(self, cartesValeurs: dict[tuple, CarteValeur], # forme: {(row,column):CarteValeur}
+    def jouer(self, cartesValeurs: dict[tuple, CarteLettre], # forme: {(row,column):CarteLettre}
               cartesAction: list[CarteAction],
               aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
         """
@@ -342,7 +255,7 @@ class OptiMot(Jeu):
 
         pass
 
-    def piocherCarte(self) -> (CarteValeur | CarteAction):
+    def piocherCarte(self) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
 
         if len(self._pioche) == 0:
@@ -359,7 +272,7 @@ class OptiMot(Jeu):
         self.getJoueurN(self._numTour).ajouteCarte(carte)
         return carte
     
-    def jeterCarte(self, aJeter: list[CarteValeur]) -> list[CarteValeur]:
+    def jeterCarte(self, aJeter: list[CarteLettre]) -> list[CarteLettre, CarteAction]:
         """
         - Jete des cartes de la main du joueur dans deFausse.
         - Pioche le meme nombre de cartes que jeté
@@ -368,7 +281,7 @@ class OptiMot(Jeu):
         @param aJeter: liste de cartes a jeter/enlever de la main du joueur
         @returns liste des nouvelles cartes qu'a pioché le joueur
         """
-        pass
+        joueur = self.getJoueurEnCours()
     
     #? Peut on factoriser depuis PlusLongMot et OptiMot pour mettre un "estValide" dans Jeu pour 
     #? puis on specialize/redefinie la methode dans les sous classes

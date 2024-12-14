@@ -2,16 +2,21 @@
 class Joueur {
     - nom: String
     - socketId: str
-    - main: list[CarteValeur, CarteAction]
+    - main: list[Carte]
     __
     + <<create>> Joueur(nom: str, socketId: str)
+    + aEnMain(carte: Carte): bool
+    + ajouteCarte(carte: Carte)
+    + enleveCarte(carte: Carte): Carte
+    ..Getters..
     + getNom(): str
     + getSocketId(): str
-    + getMain(): list[str]
-    + aEnMain(carte: String): bool
-    + ajouteCarte(carte: CarteValeur | CarteAction)
-    + enleveCarte(carte: CarteValeur | CarteAction): (CarteValeur | CarteAction)
+    + getMain(): list[Carte]
+    + __str__(): str
 }
+note left of Joueur::__str__()
+    de la forme: pseudo: (valeur de carte, ...)
+end note
 
 abstract class Jeu {
     - nomDujeu: str
@@ -73,17 +78,28 @@ enum TypeAction {
     INTERDIT
 }
 
-'TODO create classe Carte pour que CarteAction et CarteValeur ont en commun le methode .val()
-class CarteAction {
-    - effect: TypeAction
-    - interdits: list[CarteValeur]
+'TODO create classe Carte pour que CarteAction et CarteLettre ont en commun le methode .val()
+
+abstract class Carte {
+    - valeur: any
+    - action: bool
     __
-    + <<create>> CarteAction(effect: TypeAction
-    t\t\t                  interdits: liste[CarteValeur])
-    + ajouteCarteInterdit(carte: CarteValeur)
+    + estCarteAction(): bool
+    + val(): any
+    + __eq__(): bool
+    + __str__(): str
+}
+
+class CarteAction extends Carte {
+    - valeur: TypeAction
+    - interdits: list[CarteLettre] = []
+    __
+    + <<create>> CarteAction(valeur: TypeAction
+    t\t\t                  interdits: liste[CarteLettre] = [])
+    + ajouteCarteInterdit(carte: CarteLettre)
     ..Getters..
-    + getEffect(): TypeAction
-    + getInterdits(): list[CarteValeur]
+    + getInterdits(): list[CarteLettre]
+    + __str__(): str
 }
 note right of CarteAction::interdits
     Lettres Interdits Possibles 
@@ -92,30 +108,34 @@ note right of CarteAction::interdits
     MCSEP; TRGIX; SCFDT;
     GEYDS; DBCOH
 end note
+note right of CarteAction::__str__()
+    Renvoi string de forme TypeAction
+    si interdit:
+        INTERDIT[lettresInterdits]
+end note
 
-class CarteValeur {
+class CarteLettre {
     - valeur: str
-    __
-    ..Getters..
-    + val(): str
+    + <<create>> CarteLettre(valeur: str)
 }
+CarteLettre -left-|> Carte
 
 
 class OptiMot extends Jeu {
-    - plateau: list[list[CarteValeur]]
+    - plateau: list[list[CarteLettre]]
     - actionsEnCours: list[tuple[CarteAction, int]]
     - numTour: int
-    - pioche: list[CarteValeur, CarteAction]
-    - deFausse: list[CarteValeur, CarteAction]
+    - pioche: list[CarteLettre, CarteAction]
+    - deFausse: list[CarteLettre, CarteAction]
     - scoresJoueurs: dict[str, int]
     {static} <<readonly>> FREQUENCES_CARTES: dict[str, int]
     __
     + <<create>> OptiMot(joueursMax: int)
-    + jouer(cartesValeur: dict[tuple[int,int], CarteValeur],
+    + jouer(cartesValeur: dict[tuple[int,int], CarteLettre],
     \t      cartesAction: list[CarteAction],
     \t      aDepacer: list[tuple[tuple, tuple]])
-    + piocherCarte() : (CarteValeur | CarteAction)
-    + jeterCarte(aJeter: list[CarteValeur]) : list[CarteValeur]
+    + piocherCarte() : (CarteLettre | CarteAction)
+    + jeterCarte(aJeter: list[CarteLettre]) : list[CarteLettre]
     + prochainTour()
     + estValide(ligne: int) : bool
     ..Getters..
@@ -139,7 +159,7 @@ end note
 
 Joueur "-joueurs *" <-- Jeu: Participe a >
 
-CarteAction -up-> "-interdits *" CarteValeur: est Interdit Par <
-' CarteValeur "-interdits *" <-- CarteAction: Est interdit par >
+CarteAction -up-> "-interdits *" CarteLettre: est Interdit Par <
+' CarteLettre "-interdits *" <-- CarteAction: Est interdit par >
 
 @enduml
