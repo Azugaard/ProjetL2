@@ -305,7 +305,7 @@ class OptiMot(Jeu):
 
     # de la forme: {stringLettre: combien dans le deck}
     tmpfstr = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
-    FREQUENCES_CARTES = {char:OptiMot.tmpfstr.count(char) for char in set(tmpfstr)}
+    #FREQUENCES_CARTES = dict((char,OptiMot.tmpfstr.count(char)) for char in set(tmpfstr))
     # j'avais pas la determination de tout ecrire a la main
 
     def __init__(self, joueursMax: int = 2):
@@ -322,8 +322,8 @@ class OptiMot(Jeu):
     #! voir a quelles momments differents on increment _joueurEnCours
 
     def jouer(self, cartesValeurs: dict[tuple, CarteValeur], # forme: {(row,column):CarteValeur}
-              cartesAction: list[CarteAction],
-              aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
+            cartesAction: list[CarteAction],
+            aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
         """
         Fonction qui traite l'action fait par un joueur pendant leur tour
 

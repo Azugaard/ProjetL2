@@ -5,12 +5,12 @@ from pystyle import Colors, Colorate
 sio = socketio.Client()
 
 host = "http://localhost:5000"
-global username, estSpectateur
-estSpectateur = True
+global username
+# global estSpectateur, exitQueue
+# estSpectateur = True
 
 def clear():
     os.system("cls" if os.name == "nt" else "clear")
-
 
 
 def inputAvecTimeout(queue: mp.Queue):
@@ -23,7 +23,6 @@ def inputAvecTimeout(queue: mp.Queue):
     vient partiellement de https://stackoverflow.com/a/71535659
     """
     stdin = open(0) # impossible d'utiliser input() ici
-    print("Veuillez entrer votre tentative: ")
     tent = stdin.readline()
     queue.put(tent)
 
@@ -44,9 +43,17 @@ def onReussit():
 
 # si le salon est plein, l'utilisateur peut quand meme regarder comme spectateur
 @sio.on("echecInscription")
-def onEchec(data):
-    print(data["raison"])
-    print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
+def onEchec():
+    print("Impossible de joindre le jeu, le salon est plein.")
+    sio.shutdown()
+    sys.exit()
+    # print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
+    # print("Appuyer sur n'importe quelle touche lettre puis entree pour sortir.")
+    
+    # # cree un nouveau process (methode: spawn) qui execute inputAvecTimeout
+    # procExit = mp.Process(target = inputAvecTimeout ,args = (exitQueue,))
+    # procExit.start()
+    # time.sleep(15) # pour pouvoir lire le message
 
 @sio.on("choisirTypeLettre")
 def onChoisir():
@@ -61,6 +68,13 @@ def onChoisir():
 @sio.on("lettres")
 def on_Lettres(data):
     clear()
+    # if estSpectateur:
+    #     if not exitQueue.empty():
+    #         sio.shutdown()
+    #         sys.exit()
+    #     print("Appuyer sur n'importe quelle touche lettre puis entree pour sortir.")
+    #     print("----------------")
+
     TIME_LIMIT = data["timer"]
     # TIME_LIMIT = 5
 
@@ -68,8 +82,8 @@ def on_Lettres(data):
     print("\nVoici des lettres pour ce tour: ", end="")
     print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
 
-    if estSpectateur == True:
-        return None
+    # if estSpectateur == True:
+    #     return None
 
     # pour communication entre des processus differents
     infoQueue = mp.Queue()
@@ -77,7 +91,8 @@ def on_Lettres(data):
     procInput = mp.Process(target = inputAvecTimeout ,args = (infoQueue,))
 
     print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
-    procInput.start() # on appele le processus
+    print("Veuillez entrer votre tentative: ", end="", flush=1)
+    procInput.start() # on appele le processus    
 
     limit = TIME_LIMIT
     while limit > 0: # boucle de timer
@@ -87,6 +102,7 @@ def on_Lettres(data):
             limit -= 0.5
         else:
             break
+
     if limit == 0: # si le joueur a pris trop de temps, sa tentative compte pas
         tent = None
     else: # sinon on recupere la tentative 
@@ -95,10 +111,11 @@ def on_Lettres(data):
     if procInput.is_alive():
         procInput.terminate() # tue le processus procInput
 
+    print("") # formatage
     if tent != None:
         sio.emit("tentative", {"tentative" : tent, "user" : username})
     else:
-        print(Colorate.Horizontal(Colors.red,"Tentative non acceptée car le temps est écoulé."))
+        print(Colorate.Color(Colors.red,"Tentative non acceptee car le temps est ecoule."))
         sio.emit("tentative", {"tentative" : "", "user" : username})
 
 # evalution de la tentative d'un joeur
@@ -110,6 +127,9 @@ def onResultat(data):
 @sio.on("gagnants")
 def onGagnants(data):
     global username
+    # if estSpectateur and not exitQueue.empty():
+    #         sio.shutdown()
+    #         sys.exit()
     gagnants = data["gagnants"]
     print("") # retour a la ligne
     if not gagnants:
@@ -125,8 +145,8 @@ def onGagnants(data):
     print("\nUn mot optimale etait ", data["motOpt"])
     print("")
 
-    if estSpectateur == True: 
-        return None
+    # if estSpectateur == True: 
+    #     return None
 
     # demander si le jouer veut rejouer
     encore = input("Voulez-vous rejouer? (O)ui / (N)on: ").upper()
@@ -139,11 +159,16 @@ def onGagnants(data):
         sio.shutdown() # il faut arreter la connection socket pour pouvoir terminer le script
         sys.exit()
 
-
 if __name__ == "__main__":
     # choisi la methode de creation d'un nouveau processus
     # obligatoire a cause des diffs entre Windows, macOS, POSIX (Linux)
     mp.set_start_method("spawn") 
+    
+    # spectator mode
+    # pour communication entre des processus differents
+    # exitQueue = mp.Queue()
+
+
     # connection avec socket.io
     sio.connect(host)
     sio.wait() # instance de socket.io ecoute pour les emits de serveur

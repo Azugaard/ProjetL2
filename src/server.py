@@ -41,8 +41,7 @@ def onConnect():
 def joueurInscrit(data: str):
     global gDict
     if gDict["objJeu"].estPlein():
-        flio.emit("echecInscription", 
-                {"raison": "Impossible de joindre le jeu, le salon est plein."})
+        flio.emit("echecInscription")
         return None
 
     socketId = fl.request.sid
@@ -93,6 +92,8 @@ def trouverGagnant():
     motOpt = gDict["objJeu"].motMax()
     print(f"* MOT OPTIMAL: \"{motOpt}\" *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
+    gDict["typesLettres"] = [] 
+    gDict["posJoueur"] = 0
     socketio.emit("gagnants", {"gagnants" : gagnants,
                                 "motOpt" : motOpt, 
                                 "toutesTentatives": tentativesJoueurs})
@@ -123,16 +124,17 @@ def onTentative(data): #* data est un dico de forme {user: str, tentative: str}
 def onEncore(pseudo: str):
     global gDict
     jeu = gDict["objJeu"]
-    gDict["typesLettres"] = []
-    gDict["posJoueur"] = 0
+    if jeu.getNumJoueurs() == jeu.getJoueursMax():
+        flio.emit("Echec inscription")
+        return None
     jeu.ajouteJoueur(Joueur(pseudo, fl.request.sid))
     #print("in encore", jeu.getNumJoueurs())
     flio.emit("resultat", {"message": "En attente d'autre joueurs!"})
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
-        gDict["typesLettres"] = [] 
         # demare le choix des joueurs des consonnes et voyelles
         print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
-        socketio.emit("choisirTypeLettre")
+        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(0).getSocketId())
+        gDict["posJoueur"] = 1 % gDict["objJeu"].getNumJoueurs()
 
 def onSortie(sid):
     global gDict
