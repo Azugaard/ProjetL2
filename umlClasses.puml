@@ -25,11 +25,11 @@ abstract class Jeu {
     ..Setters..
     + setJoueurMax(limit: int)
     ..Getters..
-    + getJoueursmax(): int
-    + getNumjoueurs(): int
+    + getJoueursMax(): int
+    + getNumJoueurs(): int
     + getJoueurs(): list[Joueur]
     + getJoueurN(n: int): Joueur
-    + getJoueurFromSID(socketID: str): Joueur
+    + getJoueurFromSockID(socketID: str): Joueur
 }
 Joueur "-joueurs *" <-- Jeu: Participe a >
 
@@ -93,7 +93,7 @@ class CarteValeur {
 class OptiMot {
     - plateau: list[list[CarteValeur]]
     - actionsEnCours: list[tuple[CarteAction, int]]
-    - joueurEnCours: int
+    - numTour: int
     - pioche: list[CarteValeur, CarteAction]
     - deFausse: list[CarteValeur, CarteAction]
     - scoresJoueurs: dict[Joueur, int]
@@ -106,6 +106,8 @@ class OptiMot {
     + piocherCarte(): (CarteValeur | CarteAction)
     + jeterCarte(aJeter: list[CarteValeur]): list[CarteValeur]
     + prochainTour()
+    ..Getters..
+    + getJoueurEnCours(): Joueur
     ==
     to continue
 }

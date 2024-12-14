@@ -156,7 +156,7 @@ class Jeu(ABC):
         if n < len(self._joueurs):
             return self._joueurs[n]
     
-    def getJoueurFromSID(self, socketID: str) -> Joueur:
+    def getJoueurFromSockID(self, socketID: str) -> Joueur:
         """Renvoi le joueur avec le socket ID correspondant s'il existe, sinon None"""
         joueur = None
         i = 0
@@ -305,21 +305,21 @@ class OptiMot(Jeu):
 
     # de la forme: {stringLettre: combien dans le deck}
     tmpfstr = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
-    FREQUENCES_CARTES = {char:OptiMot.tmpfstr.count(char) for char in set(tmpfstr)}
+    # FREQUENCES_CARTES = {char:OptiMot.tmpfstr.count(char) for char in set(tmpfstr)}
     # j'avais pas la determination de tout ecrire a la main
 
     def __init__(self, joueursMax: int = 2):
         super().__init__("Opti'mot", joueursMax)
         self._plateau = [[]]
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
-        self._joueurEnCours = 0 # indice du joueur a qui c'est leur tour
+        self._numTour = 0 # indice du joueur a qui c'est leur tour
         self._pioche = [] 
         # contient les cartes jetes des mains.
         # Quand _pioche vide, shuffle _deFausse et mettre dans _pioche
         self._deFausse = []
         self._scoresJoueurs = {} # forme: {objetJoueur: points}
 
-    #! voir a quelles momments differents on increment _joueurEnCours
+    #! voir a quelles momments differents on increment _numTour
 
     def jouer(self, cartesValeurs: dict[tuple, CarteValeur], # forme: {(row,column):CarteValeur}
               cartesAction: list[CarteAction],
@@ -349,7 +349,7 @@ class OptiMot(Jeu):
         
         # prend la carte du haut et met la dans la main du joueur
         carte = self._pioche.pop()
-        self.getJoueurN(self._joueurEnCours).ajouteCarte(carte)
+        self.getJoueurN(self._numTour).ajouteCarte(carte)
         return carte
     
     def jeterCarte(self, aJeter: list[CarteValeur]) -> list[CarteValeur]:
@@ -365,7 +365,10 @@ class OptiMot(Jeu):
 
     def prochainTour(self):
         """Passe le tour au prochain joueur"""
-        self._joueurEnCours = (self._joueurEnCours+1) % self.getNumJoueurs()
+        self._numTour = (self._numTour+1) % self.getNumJoueurs()
+    
+    def getJoueurEnCours(self) -> Joueur:
+        return self.getJoueurN(self.numTour)
 
     # testing
 if __name__ == "__main__":
