@@ -6,9 +6,9 @@ class Carte(ABC):
     Classe abstrait pour mieux manipuler CarteLettre et CarteAction
     """
 
-    def __init__(self, valeur: any, estCarteAction: bool = False):
+    def __init__(self, valeur: any, estAction: bool = False):
         self._valeur = valeur
-        self._action = estCarteAction
+        self._action = estAction
     
     def estCarteAction(self) -> bool:
         """Renvoi si la carte est un objet CarteAction"""
