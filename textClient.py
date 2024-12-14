@@ -1,8 +1,6 @@
 import socketio
-import sys, os
-from threading import Timer
-# import keyboard
-import pystyle
+import sys, os, time
+import multiprocessing as mp
 from pystyle import Colors, Colorate
 sio = socketio.Client()
 
@@ -12,6 +10,22 @@ estSpectateur = True
 
 def clear():
     os.system("cls" if os.name == "nt" else "clear")
+
+
+
+def inputAvecTimeout(queue: mp.Queue):
+    """
+    fonction utilisee pour recouperer un input client avec un temps limit
+
+    @param queue multiprocessing.Queue permet la communication entre
+        des processus differents 
+
+    vient partiellement de https://stackoverflow.com/a/71535659
+    """
+    stdin = open(0) # impossible d'utiliser input() ici
+    print("Veuillez entrer votre tentative: ")
+    tent = stdin.readline()
+    queue.put(tent)
 
 @sio.on("connected")
 def joindreJeux():
@@ -48,29 +62,40 @@ def onChoisir():
 def on_Lettres(data):
     clear()
     TIME_LIMIT = data["timer"]
-    timeOut = False
-    
-    def onTimeOut():
-        global timeOut
-        timeOut = True
-        print(Colorate.Horizontal(Colors.red,"\n\nTemps écoulé!"))
-        # the focus has to be on the terminal for this to work
-        # keyboard.press("enter") # pour ne pas etre bloque sur l'input
-    
+    # TIME_LIMIT = 5
+
     lets = data["lettres"]
-    print("\nVoici des lettres polur ce tour: ", end="")
+    print("\nVoici des lettres pour ce tour: ", end="")
     print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
 
     if estSpectateur == True:
         return None
 
+    # pour communication entre des processus differents
+    infoQueue = mp.Queue()
+    # cree un nouveau process (methode: spawn) qui execute inputAvecTimeout
+    procInput = mp.Process(target = inputAvecTimeout ,args = (infoQueue,))
+
     print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
-    t=Timer(TIME_LIMIT, onTimeOut)
-    t.start()
-    tent = input("Veuillez entrer votre tentative: ")
-    t.cancel() # timer est arreter si le joueur arrive a tente un mots dans le delai
-    
-    if not timeOut:
+    procInput.start() # on appele le processus
+
+    limit = TIME_LIMIT
+    while limit > 0: # boucle de timer
+        time.sleep(0.5)
+        # seule maniere de mettre qqch dans infoQueue est de donner une tentative
+        if infoQueue.empty():
+            limit -= 0.5
+        else:
+            break
+    if limit == 0: # si le joueur a pris trop de temps, sa tentative compte pas
+        tent = None
+    else: # sinon on recupere la tentative 
+        tent = infoQueue.get().strip()
+
+    if procInput.is_alive():
+        procInput.terminate() # tue le processus procInput
+
+    if tent != None:
         sio.emit("tentative", {"tentative" : tent, "user" : username})
     else:
         print(Colorate.Horizontal(Colors.red,"Tentative non acceptée car le temps est écoulé."))
@@ -114,8 +139,11 @@ def onGagnants(data):
         sio.shutdown() # il faut arreter la connection socket pour pouvoir terminer le script
         sys.exit()
 
-# connection avec socket.io
-sio.connect(host)
-sio.emit("termTest")
-sio.wait() # instance de socket.io ecoute pour les emits de serveur
 
+if __name__ == "__main__":
+    # choisi la methode de creation d'un nouveau processus
+    # obligatoire a cause des diffs entre Windows, macOS, POSIX (Linux)
+    mp.set_start_method("spawn") 
+    # connection avec socket.io
+    sio.connect(host)
+    sio.wait() # instance de socket.io ecoute pour les emits de serveur
