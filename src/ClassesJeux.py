@@ -48,7 +48,7 @@ class CarteValeur:
     def __init__(self, valeur: str):
         self._valeur = valeur
     
-    def getValeur(self) -> str:
+    def val(self) -> str:
         """Renvoi la valeur de cette carte"""
         return self._valeur
 
@@ -70,11 +70,10 @@ class CarteAction:
     def __init__(self, typeAct: TypeAction, interdits: list[CarteValeur] = None):
         self._typeAction = typeAct
         self._interdits = []
-        if interdits is not None:
+        if interdits is not None: # si une liste d'interdits est donné, recopie les cartes
             for carte in interdits:
                 self._interdits.append(carte)
 
-        self._interdits = interdits if interdits is not None else []
     
     def ajouteCarteInterdit(self, carte: CarteValeur):
         """Ajoute un carte interdit de plus (si besoin)"""
@@ -171,7 +170,7 @@ class Jeu(ABC):
 
 
 
-class LongWord(Jeu):
+class PlusLongMot(Jeu):
     ALPHABET=['A','A','A','A','A','A','A','A','A','E','E','E','E','E','E',
     'E','E','E','E','E','E','E','E','E','I','I','I','I','I','I','I','I',
     'O','O','O','O','O','O','U','U','U','U','U','U','Y','B','B','C','C','D','D','D','F','F','G','G','H','H','J','K',
@@ -182,7 +181,7 @@ class LongWord(Jeu):
     # ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
 
     def __init__(self, joueursMax: int = 2, lettresMax: int = 10):
-        super().__init__("Le Plus Long Mot", joueursMax)
+        super().__init__("PlusLongMot", joueursMax)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
         self._numLettresMax = lettresMax
@@ -317,7 +316,7 @@ class OptiMot(Jeu):
         # contient les cartes jetes des mains.
         # Quand _pioche vide, shuffle _deFausse et mettre dans _pioche
         self._deFausse = []
-        self._scoresJoueurs = {} # forme: {objetJoueur: points}
+        self._scoresJoueurs = {} # forme: {socketId: points}
 
     #! voir a quelles momments differents on increment _numTour
 
@@ -333,6 +332,14 @@ class OptiMot(Jeu):
 
         @returns (?) liste de nouvelles positoins de cartes + suppressions de cartes ? (a voir) 
         """
+
+        # Pour chaque ligne ou un changement a ete fait dans `_plateau`
+        # il faut verifier si cette ligne est un mot valide dans le dictionnaire
+
+        # pour les cartes deplacé, il faut verifier que la source reste un mot valid apres deplacement,
+        # et que la destination est aussi valide
+
+
         pass
 
     def piocherCarte(self) -> (CarteValeur | CarteAction):
@@ -362,6 +369,16 @@ class OptiMot(Jeu):
         @returns liste des nouvelles cartes qu'a pioché le joueur
         """
         pass
+    
+    #? Peut on factoriser depuis PlusLongMot et OptiMot pour mettre un "estValide" dans Jeu pour 
+    #? puis on specialize/redefinie la methode dans les sous classes
+    #TODO a voir si on prend un paramettre une ligne ou le mot deja construit
+    def estValide(self, ligne: int) -> bool:
+        """Verifie que un mot est valid et present dans notre dictionnaire de mots"""
+        #? peut on avoir plusieurs fois le meme mot sur le plateau?
+        mot = "".join(self._plateau[ligne])
+        return mot in Jeu.dictionnaire
+
 
     def prochainTour(self):
         """Passe le tour au prochain joueur"""
@@ -369,10 +386,11 @@ class OptiMot(Jeu):
     
     def getJoueurEnCours(self) -> Joueur:
         return self.getJoueurN(self.numTour)
+    
 
     # testing
 if __name__ == "__main__":
-    lw=LongWord()
+    lw=PlusLongMot()
 
     j1 = Joueur("fish", "randomId")
     print(j1.getNom())

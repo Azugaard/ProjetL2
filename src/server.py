@@ -11,7 +11,6 @@ global gDict
 gDict = {"objJeu": None, "typesLettres":[], "posJoueur":0, "timerPartie": 40, "joueursMax": 2, "tailleTirage":10}
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
-# lw = LongWord()
 
 @app.route("/")
 def longestWordPage():
@@ -34,7 +33,7 @@ def onConnect():
     #! et "connect" ne peut pas recevoir de data supplementaire car il s'envoi au premier connection TCP entre le client et serveur
     if gDict["objJeu"] is None:
         print("* INITIATION DU OBJET DE JEU *")
-        gDict["objJeu"] = LongWord(gDict["joueursMax"],gDict["tailleTirage"]) ## ici on peu changer le nombre de jouers max et la taille du tirage
+        gDict["objJeu"] = PlusLongMot(gDict["joueursMax"],gDict["tailleTirage"]) ## ici on peu changer le nombre de jouers max et la taille du tirage
         
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")

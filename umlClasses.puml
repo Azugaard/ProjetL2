@@ -2,22 +2,22 @@
 class Joueur {
     - nom: String
     - socketId: str
-    - main: list[str]
+    - main: list[CarteValeur, CarteAction]
     __
     + <<create>> Joueur(nom: str, socketId: str)
     + getNom(): str
     + getSocketId(): str
     + getMain(): list[str]
     + aEnMain(carte: String): bool
-    + ajouteCarte(carte: str)
-    + enleveCarte(carte: str): str
+    + ajouteCarte(carte: CarteValeur | CarteAction)
+    + enleveCarte(carte: CarteValeur | CarteAction): (CarteValeur | CarteAction)
 }
 
 abstract class Jeu {
-    {static} dictionnaire: list[str] 
-    {static} /motLenMax: int
     - nomDujeu: str
     - joueursMax: int = 1
+    {static} dictionnaire: list[str] 
+    {static} /motLenMax: int
     __
     + ajouteJoueur(j: Joueur): bool
     + enleveJoueur(socketId: str): bool
@@ -31,15 +31,18 @@ abstract class Jeu {
     + getJoueurN(n: int): Joueur
     + getJoueurFromSockID(socketID: str): Joueur
 }
-Joueur "-joueurs *" <-- Jeu: Participe a >
+note left of Jeu::joueursMax
+    Le nombre de joueurs maximum
+    qui peuvent etre dans le Jeu
+end note
 
-class LongWord {
+class PlusLongMot extends Jeu {
     {static} <<readonly>> ALPHABET: list[str]
     - tentativesJoueurs: dict[str, dict]
     - lettres: str
     - numlettresMax: int
     __
-    + <<create>> LongWord(joueursMax: int = 2,
+    + <<create>> PlusLongMot(joueursMax: int = 2,
     \t\t\t        lettresMax: int = 10)
     + ajouteTentativeJoueur(pseudo: str, tentative: str)
     + resetJeu()
@@ -58,10 +61,9 @@ class LongWord {
     
 
 }
-note left of LongWord::tentativesJoueurs
+note left of PlusLongMot::tentativesJoueurs
     of form: {String pseudo: {"mot": String, "pts": Integer}}
 end note
-Jeu <|-- LongWord
 
 enum TypeAction {
     MOINS4
@@ -71,46 +73,73 @@ enum TypeAction {
     INTERDIT
 }
 
+'TODO create classe Carte pour que CarteAction et CarteValeur ont en commun le methode .val()
 class CarteAction {
     - effect: TypeAction
     - interdits: list[CarteValeur]
     __
     + <<create>> CarteAction(effect: TypeAction
-    \t\t\t                  interdits: liste[CarteValeur])
+    t\t\t                  interdits: liste[CarteValeur])
     + ajouteCarteInterdit(carte: CarteValeur)
     ..Getters..
     + getEffect(): TypeAction
-    + getInterdits: list[CarteValeur]
+    + getInterdits(): list[CarteValeur]
 }
+note right of CarteAction::interdits
+    Lettres Interdits Possibles 
+    pour TypeAction.INTERDIT:
+    DJFOQ; AWHCL; SNZUD;
+    MCSEP; TRGIX; SCFDT;
+    GEYDS; DBCOH
+end note
 
 class CarteValeur {
     - valeur: str
     __
     ..Getters..
-    + getValeur(): str
+    + val(): str
 }
 
-class OptiMot {
+
+class OptiMot extends Jeu {
     - plateau: list[list[CarteValeur]]
     - actionsEnCours: list[tuple[CarteAction, int]]
     - numTour: int
     - pioche: list[CarteValeur, CarteAction]
     - deFausse: list[CarteValeur, CarteAction]
-    - scoresJoueurs: dict[Joueur, int]
+    - scoresJoueurs: dict[str, int]
     {static} <<readonly>> FREQUENCES_CARTES: dict[str, int]
     __
     + <<create>> OptiMot(joueursMax: int)
-    + joueur(cartesValeur: dict[tuple[int,int], CarteValeur],
+    + jouer(cartesValeur: dict[tuple[int,int], CarteValeur],
     \t      cartesAction: list[CarteAction],
     \t      aDepacer: list[tuple[tuple, tuple]])
-    + piocherCarte(): (CarteValeur | CarteAction)
-    + jeterCarte(aJeter: list[CarteValeur]): list[CarteValeur]
+    + piocherCarte() : (CarteValeur | CarteAction)
+    + jeterCarte(aJeter: list[CarteValeur]) : list[CarteValeur]
     + prochainTour()
+    + estValide(ligne: int) : bool
     ..Getters..
     + getJoueurEnCours(): Joueur
     ==
     to continue
 }
-Jeu <|-- OptiMot
+note left of OptiMot::actionsEnCours
+    De la forme: [(type d'action, tour de son debut),...]
+end note
+note left of OptiMot::scoresJoueurs
+    De la forme: {socketId: score}
+    On peut enuite utiliser Jeu::getJoueurFromSockID()
+    pour recuperer le Joueur
+end note
+note left of OptiMot::jouer
+    - cartesValeurs: positions des cartes a poser
+    - cartesAction: cartes actions posés
+    - aDeplacer: positions src.->dest. des cartes deplacé par le joueur
+end note
+
+Joueur "-joueurs *" <-- Jeu: Participe a >
+
+CarteAction -up-> "-interdits *" CarteValeur: est Interdit Par <
+' CarteValeur "-interdits *" <-- CarteAction: Est interdit par >
 
 @enduml
