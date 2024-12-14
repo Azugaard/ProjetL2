@@ -35,7 +35,7 @@ def joindreJeux():
     while len(username) == 0:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
 
-    sio.emit("inscrit", username)
+    sio.emit("inscriptionClient", username)
 
 @sio.on("reussitInscription")
 def onReussit():
@@ -46,7 +46,10 @@ def onReussit():
 @sio.on("echecInscription")
 def onEchec(data):
     print(data["raison"])
-    print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
+    if data["pseudoPresent"]:
+        joindreJeux()
+    else:
+        print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
 
 @sio.on("choisirTypeLettre")
 def onChoisir():
@@ -58,7 +61,7 @@ def onChoisir():
     sio.emit("recoitTypeLettre", entree)
 
 # quand le serveur envoie des lettres choisis aleatoirement
-@sio.on("lettres")
+@sio.on("MPL-lettresTirage")
 def on_Lettres(data):
     clear()
     TIME_LIMIT = data["timer"]

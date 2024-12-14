@@ -23,13 +23,15 @@ def servePageMPL(filepath: str):
 
 def commenceJeu(liste):
     gDict["objJeu"].genererLettres(liste) # on choisi la longueur max des mots
-    socketio.emit("lettres", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
+    socketio.emit("MPL-lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
 
 @socketio.on("connect")
 def onConnect():
     global gDict
     # une fois une connection, si il n'y a pas un jeu initie deja, on en cree un
     print("* CONNECTION D'UN CLIENT *")
+    #! Devrais peut-etre etre deplacé a "inscriptionClient" car on a besoin de savoir quel jeu initier
+    #! et "connect" ne peut pas recevoir de data supplementaire car il s'envoi au premier connection TCP entre le client et serveur
     if gDict["objJeu"] is None:
         print("* INITIATION DU OBJET DE JEU *")
         gDict["objJeu"] = LongWord(gDict["joueursMax"],gDict["tailleTirage"]) ## ici on peu changer le nombre de jouers max et la taille du tirage
@@ -37,12 +39,17 @@ def onConnect():
     # on dit au client qu'il a reussi a se connecter
     flio.emit("connected")
 
-@socketio.on("inscrit")
-def joueurInscrit(data: str):
+@socketio.on("inscriptionClient")
+def joueurInscrit(data: str): #* data: just le pseudo pour l'instant
     global gDict
-    if gDict["objJeu"].estPlein():
+
+
+    pseudoDejaPresent = data.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
+    if gDict["objJeu"].estPlein() or pseudoDejaPresent: 
+        # traitement de soit la jeu est plein, soit le joueur a choisit un pseudo qui exite deja
+        finDuRaison = "ce pseudo existe deja" if pseudoDejaPresent else "le salon est plein"
         flio.emit("echecInscription", 
-                {"raison": "Impossible de joindre le jeu, le salon est plein."})
+                {"raison": "Impossible de joindre le jeu, " + finDuRaison, "pseudoPresent": pseudoDejaPresent})
         return None
 
     socketId = fl.request.sid
