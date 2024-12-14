@@ -27,46 +27,41 @@ def inputAvecTimeout(queue: mp.Queue):
     queue.put(tent)
 
 @sio.on("connected")
-def joindreJeux():
+def onConnected():
     global username
 
     username = ""
     while len(username) == 0:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
 
-    sio.emit("inscrit", username)
+    sio.emit("inscriptionClient", username)
 
 @sio.on("reussitInscription")
-def onReussit():
+def onReussitInscription():
     global estSpectateur
     estSpectateur = False
 
 # si le salon est plein, l'utilisateur peut quand meme regarder comme spectateur
 @sio.on("echecInscription")
-def onEchec():
-    print("Impossible de joindre le jeu, le salon est plein.")
-    sio.shutdown()
-    sys.exit()
-    # print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
-    # print("Appuyer sur n'importe quelle touche lettre puis entree pour sortir.")
-    
-    # # cree un nouveau process (methode: spawn) qui execute inputAvecTimeout
-    # procExit = mp.Process(target = inputAvecTimeout ,args = (exitQueue,))
-    # procExit.start()
-    # time.sleep(15) # pour pouvoir lire le message
+def onEchecInscription(data):
+    print(data["raison"])
+    if data["pseudoPresent"]:
+        onConnected() # fait re-saisir au joueur leur pseudo
+    else:
+        print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
 
 @sio.on("choisirTypeLettre")
-def onChoisir():
+def onChoisirTypeLettre():
     # l'utilisateur doit choisire si 
     entree=""
     while entree not in ("c", "v"):
         entree=input("Choisissez soit (c)onsonne ou (v)oyelle : ").lower()
 
-    sio.emit("recoitTypeLettre", entree)
+    sio.emit("receptionTypeLettre", entree)
 
 # quand le serveur envoie des lettres choisis aleatoirement
-@sio.on("lettres")
-def on_Lettres(data):
+@sio.on("lettresTirage")
+def onLettresTirage(data):
     clear()
     # if estSpectateur:
     #     if not exitQueue.empty():
@@ -113,19 +108,19 @@ def on_Lettres(data):
 
     print("") # formatage
     if tent != None:
-        sio.emit("tentative", {"tentative" : tent, "user" : username})
+        sio.emit("motTentativeMPL", {"tentative" : tent, "user" : username})
     else:
         print(Colorate.Color(Colors.red,"Tentative non acceptee car le temps est ecoule."))
-        sio.emit("tentative", {"tentative" : "", "user" : username})
+        sio.emit("motTentativeMPL", {"tentative" : "", "user" : username})
 
 # evalution de la tentative d'un joeur
-@sio.on("resultat")
-def onResultat(data):
+@sio.on("resultatTentativeMPL")
+def onResultatTentativeMPL(data):
     message = data["message"]
     print(message)
 
-@sio.on("gagnants")
-def onGagnants(data):
+@sio.on("gagnantsFinJeu")
+def onGagnantsFinjeu(data):
     global username
     # if estSpectateur and not exitQueue.empty():
     #         sio.shutdown()
@@ -153,9 +148,9 @@ def onGagnants(data):
     while encore not in ("O", "N"):
         encore = input("Voulez-vous rejouer? (entrez O pour oui, N pour Non): ").upper()
     if encore == "O":
-        sio.emit("encore", username)
+        sio.emit("rejouerMPL", username)
     else:
-        sio.emit("sortieJouer")
+        sio.emit("sortieJoueur")
         sio.shutdown() # il faut arreter la connection socket pour pouvoir terminer le script
         sys.exit()
 

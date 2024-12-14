@@ -14,7 +14,7 @@
 - [x] Traiter la deconnection d'un jouer (Ema)
 - [x] Si le salon est plein, on ne peut plus rejoindre le jeu (Ema)
 - [x] Choisir le nombre de jouers au lancement du serveur (Ema)
-- [ ] Traiter cas ou un joueur choisi un meme pseudo de quelqu'un qui est deja en jeu (Thor)
+- [x] Traiter cas ou un joueur choisi un meme pseudo de quelqu'un qui est deja en jeu (Thor)
 - [x] Paramètre pour la taille de tirage (Thor)
 - [x] Le temps limite du choix de mot de la manche devrais etre envoye aux clients depuis le serveur quand le jeu commence (Thor)
 
@@ -66,6 +66,8 @@
 - [x] Definition de classe abstrait Jeu et des classes fils de jeux
 - [x] Ecriture de descriptions et signatures type pour chaque methode
 - [ ] Cree nouveau structure pour la dictionnair pour faire des recherches plus efficaces et moins "brute force" (Thor)
+- [x] Cree un class abstrait Carte pour CarteValeur et CarteAction qui a en comun la methode .val() (renvoi type action / la valeur du carte) (Thor)
+- [x] Restructuration des classes dans de fichiers differents pour moins se perdre :) (Thor)
 
 ### Plus Long Mot
 - [x] Methods de generations de mots, reponses optimales et verification de reponses (Maxime)
@@ -73,4 +75,6 @@
 
 ### Optimot
 
-- [ ] Le Commencer
+- [x] Le Commencer
+- [ ] Definitions de methods utils dans la class
+- [ ] Etre assez complet pour acommoder tout le fonctionnement du jeux de OptiMot 

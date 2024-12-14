@@ -1,94 +1,9 @@
 import random, json, os
 from itertools import permutations
 from abc import ABC, abstractmethod
+from ClasseJoueur import *
+from ClassesCartes import *
 
-class Joueur:
-    def __init__(self, nom: str, socketId: str):
-        self._nom = nom
-        self._socketId = socketId
-        self._main = [] # cartes du joueur
-    
-    def getNom(self) -> str:
-        """Renvoie le pseudo du joueur"""
-        return self._nom 
-    
-    def getSocketId(self) -> str:
-        """Renvoie le socketId du jouer """
-        return self._socketId
-
-    def getMain(self) -> list[str]:
-        """Renvoi une liste des cartes dans la main du joueur"""
-        return self._main.copy()
-    
-    def aEnMain(self, carte: str) -> bool:
-        """Renvoi si le joueur a cette carte en main"""
-        return carte in self._main
-
-    def ajouteCarte(self, carte: str):
-        """Ajoute un carte a la main du joueur"""
-        self._main.append(carte)
-    
-    def enleveCarte(self, carte: str) -> str:
-        """
-        Enleve un carte de la main du joueur qui correspond a celui donné
-
-        @param `carte`: la carte a enleve de la main du joueur
-        @returns string du carte enleve ou "" si la carte n'est pas present dans la main
-        """
-        if carte in self._main:
-            i = self._main.index(carte)
-            return self._main.pop(i)
-        return ""
-    
-    def __str__(self):
-        return self._nom + ": " + str(self._main)
-
-class CarteValeur:
-
-    def __init__(self, valeur: str):
-        self._valeur = valeur
-    
-    def getValeur(self) -> str:
-        """Renvoi la valeur de cette carte"""
-        return self._valeur
-
-class TypeAction:
-    """
-    Enumeration des differents Types d'actions pour OptiMot
-    """
-    MOINS4 = 1
-    MOINS5 = 2
-    ECHANGER = 3
-    ECHANGERT = 4
-    INTERDIT = 5
-
-class CarteAction:
-    """
-    Classe definit pour les cartes action pour OptiMot
-    """
-
-    def __init__(self, typeAct: TypeAction, interdits: list[CarteValeur] = None):
-        self._typeAction = typeAct
-        self._interdits = []
-        if interdits is not None:
-            for carte in interdits:
-                self._interdits.append(carte)
-
-        self._interdits = interdits if interdits is not None else []
-    
-    def ajouteCarteInterdit(self, carte: CarteValeur):
-        """Ajoute un carte interdit de plus (si besoin)"""
-        self._interdits.append(carte)
-    
-    def getEffect(self) -> TypeAction:
-        """Renvoi l'effect de cette carte"""
-        return self._typeAction
-    
-    def getInterdits(self) -> list[CarteValeur]:
-        """Renvoi la liste des Cartes Valeurs interdits a ce tour 
-
-        Seulement utile pour les cartes de type TypeAction.INTERDIT"""
-        return self._interdits.copy()
 
 class Jeu(ABC):
     # attributes statiques de Class
@@ -156,7 +71,7 @@ class Jeu(ABC):
         if n < len(self._joueurs):
             return self._joueurs[n]
     
-    def getJoueurFromSID(self, socketID: str) -> Joueur:
+    def getJoueurFromSockID(self, socketID: str) -> Joueur:
         """Renvoi le joueur avec le socket ID correspondant s'il existe, sinon None"""
         joueur = None
         i = 0
@@ -168,10 +83,7 @@ class Jeu(ABC):
         
         return joueur
 
-
-
-
-class LongWord(Jeu):
+class PlusLongMot(Jeu):
     ALPHABET=['A','A','A','A','A','A','A','A','A','E','E','E','E','E','E',
     'E','E','E','E','E','E','E','E','E','I','I','I','I','I','I','I','I',
     'O','O','O','O','O','O','U','U','U','U','U','U','Y','B','B','C','C','D','D','D','F','F','G','G','H','H','J','K',
@@ -182,7 +94,7 @@ class LongWord(Jeu):
     # ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
 
     def __init__(self, joueursMax: int = 2, lettresMax: int = 10):
-        super().__init__("Le Plus Long Mot", joueursMax)
+        super().__init__("PlusLongMot", joueursMax)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
         self._numLettresMax = lettresMax
@@ -305,25 +217,25 @@ class OptiMot(Jeu):
 
     # de la forme: {stringLettre: combien dans le deck}
     tmpfstr = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
-    #FREQUENCES_CARTES = dict((char,OptiMot.tmpfstr.count(char)) for char in set(tmpfstr))
+    # FREQUENCES_CARTES = {char:OptiMot.tmpfstr.count(char) for char in set(tmpfstr)}
     # j'avais pas la determination de tout ecrire a la main
 
     def __init__(self, joueursMax: int = 2):
         super().__init__("Opti'mot", joueursMax)
         self._plateau = [[]]
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
-        self._joueurEnCours = 0 # indice du joueur a qui c'est leur tour
+        self._numTour = 0 # indice du joueur a qui c'est leur tour
         self._pioche = [] 
         # contient les cartes jetes des mains.
         # Quand _pioche vide, shuffle _deFausse et mettre dans _pioche
         self._deFausse = []
-        self._scoresJoueurs = {} # forme: {objetJoueur: points}
+        self._scoresJoueurs = {} # forme: {socketId: points}
 
-    #! voir a quelles momments differents on increment _joueurEnCours
+    #! voir a quelles momments differents on increment _numTour
 
-    def jouer(self, cartesValeurs: dict[tuple, CarteValeur], # forme: {(row,column):CarteValeur}
-            cartesAction: list[CarteAction],
-            aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
+    def jouer(self, cartesValeurs: dict[tuple, CarteLettre], # forme: {(row,column):CarteLettre}
+              cartesAction: list[CarteAction],
+              aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
         """
         Fonction qui traite l'action fait par un joueur pendant leur tour
 
@@ -333,9 +245,17 @@ class OptiMot(Jeu):
 
         @returns (?) liste de nouvelles positoins de cartes + suppressions de cartes ? (a voir) 
         """
+
+        # Pour chaque ligne ou un changement a ete fait dans `_plateau`
+        # il faut verifier si cette ligne est un mot valide dans le dictionnaire
+
+        # pour les cartes deplacé, il faut verifier que la source reste un mot valid apres deplacement,
+        # et que la destination est aussi valide
+
+
         pass
 
-    def piocherCarte(self) -> (CarteValeur | CarteAction):
+    def piocherCarte(self) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
 
         if len(self._pioche) == 0:
@@ -349,10 +269,10 @@ class OptiMot(Jeu):
         
         # prend la carte du haut et met la dans la main du joueur
         carte = self._pioche.pop()
-        self.getJoueurN(self._joueurEnCours).ajouteCarte(carte)
+        self.getJoueurN(self._numTour).ajouteCarte(carte)
         return carte
     
-    def jeterCarte(self, aJeter: list[CarteValeur]) -> list[CarteValeur]:
+    def jeterCarte(self, aJeter: list[CarteLettre]) -> list[CarteLettre, CarteAction]:
         """
         - Jete des cartes de la main du joueur dans deFausse.
         - Pioche le meme nombre de cartes que jeté
@@ -361,15 +281,29 @@ class OptiMot(Jeu):
         @param aJeter: liste de cartes a jeter/enlever de la main du joueur
         @returns liste des nouvelles cartes qu'a pioché le joueur
         """
-        pass
+        joueur = self.getJoueurEnCours()
+    
+    #? Peut on factoriser depuis PlusLongMot et OptiMot pour mettre un "estValide" dans Jeu pour 
+    #? puis on specialize/redefinie la methode dans les sous classes
+    #TODO a voir si on prend un paramettre une ligne ou le mot deja construit
+    def estValide(self, ligne: int) -> bool:
+        """Verifie que un mot est valid et present dans notre dictionnaire de mots"""
+        #? peut on avoir plusieurs fois le meme mot sur le plateau?
+        mot = "".join(self._plateau[ligne])
+        return mot in Jeu.dictionnaire
+
 
     def prochainTour(self):
         """Passe le tour au prochain joueur"""
-        self._joueurEnCours = (self._joueurEnCours+1) % self.getNumJoueurs()
+        self._numTour = (self._numTour+1) % self.getNumJoueurs()
+    
+    def getJoueurEnCours(self) -> Joueur:
+        return self.getJoueurN(self.numTour)
+    
 
     # testing
 if __name__ == "__main__":
-    lw=LongWord()
+    lw=PlusLongMot()
 
     j1 = Joueur("fish", "randomId")
     print(j1.getNom())
@@ -378,55 +312,69 @@ if __name__ == "__main__":
     #* attendre une optimisation a motMax() avant qu'on peut bien tester ça
     # assert len(lw.motMax("OSTFISNLNA")) == Jeu.motLenMax, "Mot max ne correspond pas"
 
-    # testes estValide()
-    #* Cest testes ne marchent pas comme avant vue qu'on a deplace la ou on prend les lettres de pioche
-    # assert lw.estValide("ananas", "SNAPTTABLENAPKIN"), "Test Failed: 'ananas' est valide"
-    # assert lw.estValide("patin", "SNAPTTABLENAPKIN"), "Test Failed: 'patin' est valide"
-    # assert not lw.estValide("porcupine", "SNAPTTABLENAPKIN"), "Test Failed: 'porcupine' est invalide"
-    # help(lw.estValide)
-
-
-
 
     # testes de l'implementations d'un arbre de prefix pour
     # mieux structurer le dictionnaire a mots
     # et rechercher un motMax plus rapidement
-    testArbreDePrefix = False
+    testArbreDePrefix = True
     if testArbreDePrefix:
 
         def buildTree(words: list[str]) -> dict[str, dict]:
-            wordsSorted = [sorted(list(word)) for word in words]
             # use a recursive function to then search this and find the longest word with our given letteres
-            tree = {}
-            for word in wordsSorted:
-                currNode = tree
+            root = {}
+            for word in words:
+                currNode = root
                 for char in word:
-                    # le prochain noeud apres un lettre sera {} (un dict vide signifie alors la fin d'un mot)
                     currNode.setdefault(char, {})
                     currNode = currNode[char]
-                currNode = tree
-            return tree
+                currNode[""] = ""
+                currNode = root
+            return root
         
         def wordInTree(tree: dict[str, dict], word: str) -> bool:
-            sortedWord = sorted(list(word))
             currNode = tree
             i = 0
-            while i < len(sortedWord) and currNode.get(sortedWord[i]) is not None:
-                currNode = currNode.get(sortedWord[i])
+            while i < len(word) and word[i] in currNode:
+                currNode = currNode.get(word[i])
                 i += 1
             
-            return i == len(sortedWord)
+            return i == len(word)
 
         
+        # Doesn't work
         def longestWordWithLetters(tree: dict[str, dict], letters: (str|list[str])) -> str:
-            pass
+            results = [""]
+            print("START")
+            print(tree.keys())
+            for i in range(len(letters)):
+                if letters[i] in tree:
+                    word = letters[i] + longestWordWithLetters(tree[letters[i]],
+                                                               letters[:i] + letters[i+1:]
+                                                               )
+                    results.append(word)
+                print(letters[i])
+            
+            print(results)
+            maxWord = max(results, key = lambda x: len(x))
+            print(maxWord)
+            return maxWord
+            
+
+        def countChars(tree):
+
+            if not tree:
+                return 0
+            else:
+                s = 0
+                for letter in tree:
+                    s += 1 + countChars(tree[letter])
+                return s
         
-        testWords = ("hi", "there", "my", "theater", "man")
+        
+        testWords = ("hi", "there", "my", "theater", "the", "man")
         tree = buildTree(testWords)
         # import json
         # print(json.dumps(tree, indent=4))
-        print(wordInTree(tree, "theater"))
-
-        
-
-        
+        print(longestWordWithLetters(tree, "teaht"))
+        # WORD = "AA"
+        # print(longestWordWithLetters(tree, "D"))
