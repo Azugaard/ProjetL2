@@ -28,7 +28,7 @@ def inputAvecTimeout(queue: mp.Queue):
     queue.put(tent)
 
 @sio.on("connected")
-def joindreJeux():
+def onConnected():
     global username
 
     username = ""
@@ -38,31 +38,31 @@ def joindreJeux():
     sio.emit("inscriptionClient", username)
 
 @sio.on("reussitInscription")
-def onReussit():
+def onReussitInscription():
     global estSpectateur
     estSpectateur = False
 
 # si le salon est plein, l'utilisateur peut quand meme regarder comme spectateur
 @sio.on("echecInscription")
-def onEchec(data):
+def onEchecInscription(data):
     print(data["raison"])
     if data["pseudoPresent"]:
-        joindreJeux()
+        onConnected() # fait re-saisir au joueur leur pseudo
     else:
         print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
 
 @sio.on("choisirTypeLettre")
-def onChoisir():
+def onChoisirTypeLettre():
     # l'utilisateur doit choisire si 
     entree=""
     while entree not in ("c", "v"):
         entree=input("Choisissez soit (c)onsonne ou (v)oyelle : ").lower()
 
-    sio.emit("recoitTypeLettre", entree)
+    sio.emit("receptionTypeLettre", entree)
 
 # quand le serveur envoie des lettres choisis aleatoirement
-@sio.on("MPL-lettresTirage")
-def on_Lettres(data):
+@sio.on("lettresTirage")
+def onLettresTirage(data):
     clear()
     TIME_LIMIT = data["timer"]
     # TIME_LIMIT = 5
@@ -99,19 +99,19 @@ def on_Lettres(data):
         procInput.terminate() # tue le processus procInput
 
     if tent != None:
-        sio.emit("tentative", {"tentative" : tent, "user" : username})
+        sio.emit("motTentativeMPL", {"tentative" : tent, "user" : username})
     else:
         print(Colorate.Horizontal(Colors.red,"Tentative non acceptée car le temps est écoulé."))
-        sio.emit("tentative", {"tentative" : "", "user" : username})
+        sio.emit("motTentativeMPL", {"tentative" : "", "user" : username})
 
 # evalution de la tentative d'un joeur
-@sio.on("resultat")
-def onResultat(data):
+@sio.on("resultatTentativeMPL")
+def onResultatTentativeMPL(data):
     message = data["message"]
     print(message)
 
-@sio.on("gagnants")
-def onGagnants(data):
+@sio.on("gagnantsFinJeu")
+def onGagnantsFinjeu(data):
     global username
     gagnants = data["gagnants"]
     print("") # retour a la ligne
@@ -136,9 +136,9 @@ def onGagnants(data):
     while encore not in ("O", "N"):
         encore = input("Voulez-vous rejouer? (entrez O pour oui, N pour Non): ").upper()
     if encore == "O":
-        sio.emit("encore", username)
+        sio.emit("rejouerMPL", username)
     else:
-        sio.emit("sortieJouer")
+        sio.emit("sortieJoueur")
         sio.shutdown() # il faut arreter la connection socket pour pouvoir terminer le script
         sys.exit()
 

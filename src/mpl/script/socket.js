@@ -30,12 +30,12 @@ function clearContainers(){
 }
 
 function rejouer(){
-    sio.emit("encore", pseudo);
+    sio.emit("rejouerMPL", pseudo);
     document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
 }
 
 function tempsEcoule(){
-    sio.emit("tentative",{"user": pseudo, "tentative":""});
+    sio.emit("motTentativeMPL",{"user": pseudo, "tentative":""});
 }
 
 // C'est cette fonction qui permet d'envoyer la tentative du joueur au serveur
@@ -46,7 +46,7 @@ function jouer(){
         let lettre = c.innerText;
         reponse+=main[lettre].getCarteValeur();
     }
-    sio.emit("tentative",{"user":pseudo, "tentative":reponse});
+    sio.emit("motTentativeMPL",{"user":pseudo, "tentative":reponse});
 }
 
 
@@ -55,13 +55,13 @@ sio.on("connected",()=> {
     if (pseudo == ""){
         pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
     }
-    sio.emit("inscrit", pseudo);
+    sio.emit("inscriptionClient", pseudo);
 });
 
 
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
 // et que nous les affichons sous forme de carte.
-sio.on("lettres",data =>{
+sio.on("lettresTirage",data =>{
     let liste=[];
     let lettresMot = data["lettres"]; //LettreMot contiens sous forme de (liste/string<-)
     timeLeft = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
@@ -82,7 +82,7 @@ sio.on("lettres",data =>{
     opti.innerHTML = "Bonne Chance!";
 });
 
-sio.on("resultat", data =>{
+sio.on("resultatTentativeMPL", data =>{
     clearTimeout(timeout);
     clearContainers();
     points.innerHTML = data.message;
@@ -91,7 +91,7 @@ sio.on("resultat", data =>{
     opti.innerHTML = "";
 })
 
-sio.on("gagnants",data =>{
+sio.on("gagnantsFinJeu",data =>{
     // console.log(data);
     for (let d of data.motOpt){
         let carte = new Carte(d);
@@ -115,8 +115,8 @@ sio.on("choisirTypeLettre", () => {
 });
 
 document.getElementById("choixVoyelle").addEventListener("click", () => {
-    sio.emit("recoitTypeLettre", "v");
+    sio.emit("receptionTypeLettre", "v");
 });
 document.getElementById("choixConsonne").addEventListener("click", () => {
-    sio.emit("recoitTypeLettre", "c");
+    sio.emit("receptionTypeLettre", "c");
 });

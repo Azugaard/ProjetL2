@@ -14,7 +14,7 @@
 - [x] Traiter la deconnection d'un jouer (Ema)
 - [x] Si le salon est plein, on ne peut plus rejoindre le jeu (Ema)
 - [x] Choisir le nombre de jouers au lancement du serveur (Ema)
-- [ ] Traiter cas ou un joueur choisi un meme pseudo de quelqu'un qui est deja en jeu (Thor)
+- [x] Traiter cas ou un joueur choisi un meme pseudo de quelqu'un qui est deja en jeu (Thor)
 - [x] Paramètre pour la taille de tirage (Thor)
 - [x] Le temps limite du choix de mot de la manche devrais etre envoye aux clients depuis le serveur quand le jeu commence (Thor)
 
