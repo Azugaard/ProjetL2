@@ -118,7 +118,7 @@ class CarteAction extends Carte {
     - interdits: list[CarteLettre] = []
     __
     + <<create>> CarteAction(valeur: TypeAction
-    t\t\t                  interdits: liste[CarteLettre] = [])
+    \t\t                  interdits: liste[CarteLettre] = [])
     + ajouteCarteInterdit(carte: CarteLettre)
     ..Getters..
     + getInterdits(): list[CarteLettre]
