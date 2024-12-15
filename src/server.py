@@ -2,9 +2,7 @@ import flask as fl
 import os, sys
 import argparse as argp
 import flask_socketio as flio
-from Classes.ClassesJeux import *
-from Classes.ClassesCartes import *
-from Classes.ClasseJoueur import *
+from Classes import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
@@ -147,7 +145,7 @@ def onRejouerMPL(pseudo: str):
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
         # demare le choix des joueurs des consonnes et voyelles
         print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
-        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(0).getSocketId())
+        flio.emit("choisirTypeLettre",{"voyelles": 0, "consonnes": 0}, to=gDict["objJeu"].getJoueurN(0).getSocketId())
         gDict["posJoueur"] = (gDict["posJoueur"]+1) % gDict["objJeu"].getNumJoueurs()
 
 def onSortie(sid):

@@ -27,7 +27,7 @@
 - [ ] Un joueur (n'importe lequel) peut commencer une partie
 - [x] Timer limite pour donner mot reponse (Maxime, Khalil, Ema)
 - [x] Possibilite de rejouer apres la fin d'un tour (Ema)
-- [ ] Envoyer a chaque client quel type de lettre (connsonne, voyelle) a ete choisit par chaque joueur (pendant que les choix sont en cours)
+- [x] Envoyer a chaque client quel type de lettre (connsonne, voyelle) a ete choisit par chaque joueur (pendant que les choix sont en cours) (Ema)
 
 #### Web
 - [x] Creation du squelette html
@@ -36,6 +36,7 @@
 - [x] Classe JS des objets des cartes et plateaux de carte fait
 - [x] Lier les objets graphiques avec les objets metiers {Khalil,maxime}
 - [x] Faire les evenements sockets pour le fonctionnement du jeu
+- [ ] Faire la site plus responsive
 
 #### Text
 

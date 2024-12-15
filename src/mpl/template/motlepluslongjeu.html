@@ -11,7 +11,7 @@
     <script src="/MotPlusLong/script/socket.js" defer></script>
     <script src="/MotPlusLong/script/webinterface.js" defer></script>
 </head>
-<body class="flex flex-col items-center m-5 font-sans">
+<body class="h-screen flex flex-col items-center m-5 font-sans">
     <header>
         <h1 class="mb-4 text-3xl font-extrabold text-gray-900 dark:text-white md:text-5xl lg:text-6xl">
             <span class="text-transparent bg-clip-text bg-gradient-to-r to-emerald-600 from-sky-400">
@@ -19,12 +19,18 @@
             </span>
         </h1>
     </header>
+    <dialog id="dialogChoix" class="rounded w-4/6 md:w-5/12 space-y-1.5 p-1.5">
+        <p id="choixText" class="text-center p-1"></p>
+        <div id="bouttonsVC" class="flex m-auto space-x-2 justify-center">
+            <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="choixVoyelle">Voyelle</button>
+            <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="choixConsonne">Consonne</button>
+    </dialog>
     <main class="flex flex-col items-center w-full">
         <h3 class="mb-4 text-4xl font-extrabold">Cartes tirées</h3>
-        <div id="cartes" class="sortable-list flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 h-[208px] rounded-lg">
+        <div id="cartes" class="sortable-list flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 min-h-[208px] rounded-lg">
         </div>
         <h3 class="mb-4 text-4xl font-extrabold">Plateau</h3>
-        <div id="plateau" class="sortable-list flex flex-row justify-center items-center w-11/12 mb-10 gap-2 p-2 border border-gray-300 h-[208px] rounded-lg">
+        <div id="plateau" class="sortable-list flex flex-row justify-center items-center w-11/12 mb-10 gap-2 p-2 border border-gray-300 min-h-[208px] rounded-lg">
         </div>
         <div id="mots" class="flex flex-row w-11/12 mb-10 gap-2 p-2 border border-gray-300 h-[140px] rounded-lg ">
             <div id ="msg" class="flex-grow">
@@ -32,12 +38,9 @@
                 <div id="gagnant"></div>
                 <div id="opti"></div>
             </div>
-            <div id="bouttonsVC" class="flex m-auto justify-center items-center">
-                <button type="button" disabled class="w-auto" id="choixVoyelle">Voyelle</button>
-                <button type="button" disabled class="w-auto" id="choixConsonne">Consonne</button>
             </div>
-            <button type="button" disabled class="w-16" id="rejouerJeu" onclick="rejouer()"> Rejouer </button>
-            <button type="button" class="w-16" id="envoyermot" onclick="jouer()"> Envoyer </button>
+            <button disabled class="w-16" id="rejouerJeu" onclick="rejouer()"> Rejouer </button>
+            <button class="w-16" id="envoyermot" onclick="jouer()"> Envoyer </button>
             
         </div>
     </main>

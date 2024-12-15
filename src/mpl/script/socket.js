@@ -65,11 +65,15 @@ sio.on("lettresTirage",data =>{
     let liste=[];
     let lettresMot = data["lettres"]; //LettreMot contiens sous forme de (liste/string<-)
     timeLeft = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
+    let nbLettres = lettresMot.length
     for (let d of lettresMot){
         let carte = new Carte(d)
         liste.push(d);
         main[d] = carte;
-        cartes.innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[208px] w-[104px] cursor-grab" draggable="true">${d}</div>`
+        let classesCarte = `item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+                            h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
+                            text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]`
+        cartes.innerHTML += `<div class="${classesCarte}" draggable="true">${d}</div>`
     }// La ligne au dessus nous permet de crée les cartes qui vont nous permettre de jouer
     deck = new Deck(liste);
     const newSpan = document.createElement("span");
@@ -93,9 +97,13 @@ sio.on("resultatTentativeMPL", data =>{
 
 sio.on("gagnantsFinJeu",data =>{
     // console.log(data);
+    let lenOptiMot = data.motOpt.length
     for (let d of data.motOpt){
         let carte = new Carte(d);
-        plateau.innerHTML += `<div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded h-[208px] w-[104px] cursor-grab" draggable="false">${d}</div>`
+        let classesCarte = `item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+                            h-[calc(85vw/${Math.floor(lenOptiMot/2)+1})] w-[calc(85vw/${lenOptiMot})] max-w-[100px] cursor-grab font-bold
+                            text-[25px] sm:text-[30px] md:text-[35px] lg:text-[45px]`
+        plateau.innerHTML += `<div class="${classesCarte}" draggable="false">${d}</div>`
     }// La ligne du dessus nous permet d'afficher la réponse sous forme de carte qui elle ne sont pas drag and drop
     if (data.gagnants.length > 0) {// Ce if permet de formater le message au singulier ou au pluriel dépendant du nombres de gagnants
 
@@ -108,15 +116,19 @@ sio.on("gagnantsFinJeu",data =>{
     rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
 })
 
-sio.on("choisirTypeLettre", () => {
-    console.log("fairexhoix")
-    choixVoyelle.disabled = false;
-    choixConsonne.disabled = false;
+sio.on("choisirTypeLettre", (data) => {
+    console.log("fairechoix")
+    dialogChoix.showModal();
+    choixString = "Les joueurs avant vous ont choisi " + data["voyelles"] + " voyelle(s) et "
+    + data["consonnes"] + " consonne(s).<br>Veuillez choisir la prochaine lettre: ";
+    choixText.innerHTML = choixString
 });
 
-document.getElementById("choixVoyelle").addEventListener("click", () => {
+choixVoyelle.addEventListener("click", () => {
+    dialogChoix.close()
     sio.emit("receptionTypeLettre", "v");
 });
-document.getElementById("choixConsonne").addEventListener("click", () => {
+choixConsonne.addEventListener("click", () => {
+    dialogChoix.close()
     sio.emit("receptionTypeLettre", "c");
 });
