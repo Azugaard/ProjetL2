@@ -154,7 +154,7 @@ class PlusLongMot(Jeu):
         # il faut 2 voyelles minimum d'apres nouveaux specifications
         lettres += self.piocheLettre("v")
         lettres += self.piocheLettre("v")
-        for i in range(len(typesLettres)-2):
+        for i in range(len(typesLettres)):
             lettres += self.piocheLettre(typesLettres[i])
         
         self._lettres = lettres
@@ -259,9 +259,11 @@ class OptiMot(Jeu):
         @returns (?) liste de nouvelles positoins de cartes + suppressions de cartes ? (a voir) 
         """
 
+        # pour cartesValeurs
         # Pour chaque ligne ou un changement a ete fait dans `_plateau`
         # il faut verifier si cette ligne est un mot valide dans le dictionnaire
 
+        # pour aDeplacer
         # pour les cartes deplacé, il faut verifier que la source reste un mot valid apres deplacement,
         # et que la destination est aussi valide
 
@@ -337,7 +339,11 @@ class OptiMot(Jeu):
         return self._numTour
     
     def getJoueurEnCours(self) -> Joueur:
-        return self.getJoueurN(self.numTour)
+        return self.getJoueurN(self._numTour)
+    
+    def getActionsEnCours(self) -> list[tuple[CarteAction, int]]:
+        """Renvois les actions qui sont en cours pour cette tour"""
+        return self._actionsEnCours.copy()
     
 
     # testing

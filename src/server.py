@@ -74,7 +74,7 @@ def onReceptionTypeLettre(lettreType: str):
     global gDict
     gDict["typesLettres"].append(lettreType) # on log leur choix
     # si il y a toujours pas eu tout les choix
-    if len(gDict["typesLettres"]) < gDict["objJeu"].getLettresMax():
+    if len(gDict["typesLettres"]) < gDict["objJeu"].getLettresMax()-2:
         jCourant = gDict["posJoueur"]
         flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(gDict["posJoueur"]).getSocketId())
         # update l'indice de quel joueur doit choisire ensuit
@@ -97,6 +97,7 @@ def trouverGagnant():
         pts = tent["pts"]
         if pts > ptsMax:
             gagnants = [user]
+            ptsMax = pts
         elif ptsMax != 0 and pts == ptsMax:
             gagnants.append(user)
 
@@ -113,7 +114,7 @@ def trouverGagnant():
 def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative: str}
     jeu = gDict["objJeu"]
     pseudo = data["user"]
-    tentative = data["tentative"]
+    tentative = data["tentative"].upper()
     motEstValide = len(tentative) > 0 and jeu.estValide(tentative)
     if motEstValide:
         pts = len(tentative)
@@ -209,6 +210,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     gDict["joueursMax"] = args.n_joueurs
     gDict["tailleTirage"] = args.taille_tirage
+
+
+    # pour debugage
+    # gDict["typesLettres"] = 
+
 
 
     socketio.run(app, port=5000, debug=True)
