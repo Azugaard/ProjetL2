@@ -145,7 +145,7 @@ def onRejouerMPL(pseudo: str):
         # demare le choix des joueurs des consonnes et voyelles
         print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
         flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(0).getSocketId())
-        gDict["posJoueur"] = 1 % gDict["objJeu"].getNumJoueurs()
+        gDict["posJoueur"] = (gDict["posJoueur"]+1) % gDict["objJeu"].getNumJoueurs()
 
 def onSortie(sid):
     global gDict

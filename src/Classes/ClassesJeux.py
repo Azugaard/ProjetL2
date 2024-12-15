@@ -47,10 +47,14 @@ class Jeu(ABC):
     def estPlein(self) -> bool:
         """Renvoi si le nombre de joueurs a atteint le nombre max de joueurs que peut avoir le jeu"""
         return len(self._joueurs) == self._joueursMax
-
+    
     def setJoueursMax(self, limit: int):
         """Modifier le nombre nombre maximum de joueurs du jeu"""
         self._joueursMax = limit
+
+    def getNomDuJeu(self) -> str:
+        """Renvoi le nom du jeu auquel appartien cette instance d'objet"""
+        return self._nomDuJeu
     
     def getJoueursMax(self) -> int:
         """Renvoi le nombre maximum de joueurs du jeu"""
@@ -82,6 +86,11 @@ class Jeu(ABC):
             i += 1
         
         return joueur
+    
+    def __eq__(self, nomJeu: str) -> bool:
+        """L'egalité d'un objet jeu est representé par son titre"""
+        return self._nomDuJeu == nomJeu
+
 
 class PlusLongMot(Jeu):
     ALPHABET=['A','A','A','A','A','A','A','A','A','E','E','E','E','E','E',
@@ -98,29 +107,6 @@ class PlusLongMot(Jeu):
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
         self._numLettresMax = lettresMax
-
-    def getLettresMax(self) -> int:
-        """Renvoi la longeur max d'un mot"""
-        return self._numLettresMax
-    
-    def setLettresMax(self, limit: int):
-        """Changer la longeur max d'un mot"""
-        self._numLettresMax = limit
-    
-    def getLettres(self) -> str:
-        """Renvoi le string contennant les lettres random du jeu en cours"""
-        return self._lettres
-    
-    def getTentativesJoueurs(self) -> dict[str, dict]:
-        """Renvoi une dictionnaire des tentatives de tous les joueurs de form {pseudo: tentative}"""
-        return self._tentativesJoueurs.copy()
-
-    def numTentatives(self) -> int:
-        """Renvoi combien de gens ont deja tenté un mot (et qui ont donc aussi reçu des points)"""    
-
-        # Vue que quand quelqu'un fait un tentative, leur points sont mis dans _pointsJoueurs
-        # On peut compter combien de gens ont fait un tentative en comptent combien d'elements sont dans _pointsJoueurs
-        return len(self._tentativesJoueurs)
 
     def ajouteTentativeJoueur(self, pseudo: str, tentative: str):
         """Ajout `tentative` pour le joueur `pseudo`"""
@@ -213,6 +199,31 @@ class PlusLongMot(Jeu):
         
         return mot in Jeu.dictionnaire
 
+    def setLettresMax(self, limit: int):
+        """Changer la longeur max d'un mot"""
+        self._numLettresMax = limit
+
+    def getLettresMax(self) -> int:
+        """Renvoi la longeur max d'un mot"""
+        return self._numLettresMax
+    
+    def getLettres(self) -> str:
+        """Renvoi le string contennant les lettres random du jeu en cours"""
+        return self._lettres
+    
+    def getTentativesJoueurs(self) -> dict[str, dict]:
+        """Renvoi une dictionnaire des tentatives de tous les joueurs 
+        Forme du dict: {pseudo: {"mot": str, "pts": int}}
+        """
+        return {pseudo:data.copy() for pseudo,data in self._tentativesJoueurs.items()}
+
+    def numTentatives(self) -> int:
+        """Renvoi combien de gens ont deja tenté un mot (et qui ont donc aussi reçu des points)"""    
+
+        # Vue que quand quelqu'un fait un tentative, leur points sont mis dans _pointsJoueurs
+        # On peut compter combien de gens ont fait un tentative en comptent combien d'elements sont dans _pointsJoueurs
+        return len(self._tentativesJoueurs)
+
 class OptiMot(Jeu):
 
     # de la forme: {stringLettre: combien dans le deck}
@@ -272,7 +283,7 @@ class OptiMot(Jeu):
         self.getJoueurN(self._numTour).ajouteCarte(carte)
         return carte
     
-    def jeterCartes(self, aJeter: list[CarteLettre]) -> tuple[list[CarteLettre, CarteAction], bool]:
+    def jeterCartes(self, aJeter: list[CarteLettre]) -> tuple[list[Carte], bool]:
         """
         - Jete des cartes de la main du joueur dans deFausse.
         - Pioche le nombre de cartes jetees + 1
@@ -283,6 +294,8 @@ class OptiMot(Jeu):
             c'est bien passe, aJeter s'il y avait un probleme
         @returns bool si le jette + pioche ont ete possibles
         """
+        #TODO complete this tomorrow. And the other methods too
+        # sorry thor im only seeing this message while merging this :(
         joueur = self.getJoueurEnCours()
 
         if any(aJeter, lambda c: not joueur.aEnMain(c)):
@@ -314,9 +327,10 @@ class OptiMot(Jeu):
         return mot in Jeu.dictionnaire
 
 
-    def prochainTour(self):
+    def prochainTour(self) -> int:
         """Passe le tour au prochain joueur"""
         self._numTour = (self._numTour+1) % self.getNumJoueurs()
+        return self._numTour
     
     def getJoueurEnCours(self) -> Joueur:
         return self.getJoueurN(self.numTour)

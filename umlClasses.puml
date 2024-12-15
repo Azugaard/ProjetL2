@@ -1,4 +1,4 @@
-@startuml ClassesJeux
+@startuml ClassesServeur
 class Joueur {
     - nom: String
     - socketId: str
@@ -21,31 +21,45 @@ end note
 abstract class Jeu {
     - nomDujeu: str
     - joueursMax: int = 1
-    {static} dictionnaire: list[str] 
+    {static} dictionnaire: set[str] 
     {static} /motLenMax: int
     __
+    + {abstract} <<create>> Jeu(nomDuJeu: str,
+    \t\t      joueursMax: int = 1)
     + ajouteJoueur(j: Joueur): bool
     + enleveJoueur(socketId: str): bool
     + estPlein(): bool
     ..Setters..
     + setJoueurMax(limit: int)
     ..Getters..
+    + getNomDuJeu() : str
     + getJoueursMax(): int
     + getNumJoueurs(): int
     + getJoueurs(): list[Joueur]
     + getJoueurN(n: int): Joueur
     + getJoueurFromSockID(socketID: str): Joueur
+    + __eq__(nomjeu: str) : bool
 }
 note left of Jeu::joueursMax
     Le nombre de joueurs maximum
     qui peuvent etre dans le Jeu
+end note
+note left of Jeu::dictionnaire
+    Vue que ce sont des jeux de mots
+    on a un dictionnaire de mots pour
+    aux jeux
+end note
+note left of Jeu::__eq__
+    L'egalité d'un jeu est
+    representé par son titre
+    nomJeu == this.nomDuJeu
 end note
 
 class PlusLongMot extends Jeu {
     {static} <<readonly>> ALPHABET: list[str]
     - tentativesJoueurs: dict[str, dict]
     - lettres: str
-    - numlettresMax: int
+    - numLettresMax: int
     __
     + <<create>> PlusLongMot(joueursMax: int = 2,
     \t\t\t        lettresMax: int = 10)
@@ -63,11 +77,18 @@ class PlusLongMot extends Jeu {
     + getLettres(): str
     + getTentativseJoueurs(): dict[str, dict]
     + numTentatives(): int
-    
-
 }
 note left of PlusLongMot::tentativesJoueurs
-    of form: {String pseudo: {"mot": String, "pts": Integer}}
+    De la forme:
+    {pseudo: {"mot":str, "pts":int}}
+end note
+note left of PlusLongMot::numLettresMax
+    Nombre de lettres que les joueurs
+    peuvent utiliser pour former leurs
+    mots.
+end note
+note left of PlusLongMot::ajouteTentativeJoueur
+    Calcule de points: longeur de la tentative
 end note
 
 enum TypeAction {
@@ -84,6 +105,8 @@ abstract class Carte {
     - valeur: any
     - action: bool
     __
+    + {abstract} <<create>> Carte(valeur: any,
+    \t\t  estAction: bool = False)
     + estCarteAction(): bool
     + val(): any
     + __eq__(): bool
@@ -119,14 +142,21 @@ class CarteLettre {
     + <<create>> CarteLettre(valeur: str)
 }
 CarteLettre -left-|> Carte
+note right of CarteLettre
+    Ce classe est presque
+    identique a Carte. Mais
+    on l'a pour differencier
+    les cartes avec sont type
+    CarteLettre.
+end note
 
 
 class OptiMot extends Jeu {
     - plateau: list[list[CarteLettre]]
     - actionsEnCours: list[tuple[CarteAction, int]]
     - numTour: int
-    - pioche: list[CarteLettre, CarteAction]
-    - deFausse: list[CarteLettre, CarteAction]
+    - pioche: list[Carte]
+    - deFausse: list[Carte]
     - scoresJoueurs: dict[str, int]
     {static} <<readonly>> FREQUENCES_CARTES: dict[str, int]
     __
@@ -134,9 +164,9 @@ class OptiMot extends Jeu {
     + jouer(cartesValeur: dict[tuple[int,int], CarteLettre],
     \t      cartesAction: list[CarteAction],
     \t      aDepacer: list[tuple[tuple, tuple]])
-    + piocherCarte() : (CarteLettre | CarteAction)
-    + jeterCartes(aJeter: list[CarteLettre]) : list[CarteLettre], bool
-    + prochainTour()
+    + piocherCarte() : Carte
+    + jeterCartes(aJeter: list[CarteLettre]) : list[Carte], bool
+    + prochainTour() : int
     + estValide(ligne: int) : bool
     ..Getters..
     + getJoueurEnCours(): Joueur
@@ -160,6 +190,11 @@ note left of OptiMot::jeterCartes
     renvoie la liste de nouvelles cartes, True si le changement a reussit,
     liste aJeter, False sinon
 end note
+note left of OptiMot::prochainTour
+    Fait: numTour = (numTour+1)%numJoueurs
+    Puis renvoi aussi le resultat
+end note
+
 
 Joueur "-joueurs *" <-- Jeu: Participe a >
 
