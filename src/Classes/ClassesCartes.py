@@ -50,7 +50,7 @@ class CarteAction(Carte):
 
     def __init__(self, valeur: TypeAction, interdits: list[CarteLettre] = None):
         super().__init__(valeur, True)
-        self._interdits = []
+        self._interdits = [] #TODO make set
         if interdits is not None: # si une liste d'interdits est donné, recopie les cartes
             for carte in interdits:
                 self._interdits.append(carte)
@@ -72,13 +72,23 @@ class CarteAction(Carte):
             actionEnStr += "[" + "".join(map(str, self._interdits)) + "]"
         
         return actionEnStr
-
+    
 if __name__ == "__main__":
 
     c1: Carte = CarteAction(TypeAction.INTERDIT, [CarteLettre(l) for l in "ABCDEFG"])
     c2: Carte = CarteLettre("A")
     c3: Carte = CarteAction(TypeAction.ECHANGER)
+    c4: Carte = CarteAction(TypeAction.INTERDIT, [CarteLettre(l) for l in "ABCDEFG"])
+    c5: Carte = CarteAction(TypeAction.INTERDIT, [CarteLettre(l) for l in "FGE"])
     # for c in c1.getInterdits():
     #     print(c)
     lst = [c1, c2, c3]
     print(tuple(map(str,lst)))
+    print(c3 in lst)
+    print("A" in lst)
+    print(TypeAction.INTERDIT in lst)
+    print(c1.getInterdits() == c4.getInterdits())
+    print(c1.getInterdits() != c5.getInterdits())
+    print(c1.getInterdits() == list("ABCDEFG"))
+    print(TypeAction.MOINS4 not in lst)
+    print(str(c3) == "ECHANGER")

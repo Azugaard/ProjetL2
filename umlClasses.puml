@@ -165,9 +165,9 @@ class OptiMot extends Jeu {
     \t      cartesAction: list[CarteAction],
     \t      aDepacer: list[tuple[tuple, tuple]])
     + piocherCarte() : Carte
-    + jeterCartes(aJeter: list[CarteLettre]) : list[Carte], bool
+    + jeterCartes(aJeter: list[CarteLettre]) : tuple[list[Carte], bool]
     + prochainTour() : int
-    + estValide(ligne: int) : bool
+    + estValide(mostConstruit: list[CarteLettre], ligne: int) : bool
     ..Getters..
     + getJoueurEnCours(): Joueur
     ==

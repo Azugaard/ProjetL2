@@ -114,7 +114,9 @@ class PlusLongMot(Jeu):
         
     def resetJeu(self):
         self._tentativesJoueurs = {}
-        self._joueurs = []
+        # self._joueurs = [] # _joueurs privé à Jeu
+        for joueur in self.getJoueurs(): # vider tout les joueurs
+            self.enleveJoueur(joueur.getSocketId())
 
     # CHOICE : génère un "c" ou "v" pour PIOCHELETTRE
     def choice(self) -> str:
@@ -125,7 +127,7 @@ class PlusLongMot(Jeu):
     
     # PIOCHELETTRE : génère une seule lettre par rapport à la
     # demande voyelle/consonne (ici actuellement généré aléatoirement
-    # conformément au cahier des charges de la phase 1 (peut-etre avec cum_weights dans random.choices()))
+    # conformément au cahier des charges de la phase 1 (peut-etre avec weights dans random.choices()))
     def piocheLettre(self, typelettre: str) -> str:
         """
         Dependant d'un type de lettre donné, renvoi au hasard un consonne ou un voyelle
@@ -220,8 +222,8 @@ class PlusLongMot(Jeu):
     def numTentatives(self) -> int:
         """Renvoi combien de gens ont deja tenté un mot (et qui ont donc aussi reçu des points)"""    
 
-        # Vue que quand quelqu'un fait un tentative, leur points sont mis dans _pointsJoueurs
-        # On peut compter combien de gens ont fait un tentative en comptent combien d'elements sont dans _pointsJoueurs
+        # Vue que quand quelqu'un fait un tentative, leur points sont mis dans _tentativesJoueurs
+        # On peut compter combien de gens ont fait un tentative en comptent combien d'elements sont dans _tentativesJoueurs
         return len(self._tentativesJoueurs)
 
 class OptiMot(Jeu):
@@ -287,19 +289,17 @@ class OptiMot(Jeu):
         """
         - Jete des cartes de la main du joueur dans deFausse.
         - Pioche le nombre de cartes jetees + 1
-        - Met ces nouvelles cartes dans la main du joueur + renvoi ces cartes
+        - Renvoi une liste des nouvelles cartes + boolean de si c'est les nouelles cartes ou non (succees de jet)
 
         @param aJeter: liste de cartes a jeter/enlever de la main du joueur
         @returns liste des nouvelles cartes qu'a pioché le joueur si tout 
             c'est bien passe, aJeter s'il y avait un probleme
         @returns bool si le jette + pioche ont ete possibles
         """
-        #TODO complete this tomorrow. And the other methods too
-        # sorry thor im only seeing this message while merging this :(
         joueur = self.getJoueurEnCours()
 
-        if any(aJeter, lambda c: not joueur.aEnMain(c)):
-            print("* ECHANGE CARTE IMPOSSIBLE. JOUEUR EN TOUR N'A PAS LES CARTES DONNEES *")
+        if any([not joueur.aEnMain(c) for c in aJeter]):
+            print("* JET DE CARTE IMPOSSIBLE, CARTE PAS PRESENT DANS MAIN DU JOUEUR *")
             return (aJeter, False)
 
         #? si un joueur va piocher plus de cartes qu'il y a dans la pioche, est-ce qu'on
@@ -319,12 +319,16 @@ class OptiMot(Jeu):
 
     #? Peut on factoriser depuis PlusLongMot et OptiMot pour mettre un "estValide" dans Jeu pour 
     #? puis on specialize/redefinie la methode dans les sous classes
-    #TODO a voir si on prend un paramettre une ligne ou le mot deja construit
-    def estValide(self, ligne: int) -> bool:
-        """Verifie que un mot est valid et present dans notre dictionnaire de mots"""
+    def estValide(self, motConstruit: list[CarteLettre], ligne: int) -> tuple[bool, int]:
+        """Prend en parametre le mot qu'on veut placer sur une ligne + la ligne en question
+        
+        @param motConstruit: liste de CarteLettre representant le nouveau mot pour une ligne
+        @param ligne: l'indice de la ligne ou on veut placer cette mot
+        @returns un tuple contennant un boolean si le mot est valid + l'indice de la ligne
+        """
         #? peut on avoir plusieurs fois le meme mot sur le plateau?
-        mot = "".join(self._plateau[ligne])
-        return mot in Jeu.dictionnaire
+        mot = "".join(map(str, motConstruit))
+        return (mot in Jeu.dictionnaire, ligne)
 
 
     def prochainTour(self) -> int:
