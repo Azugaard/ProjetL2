@@ -46,3 +46,20 @@ class Joueur:
     def __str__(self):
         # nom: tout les cartes convertis en string
         return self._nom + ": " + str(tuple(map(str, self._main)))
+
+
+if __name__ == "__main__":
+    cl: list[Carte] = [CarteAction(TypeAction.ECHANGER),
+                       CarteLettre("Z"), CarteLettre("C"),
+                       CarteAction(TypeAction.MOINS5)]
+    
+    j1: Joueur = Joueur("Ronflex", "abcd")
+    j1.ajouteCarte(cl[2])
+    j1.ajouteCarte(cl[3])
+
+    assert j1.aEnMain(cl[2]), "Carte " + str(cl[2]) + " devrais etre praisent"
+    assert j1.aEnMain(cl[3]), "Carte " + str(cl[3]) + " devrais etre praisent"
+    assert not j1.aEnMain(cl[1]), "Joueur n'est pas sensé avoir cette carte en main (how??)"
+    assert j1.getNom() == "Ronflex", "Erreur: le nom du joueur est Ronflex"
+    j1.enleveCarte(cl[2])
+    assert not j1.aEnMain(cl[2]), "Joueur devrais pas avoir de carte " + str(cl[2]) + " en main"

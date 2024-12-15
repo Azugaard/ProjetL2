@@ -78,3 +78,4 @@
 - [x] Le Commencer
 - [ ] Definitions de methods utils dans la class
 - [ ] Etre assez complet pour acommoder tout le fonctionnement du jeux de OptiMot 
+- [ ] Voir si on peut manipuler les cartes pour que on a toujours just 64 objets cartes. Puis on deplace juste ces memes objets entre plateau, main, pioche, ...
