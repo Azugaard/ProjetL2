@@ -67,7 +67,7 @@ class CarteAction(Carte):
         return self._interdits.copy()
     
     def __str__(self):
-        actionEnStr = ("MOIN4", "MOINS5", "ECHANGER", "ECHANGER_T", "INTERDIT")[self.val()-1]
+        actionEnStr = ("MOINS4", "MOINS5", "ECHANGER", "ECHANGER_T", "INTERDIT")[self.val()-1]
         if self == TypeAction.INTERDIT:
             actionEnStr += "[" + "".join(map(str, self._interdits)) + "]"
         

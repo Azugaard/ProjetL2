@@ -245,8 +245,8 @@ class OptiMot(Jeu):
     #! voir a quelles momments differents on increment _numTour
 
     def jouer(self, cartesValeurs: dict[tuple, CarteLettre], # forme: {(row,column):CarteLettre}
-              cartesAction: list[CarteAction],
-              aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
+            cartesAction: list[CarteAction],
+            aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
         """
         Fonction qui traite l'action fait par un joueur pendant leur tour
 
@@ -283,18 +283,40 @@ class OptiMot(Jeu):
         self.getJoueurN(self._numTour).ajouteCarte(carte)
         return carte
     
-    def jeterCarte(self, aJeter: list[CarteLettre]) -> list[Carte]:
+    def jeterCartes(self, aJeter: list[CarteLettre]) -> tuple[list[Carte], bool]:
         """
         - Jete des cartes de la main du joueur dans deFausse.
-        - Pioche le meme nombre de cartes que jeté
+        - Pioche le nombre de cartes jetees + 1
         - Met ces nouvelles cartes dans la main du joueur + renvoi ces cartes
 
         @param aJeter: liste de cartes a jeter/enlever de la main du joueur
-        @returns liste des nouvelles cartes qu'a pioché le joueur
+        @returns liste des nouvelles cartes qu'a pioché le joueur si tout 
+            c'est bien passe, aJeter s'il y avait un probleme
+        @returns bool si le jette + pioche ont ete possibles
         """
         #TODO complete this tomorrow. And the other methods too
-        # joueur = self.getJoueurEnCours()
-    
+        # sorry thor im only seeing this message while merging this :(
+        joueur = self.getJoueurEnCours()
+
+        if any(aJeter, lambda c: not joueur.aEnMain(c)):
+            print("* ECHANGE CARTE IMPOSSIBLE. JOUEUR EN TOUR N'A PAS LES CARTES DONNEES *")
+            return (aJeter, False)
+
+        #? si un joueur va piocher plus de cartes qu'il y a dans la pioche, est-ce qu'on
+        #? le laisse? (il va forcement recevoir au moins une des cartes qu'il a jete)
+        
+        if len(aJeter) >= len(self._pioche) + len(self._deFausse):
+            print("* ECHANGE CARTES IMPOSSIBLE, PAS ASSEZ DE CARTES DANS LA PIOCHE *")
+            return (aJeter, False)
+        
+        nouvCartes = []
+        for carte in aJeter:
+            self._deFausse.append(joueur.enleveCarte(carte))
+        for _ in range(len(aJeter)+1):
+            nouvCartes.append(self._piocherCarte())
+        return (nouvCartes, True)
+
+
     #? Peut on factoriser depuis PlusLongMot et OptiMot pour mettre un "estValide" dans Jeu pour 
     #? puis on specialize/redefinie la methode dans les sous classes
     #TODO a voir si on prend un paramettre une ligne ou le mot deja construit
