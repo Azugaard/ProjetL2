@@ -135,7 +135,7 @@ class OptiMot extends Jeu {
     \t      cartesAction: list[CarteAction],
     \t      aDepacer: list[tuple[tuple, tuple]])
     + piocherCarte() : (CarteLettre | CarteAction)
-    + jeterCarte(aJeter: list[CarteLettre]) : list[CarteLettre]
+    + jeterCartes(aJeter: list[CarteLettre]) : list[CarteLettre], bool
     + prochainTour()
     + estValide(ligne: int) : bool
     ..Getters..
@@ -155,6 +155,10 @@ note left of OptiMot::jouer
     - cartesValeurs: positions des cartes a poser
     - cartesAction: cartes actions posés
     - aDeplacer: positions src.->dest. des cartes deplacé par le joueur
+end note
+note left of OptiMot::jeterCartes
+    renvoie la liste de nouvelles cartes, True si le changement a reussit,
+    liste aJeter, False sinon
 end note
 
 Joueur "-joueurs *" <-- Jeu: Participe a >
