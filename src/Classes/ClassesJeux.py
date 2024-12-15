@@ -354,6 +354,8 @@ if __name__ == "__main__":
     j1 = Joueur("fish", "randomId")
     print(j1.getNom())
     print(j1.getSocketId())
+    c1: Carte = CarteLettre("a")
+    j1.ajouteCarte(c1)
 
     #* attendre une optimisation a motMax() avant qu'on peut bien tester ça
     # assert len(lw.motMax("OSTFISNLNA")) == Jeu.motLenMax, "Mot max ne correspond pas"

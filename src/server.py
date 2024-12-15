@@ -62,7 +62,7 @@ def onInscriptionClient(data: str): #* data: just le pseudo pour l'instant
     if gDict["objJeu"].estPlein():
         print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
         jCourant = gDict["posJoueur"]
-        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(jCourant).getSocketId())
+        flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=gDict["objJeu"].getJoueurN(jCourant).getSocketId())
         gDict["posJoueur"] = (jCourant+1) % gDict["objJeu"].getNumJoueurs()
 
 
@@ -71,17 +71,20 @@ def onReceptionTypeLettre(lettreType: str):
     """Choix du joueur de soit un voyelle soit un consonne"""
     global gDict
     gDict["typesLettres"].append(lettreType) # on log leur choix
+    lets = gDict["typesLettres"]
+    nbVoys = lets.count("v") # nombre de voyelles 
+    nbCons = lets.count("c") # nombre de consonnes 
     # si il y a toujours pas eu tout les choix
-    if len(gDict["typesLettres"]) < gDict["objJeu"].getLettresMax()-2:
+    if len(lets) < gDict["objJeu"].getLettresMax()-2:
         jCourant = gDict["posJoueur"]
-        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(gDict["posJoueur"]).getSocketId())
+        flio.emit("choisirTypeLettre",{"voyelles": nbVoys, "consonnes": nbCons}, to=gDict["objJeu"].getJoueurN(gDict["posJoueur"]).getSocketId())
         # update l'indice de quel joueur doit choisire ensuit
         gDict["posJoueur"] = (jCourant+1) % gDict["objJeu"].getNumJoueurs()
     else:
         print("* LES JOUEURS ONT CHOISIT LES TYPES DE LETTRES *")
-        print("* VOYELLES:", gDict["typesLettres"].count("v"),"*")
-        print("* CONSONNES:", gDict["typesLettres"].count("c"),"*")
-        commenceJeu(gDict["typesLettres"])
+        print("* VOYELLES:", nbVoys,"*")
+        print("* CONSONNES:", nbCons,"*")
+        commenceJeu(lets)
 
 def trouverGagnant():
     global gDict
