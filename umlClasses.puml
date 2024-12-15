@@ -170,6 +170,7 @@ class OptiMot extends Jeu {
     + estValide(mostConstruit: list[CarteLettre], ligne: int) : bool
     ..Getters..
     + getJoueurEnCours(): Joueur
+    + getActionsEnCours(): list[tuple[CarteAction, int]]
     ==
     to continue
 }

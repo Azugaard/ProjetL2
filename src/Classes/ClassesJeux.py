@@ -1,6 +1,8 @@
 import random, json, os
 from itertools import permutations
 from abc import ABC, abstractmethod
+# from ClasseJoueur import *
+# from ClassesCartes import *
 from Classes.ClasseJoueur import *
 from Classes.ClassesCartes import *
 
@@ -154,7 +156,7 @@ class PlusLongMot(Jeu):
         # il faut 2 voyelles minimum d'apres nouveaux specifications
         lettres += self.piocheLettre("v")
         lettres += self.piocheLettre("v")
-        for i in range(len(typesLettres)-2):
+        for i in range(len(typesLettres)):
             lettres += self.piocheLettre(typesLettres[i])
         
         self._lettres = lettres
@@ -259,9 +261,11 @@ class OptiMot(Jeu):
         @returns (?) liste de nouvelles positoins de cartes + suppressions de cartes ? (a voir) 
         """
 
+        # pour cartesValeurs
         # Pour chaque ligne ou un changement a ete fait dans `_plateau`
         # il faut verifier si cette ligne est un mot valide dans le dictionnaire
 
+        # pour aDeplacer
         # pour les cartes deplacé, il faut verifier que la source reste un mot valid apres deplacement,
         # et que la destination est aussi valide
 
@@ -337,12 +341,15 @@ class OptiMot(Jeu):
         return self._numTour
     
     def getJoueurEnCours(self) -> Joueur:
-        return self.getJoueurN(self.numTour)
+        return self.getJoueurN(self._numTour)
+    
+    def getActionsEnCours(self) -> list[tuple[CarteAction, int]]:
+        """Renvois les actions qui sont en cours pour cette tour"""
+        return self._actionsEnCours.copy()
     
 
     # testing
 if __name__ == "__main__":
-    lw=PlusLongMot()
 
     j1 = Joueur("fish", "randomId")
     print(j1.getNom())
@@ -360,62 +367,45 @@ if __name__ == "__main__":
     testArbreDePrefix = True
     if testArbreDePrefix:
 
-        def buildTree(words: list[str]) -> dict[str, dict]:
-            # use a recursive function to then search this and find the longest word with our given letteres
-            root = {}
-            for word in words:
-                currNode = root
-                for char in word:
-                    currNode.setdefault(char, {})
-                    currNode = currNode[char]
-                currNode[""] = ""
-                currNode = root
-            return root
+        def toFreq(charIterable) -> dict[str, int]: # O(len(charIterable))
+            frequencies = {}
+            for char in charIterable:
+                if char not in frequencies:
+                    frequencies[char] = 0
+                frequencies[char] += 1
+            return frequencies
         
-        def wordInTree(tree: dict[str, dict], word: str) -> bool:
-            currNode = tree
-            i = 0
-            while i < len(word) and word[i] in currNode:
-                currNode = currNode.get(word[i])
-                i += 1
-            
-            return i == len(word)
+        def longestFromLetters(wordList: set[str], letters) -> str: #* O(len(lettres) + 4*(num chars dans wordList))
+            baseFreqs = toFreq(letters) # O(len(lettres))
 
-        
-        # Doesn't work
-        def longestWordWithLetters(tree: dict[str, dict], letters: (str|list[str])) -> str:
-            results = [""]
-            print("START")
-            print(tree.keys())
-            for i in range(len(letters)):
-                if letters[i] in tree:
-                    word = letters[i] + longestWordWithLetters(tree[letters[i]],
-                                                               letters[:i] + letters[i+1:]
-                                                               )
-                    results.append(word)
-                print(letters[i])
+            longestWord = ""
+            # for each word in our word list
+            for word in wordList: #* O(4*(somme de len(word) pour word dans wordList))
+                # calculate the frequencies of all the letters of the word
+                wordFreqs = toFreq(word)
+                # if all the word's letters appear max the amount of times they are present in letters
+                if all([c in baseFreqs and wordFreqs[c] <= baseFreqs[c] for c in word]):
+                    if len(word) > len(longestWord): # if the current word is longer
+                        longestWord = word
             
-            print(results)
-            maxWord = max(results, key = lambda x: len(x))
-            print(maxWord)
-            return maxWord
-            
+            return longestWord
+                         
+        plm = PlusLongMot()
+        testWords = set(("hi", "there", "my", "theater", "the", "man"))
+        import time
+        WORD = "AA"
+        LETTERS = "DOPNAEURIHQIAAS" # lettres pour ANAPHRODISIAQUE
+        plm._lettres = LETTERS
 
-        def countChars(tree):
+        start = time.time()
+        res = longestFromLetters(Jeu.dictionnaire, LETTERS)
+        end = time.time()
+        print(res, end-start)
 
-            if not tree:
-                return 0
-            else:
-                s = 0
-                for letter in tree:
-                    s += 1 + countChars(tree[letter])
-                return s
-        
-        
-        testWords = ("hi", "there", "my", "theater", "the", "man")
-        tree = buildTree(testWords)
-        # import json
-        # print(json.dumps(tree, indent=4))
-        print(longestWordWithLetters(tree, "teaht"))
-        # WORD = "AA"
-        # print(longestWordWithLetters(tree, "D"))
+        #* prend 10 ans lol
+        # start = time.time()
+        # res = plm.motMax()
+        # end = time.time()
+        # print(res, end-start)
+
+

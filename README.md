@@ -50,8 +50,8 @@
 - [ ] ~ Mode spectateur si lors d'une tentative d'une inscription, le salon est plein (impossible de devenir joueur sans deconnection) ~
 
 (phase 3)
-- [ ] Chaque lettre rapporte des points differents
-- [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres
+- [ ] Chaque lettre rapporte des points differents (Thor)
+- [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres (Thor)
 - [ ] Ajout des langues Anglais et Slovaque?
 
 ### Opti'Mot
@@ -66,7 +66,7 @@
 
 - [x] Definition de classe abstrait Jeu et des classes fils de jeux
 - [x] Ecriture de descriptions et signatures type pour chaque methode
-- [ ] Cree nouveau structure pour la dictionnair pour faire des recherches plus efficaces et moins "brute force" (Thor)
+- [x] Cree nouveau structure pour la dictionnair pour faire des recherches plus efficaces et moins "brute force" (on check quand meme chaque mot 1 fois, mais c'est moins brute force) (Thor)
 - [x] Cree un class abstrait Carte pour CarteValeur et CarteAction qui a en comun la methode .val() (renvoi type action / la valeur du carte) (Thor)
 - [x] Restructuration des classes dans de fichiers differents pour moins se perdre :) (Thor)
 

@@ -75,7 +75,7 @@ def onReceptionTypeLettre(lettreType: str):
     nbVoys = lets.count("v") # nombre de voyelles 
     nbCons = lets.count("c") # nombre de consonnes 
     # si il y a toujours pas eu tout les choix
-    if len(lets) < gDict["objJeu"].getLettresMax():
+    if len(lets) < gDict["objJeu"].getLettresMax()-2:
         jCourant = gDict["posJoueur"]
         flio.emit("choisirTypeLettre",{"voyelles": nbVoys, "consonnes": nbCons}, to=gDict["objJeu"].getJoueurN(gDict["posJoueur"]).getSocketId())
         # update l'indice de quel joueur doit choisire ensuit
@@ -98,11 +98,12 @@ def trouverGagnant():
         pts = tent["pts"]
         if pts > ptsMax:
             gagnants = [user]
+            ptsMax = pts
         elif ptsMax != 0 and pts == ptsMax:
             gagnants.append(user)
 
     motOpt = gDict["objJeu"].motMax()
-    print(f"* MOT OPTIMAL: \033[38;5;220\"{motOpt}\" ({len(motOpt)}pts)\033[0m *")
+    print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({len(motOpt)}pts)\033[0m *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     gDict["typesLettres"] = [] 
     gDict["posJoueur"] = 0
@@ -114,7 +115,7 @@ def trouverGagnant():
 def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative: str}
     jeu = gDict["objJeu"]
     pseudo = data["user"]
-    tentative = data["tentative"]
+    tentative = data["tentative"].upper()
     motEstValide = len(tentative) > 0 and jeu.estValide(tentative)
     if motEstValide:
         pts = len(tentative)

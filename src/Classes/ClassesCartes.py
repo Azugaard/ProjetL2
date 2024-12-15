@@ -84,11 +84,12 @@ if __name__ == "__main__":
     #     print(c)
     lst = [c1, c2, c3]
     print(tuple(map(str,lst)))
-    print(c3 in lst)
-    print("A" in lst)
-    print(TypeAction.INTERDIT in lst)
-    print(c1.getInterdits() == c4.getInterdits())
-    print(c1.getInterdits() != c5.getInterdits())
-    print(c1.getInterdits() == list("ABCDEFG"))
-    print(TypeAction.MOINS4 not in lst)
-    print(str(c3) == "ECHANGER")
+
+    assert c3 in lst
+    assert "A" in lst
+    assert TypeAction.INTERDIT in lst
+    assert c1.getInterdits() == c4.getInterdits()
+    assert c1.getInterdits() != c5.getInterdits()
+    assert c1.getInterdits() == list("ABCDEFG")
+    assert TypeAction.MOINS4 not in lst
+    assert str(c3) == "ECHANGER"
