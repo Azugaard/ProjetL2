@@ -1,13 +1,13 @@
 import random, json, os
 from itertools import permutations
 from abc import ABC, abstractmethod
-from ClasseJoueur import *
-from ClassesCartes import *
+from Classes.ClasseJoueur import *
+from Classes.ClassesCartes import *
 
 
 class Jeu(ABC):
     # attributes statiques de Class
-    dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
+    dictionnaire = set(open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "dictMots.txt"), "r").read().split("\n"))
     motLenMax = len(max(dictionnaire, key=lambda w: len(w)))
     
     def __init__(self, nomDuJeu: str, joueursMax: int = 1):
@@ -343,6 +343,8 @@ if __name__ == "__main__":
     j1 = Joueur("fish", "randomId")
     print(j1.getNom())
     print(j1.getSocketId())
+    c1: Carte = CarteLettre("a")
+    j1.ajouteCarte(c1)
 
     #* attendre une optimisation a motMax() avant qu'on peut bien tester ça
     # assert len(lw.motMax("OSTFISNLNA")) == Jeu.motLenMax, "Mot max ne correspond pas"

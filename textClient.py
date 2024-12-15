@@ -51,8 +51,9 @@ def onEchecInscription(data):
         print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
 
 @sio.on("choisirTypeLettre")
-def onChoisirTypeLettre():
+def onChoisirTypeLettre(data):
     # l'utilisateur doit choisire si 
+    print(f"Les joueurs avant vous ont choisi: {data['voyelles']} voyelle(s), {data['consonnes']} consonne(s).")
     entree=""
     while entree not in ("c", "v"):
         entree=input("Choisissez soit (c)onsonne ou (v)oyelle : ").lower()
