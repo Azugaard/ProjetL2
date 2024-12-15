@@ -1,10 +1,10 @@
 import random, json, os
 from itertools import permutations
 from abc import ABC, abstractmethod
-from ClasseJoueur import *
-from ClassesCartes import *
-# from Classes.ClasseJoueur import *
-# from Classes.ClassesCartes import *
+# from ClasseJoueur import *
+# from ClassesCartes import *
+from Classes.ClasseJoueur import *
+from Classes.ClassesCartes import *
 
 
 class Jeu(ABC):
@@ -367,7 +367,7 @@ if __name__ == "__main__":
     testArbreDePrefix = True
     if testArbreDePrefix:
 
-        def toFreq(charIterable) -> dict[str, int]:
+        def toFreq(charIterable) -> dict[str, int]: # O(len(charIterable))
             frequencies = {}
             for char in charIterable:
                 if char not in frequencies:
@@ -375,12 +375,12 @@ if __name__ == "__main__":
                 frequencies[char] += 1
             return frequencies
         
-        def longestFromLetters(wordList: set[str], letters) -> str:
-            baseFreqs = toFreq(letters)
+        def longestFromLetters(wordList: set[str], letters) -> str: #* O(len(lettres) + 4*(num chars dans wordList))
+            baseFreqs = toFreq(letters) # O(len(lettres))
 
             longestWord = ""
             # for each word in our word list
-            for word in wordList:
+            for word in wordList: #* O(4*(somme de len(word) pour word dans wordList))
                 # calculate the frequencies of all the letters of the word
                 wordFreqs = toFreq(word)
                 # if all the word's letters appear max the amount of times they are present in letters
@@ -402,9 +402,10 @@ if __name__ == "__main__":
         end = time.time()
         print(res, end-start)
 
-        start = time.time()
-        res = plm.motMax()
-        end = time.time()
-        print(res, end-start)
+        #* prend 10 ans lol
+        # start = time.time()
+        # res = plm.motMax()
+        # end = time.time()
+        # print(res, end-start)
 
 

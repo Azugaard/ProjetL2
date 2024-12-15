@@ -2,7 +2,10 @@ import flask as fl
 import os, sys
 import argparse as argp
 import flask_socketio as flio
-from Classes import *
+# from Classes import *
+from Classes.ClassesCartes import *
+from Classes.ClasseJoueur import *
+from Classes.ClassesJeux import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
@@ -103,7 +106,7 @@ def trouverGagnant():
             gagnants.append(user)
 
     motOpt = gDict["objJeu"].motMax()
-    print(f"* MOT OPTIMAL: \033[38;5;220\"{motOpt}\" ({len(motOpt)}pts)\033[0m *")
+    print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({len(motOpt)}pts)\033[0m *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     gDict["typesLettres"] = [] 
     gDict["posJoueur"] = 0
@@ -146,7 +149,7 @@ def onRejouerMPL(pseudo: str):
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
         # demare le choix des joueurs des consonnes et voyelles
         print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
-        flio.emit("choisirTypeLettre", to=gDict["objJeu"].getJoueurN(0).getSocketId())
+        flio.emit("choisirTypeLettre", {"consonnes": 0, "voyelles": 0}, to=gDict["objJeu"].getJoueurN(0).getSocketId())
         gDict["posJoueur"] = (gDict["posJoueur"]+1) % gDict["objJeu"].getNumJoueurs()
 
 def onSortie(sid):
@@ -211,11 +214,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     gDict["joueursMax"] = args.n_joueurs
     gDict["tailleTirage"] = args.taille_tirage
-
-
-    # pour debugage
-    # gDict["typesLettres"] = 
-
 
 
     socketio.run(app, port=5000, debug=True)
