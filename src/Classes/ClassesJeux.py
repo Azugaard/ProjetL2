@@ -1,8 +1,8 @@
 import random, json, os
 from itertools import permutations
 from abc import ABC, abstractmethod
-from ClasseJoueur import *
-from ClassesCartes import *
+from Classes.ClasseJoueur import *
+from Classes.ClassesCartes import *
 
 
 class Jeu(ABC):

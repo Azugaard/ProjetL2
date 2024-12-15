@@ -1,4 +1,4 @@
-from ClassesCartes import *
+from Classes.ClassesCartes import *
 
 
 class Joueur:
