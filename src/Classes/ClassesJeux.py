@@ -256,6 +256,9 @@ class OptiMot(Jeu):
 
     #! voir a quelles momments differents on increment _numTour
 
+# def distribuerCartes():
+#     for j in self._jou
+
     def jouerLettres(self, cartesPosees: list[CarteLettre],
             plateauModifie: list[str]) -> list|None: 
         """
