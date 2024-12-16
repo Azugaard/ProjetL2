@@ -13,7 +13,7 @@ class Carte(ABC):
     
     def estCarteAction(self) -> bool:
         """Renvoi si la carte est un objet CarteAction"""
-        return self._carteAction
+        return self._action
 
     def val(self) -> any:
         """Renvoi le valeur de la carte"""
