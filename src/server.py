@@ -136,6 +136,8 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
     
     print(f"* {pseudo} A TENTE \"{tentative}\": {'VALIDE' if motEstValide else 'INVALIDE'} *")
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
+    print(jeu.numTentatives())
+    print(jeu.getJoueursMax())
     if jeu.numTentatives() == jeu.getJoueursMax():
         print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
         trouverGagnant()

@@ -43,6 +43,8 @@ function clickDemarre(){
     console.log(droit);
     if(droit){
         document.getElementById("lancerPartie").style.visibility = "hidden";
+        document.getElementById("envoyermot").style.visibility = "visible";
+        document.getElementById("rejouerJeu").style.visibility = "hidden";
         droit=false;
         sio.emit("demarrerPartie");
     }
@@ -70,7 +72,6 @@ sio.on("waitingRoomMain",()=> {
     droit=true;
     console.log(droit);
     document.getElementById("lancerPartie").style.visibility = "visible";
-
 });
 
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
@@ -108,8 +109,9 @@ sio.on("resultatTentativeMPL", data =>{
     // effacer texte
     gagnant.innerHTML = "";
     opti.innerHTML = "";
-    document.getElementById("envoyermot").disabled = true;
-})
+    document.getElementById("envoyermot").style.visibility = "hidden";
+    document.getElementById("rejouerJeu").style.visibility = "visible";
+});
 
 sio.on("gagnantsFinJeu",data =>{
     // console.log(data);
@@ -130,7 +132,7 @@ sio.on("gagnantsFinJeu",data =>{
     }
     opti.innerHTML = `Une réponse optimal est écrit sur le plateau`;
     rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
-})
+});
 
 sio.on("choisirTypeLettre", (data) => {
     console.log("fairechoix")
