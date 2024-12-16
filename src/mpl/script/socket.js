@@ -49,7 +49,10 @@ function jouer(){
     sio.emit("motTentativeMPL",{"user":pseudo, "tentative":reponse});
 }
 
-
+function demarrer(){
+    sio.emit("connected")
+    document.getElementById("lancerPartie").remove()
+}
 
 sio.on("connected",()=> {
     if (pseudo == ""){
@@ -58,7 +61,9 @@ sio.on("connected",()=> {
     sio.emit("inscriptionClient", pseudo);
 });
 
-
+sio.on("reussitInscription",()=> {
+    sio.emit("demarrerPartie");
+});
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
 // et que nous les affichons sous forme de carte.
 sio.on("lettresTirage",data =>{
@@ -81,6 +86,7 @@ sio.on("lettresTirage",data =>{
     newSpan.className = "item text-4xl flex items-center justify-center font-bold text-gray-700";
     msg.parentNode.insertBefore(newSpan, msg.nextSibling);// Cette ligne ainsi que les 3 au dessus nous permettent de crée notre timer graphique
     updateTimer();// Et ici on le déclanche
+    document.getElementById("envoyermot").disabled = false;
     points.innerHTML = "Construisez un mot sur le plateau à l'aide des cartes tirées";
     gagnant.innerHTML = "Vous remporterez un point par carte utilisée";
     opti.innerHTML = "Bonne Chance!";
