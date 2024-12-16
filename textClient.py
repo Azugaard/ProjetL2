@@ -27,19 +27,32 @@ def inputAvecTimeout(queue: mp.Queue):
     queue.put(tent)
 
 @sio.on("connected")
-def onConnected():
+def onConnected(data):
     global username
+
+    if data != "" or data != "MPL":
+        print("Un jeu autre que Mot Plus Long est en cours. Ce jeu n'a pas une interface texte.")
+        sio.shutdown()
+        sys.exit()
 
     username = ""
     while len(username) == 0:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
 
-    sio.emit("inscriptionClient", username)
+    sio.emit("inscriptionClient", {"pseudo": username, "typeJeu": "MPL"})
 
-@sio.on("reussitInscription")
-def onReussitInscription():
-    global estSpectateur
-    estSpectateur = False
+@sio.on("waitingRoomMain")#ici sera le premier joueur qui pourra lancer la partie
+def onWaitingRoomMain():
+    commande=""
+    while commande!='start':
+        print("\033[K", end="")
+        commande = input("\nSi vous le souhaitez, tapez 'start' pour démarrer la partie : ").lower()
+
+    sio.emit("demarrerPartie")
+
+@sio.on("waitingRoomAnnexe")
+def waitingRoomAnnexe():
+    print("Veuillez patienter le temps que le joueur principal lance la partie...")
 
 # si le salon est plein, l'utilisateur peut quand meme regarder comme spectateur
 @sio.on("echecInscription")
@@ -48,7 +61,8 @@ def onEchecInscription(data):
     if data["pseudoPresent"]:
         onConnected() # fait re-saisir au joueur leur pseudo
     else:
-        print("Vous pouvez quand meme suivre le jeu en tant que spectateur.")
+        sio.shutdown()
+        sys.exit()
 
 @sio.on("choisirTypeLettre")
 def onChoisirTypeLettre(data):

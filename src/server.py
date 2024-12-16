@@ -13,12 +13,24 @@ gDict = {"objJeu": None, "typesLettres":[], "posJoueur":0, "timerPartie": 40, "j
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 
 @app.route("/")
+def acceuil():
+    pass #! faut eventuellement renvoyer le page d'acceuil
+
+@app.route("/MPL")
 def longestWordPage():
     return fl.send_file(os.path.join(app.config["HOME_DIR"], "mpl/template/motlepluslongjeu.html"))
 
 @app.route("/MotPlusLong/script/<path:filepath>")
 def serveScriptsMPL(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "mpl/script/"), filepath)
+
+@app.route("/OptiMot")
+def OptiMotPage():
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "opm/templates/jeu.html"))
+
+@app.route("/OptiMot/script/<path:filepath>")
+def serveScriptOptiMot(filepath: str):
+    return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "opm/script/"), filepath)
 
 def commenceJeu(liste):
     gDict["objJeu"].genererLettres(liste) # on choisi la longueur max des mots
@@ -29,21 +41,31 @@ def onConnect():
     global gDict
     # une fois une connection, si il n'y a pas un jeu initie deja, on en cree un
     print("* CONNECTION D'UN CLIENT *")
-    #! Devrais peut-etre etre deplacé a "inscriptionClient" car on a besoin de savoir quel jeu initier
-    #! et "connect" ne peut pas recevoir de data supplementaire car il s'envoi au premier connection TCP entre le client et serveur
-    if gDict["objJeu"] is None:
-        print("* INITIATION DU OBJET DE JEU *")
-        gDict["objJeu"] = PlusLongMot(gDict["joueursMax"],gDict["tailleTirage"]) ## ici on peu changer le nombre de jouers max et la taille du tirage
-        
     # on dit au client qu'il a reussi a se connecter
-    flio.emit("connected")
+    typeJeu = gDict["objJeu"].getNomeDuJeu() if gDict["objJeu"]!=None else ""
+    flio.emit("connected", typeJeu) # typeJeu = "MPL" | "OptiMot" | ""
 
 @socketio.on("inscriptionClient")
-def onInscriptionClient(data: str): #* data: just le pseudo pour l'instant
+def onInscriptionClient(data: dict):
     global gDict
 
+    pseudo = data["pseudo"]
+    typeJeu = data["jeu"]
 
-    pseudoDejaPresent = data.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
+    if gDict["objJeu"] is None:
+        print("* INITIATION DU OBJET DE JEU *")
+        if typeJeu == "MPL":
+            gDict["objJeu"] = PlusLongMot(gDict["joueursMax"],gDict["tailleTirage"]) 
+        else: # if type == "OptiMot"
+            gDict["objJeu"] = OptiMot(gDict["joueursMax"])
+
+    if gDict["objJeu"].getNomDuJeu() != typeJeu:
+        flio.emit("echecInscription", 
+                {"raison": "Impossible de joindre le jeu que vous avez choisi, un autre jeu est en cours",
+                "autreJeu": True})
+        return None        
+
+    pseudoDejaPresent = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
     if gDict["objJeu"].estPlein() or pseudoDejaPresent: 
         # traitement de soit la jeu est plein, soit le joueur a choisit un pseudo qui exite deja
         finDuRaison = "ce pseudo existe deja" if pseudoDejaPresent else "le salon est plein"
@@ -53,18 +75,26 @@ def onInscriptionClient(data: str): #* data: just le pseudo pour l'instant
 
     socketId = fl.request.sid
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
-    nouvJoueur = Joueur(data, socketId)
+    nouvJoueur = Joueur(pseudo, socketId)
+    nouvJoueur.piocheMain(gDict["tailleTirage"], gDict["objJeu"]) # main initialise
     gDict["objJeu"].ajouteJoueur(nouvJoueur)
-    print(f"* UTILISATEUR \033[36m{data}\033[0m INSCRIT *")
-    flio.emit("reussitInscription")
+    print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT *")
+    idMain = gDict["objJeu"].getJoueurN(0).getSocketId()
+    if fl.request.sid==idMain:
+        print("un joueur est l'hôte!")
+        flio.emit("waitingRoomMain")
+    else :
+        print("un joueur à rejoint la waiting room!")
+        flio.emit("waitingRoomAnnexe")
 
-    # si le salon est plein, on peut maintenant commencer le jeu
-    if gDict["objJeu"].estPlein():
-        print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
+@socketio.on("demarrerPartie")
+def onDemarrerPartie():
+    print("Partie démarrée à la demande d'un client")
+    if gDict["objJeu"] is not None:
+        print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
         jCourant = gDict["posJoueur"]
         flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=gDict["objJeu"].getJoueurN(jCourant).getSocketId())
         gDict["posJoueur"] = (jCourant+1) % gDict["objJeu"].getNumJoueurs()
-
 
 @socketio.on("receptionTypeLettre")
 def onReceptionTypeLettre(lettreType: str):
@@ -129,6 +159,8 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
     
     print(f"* {pseudo} A TENTE \"{tentative}\": {'VALIDE' if motEstValide else 'INVALIDE'} *")
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
+    print(jeu.numTentatives())
+    print(jeu.getJoueursMax())
     if jeu.numTentatives() == jeu.getJoueursMax():
         print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
         trouverGagnant()
