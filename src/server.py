@@ -26,7 +26,7 @@ def serveScriptsMPL(filepath: str):
 
 @app.route("/OptiMot")
 def OptiMotPage():
-    return fl.send_file(os.path.join(app.config["HOME_DIR"], "opm/templates/jeu.html"))
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "opm/template/jeu.html"))
 
 @app.route("/OptiMot/script/<path:filepath>")
 def serveScriptOptiMot(filepath: str):
