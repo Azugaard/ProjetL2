@@ -57,8 +57,10 @@ def onInscriptionClient(data: dict):
         print("* INITIATION DU OBJET DE JEU *")
         if typeJeu == "MPL":
             OJ = PlusLongMot(gDict["joueursMax"],gDict["tailleTirage"]) 
+            gDict["objJeu"] = OJ
         else: # if type == "OptiMot"
             OJ = OptiMot(gDict["joueursMax"])
+            gDict["objJeu"] = OJ
 
     if OJ.getNomDuJeu() != typeJeu:
         flio.emit("echecInscription", 
@@ -89,10 +91,19 @@ def onInscriptionClient(data: dict):
             print("un joueur à rejoint la waiting room!")
             flio.emit("waitingRoomAnnexe")
     
-    elif OJ.estPlein():
+    elif OJ.estPlein(): # cas de OptiMot
         OJ.distribuerCartes()
+        plateau = OJ.getPlateau()
+        plateauStr = []
+        for l in plateau:
+            plateauStr.append(str(l[0]))
+        socketio.emit("debutDuJeu", {"cartes": plateauStr, "remplace": True})
         for j in OJ.getJoueurs():
-            flio.emit("modifCartes", list(map(str,j.getMain())), to=j.getSocketId)
+            flio.emit("modifCartes", list(map(str,j.getMain())), to=j.getSocketId())
+
+#*############################
+#*###### PARTIE MPL ##########
+#*############################
 
 @socketio.on("demarrerPartie")
 def onDemarrerPartie():
@@ -187,6 +198,35 @@ def onRejouerMPL(pseudo: str):
         print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
         flio.emit("choisirTypeLettre",{"voyelles": 0, "consonnes": 0}, to=gDict["objJeu"].getJoueurN(0).getSocketId())
         gDict["posJoueur"] = (gDict["posJoueur"]+1) % gDict["objJeu"].getNumJoueurs()
+
+#*##################################
+#*######## FIN PARTIE MLP ##########
+#*##################################
+
+#?##################################
+#?####### PARTIE OPTIMOT ###########
+#?##################################
+
+@socketio.on("cartesAction")
+def onCartesActions():
+    pass
+
+@socketio.on("jouerLettres")
+def onJouerLettres():
+    pass
+
+@socketio.on("jeter")
+def onJeter(data): # data: int nombre de cartes jetees
+    pass
+
+@socketio.on("piocher")
+def onPiocher():
+    pass
+
+#?#################################
+#?#################################
+#?#################################
+
 
 def onSortie(sid):
     global gDict
