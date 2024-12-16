@@ -65,7 +65,7 @@ sio.on("connected",()=> {
     if (pseudo == ""){
         pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
     }
-    sio.emit("inscriptionClient", pseudo);
+    sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "MPL"});
 });
 
 sio.on("waitingRoomMain",()=> {
