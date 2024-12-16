@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from enum import Enum
 
 
 class Carte(ABC):
@@ -33,7 +34,7 @@ class CarteLettre(Carte):
     def __init__(self, valeur: str):
         super().__init__(valeur)
     
-class TypeAction:
+class TypeAction(Enum):
     """
     Enumeration des differents Types d'actions pour OptiMot
     """
@@ -42,6 +43,9 @@ class TypeAction:
     ECHANGER = 3
     ECHANGER_T = 4
     INTERDIT = 5
+    
+    def __str__(self) -> str:
+        return str(self.name)
 
 class CarteAction(Carte):
     """
@@ -67,11 +71,11 @@ class CarteAction(Carte):
         return self._interdits.copy()
     
     def __str__(self):
-        actionEnStr = ("MOINS4", "MOINS5", "ECHANGER", "ECHANGER_T", "INTERDIT")[self.val()-1]
+        actionStr = str(self.val())
         if self == TypeAction.INTERDIT:
-            actionEnStr += "[" + "".join(map(str, self._interdits)) + "]"
+            actionStr += "[" + "".join(map(str, self._interdits)) + "]"
         
-        return actionEnStr
+        return actionStr
     
 if __name__ == "__main__":
 
@@ -93,3 +97,4 @@ if __name__ == "__main__":
     assert c1.getInterdits() == list("ABCDEFG")
     assert TypeAction.MOINS4 not in lst
     assert str(c3) == "ECHANGER"
+    assert str(TypeAction.ECHANGER_T) == "ECHANGER_T"
