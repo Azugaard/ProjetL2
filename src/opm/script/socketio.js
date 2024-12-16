@@ -10,4 +10,4 @@ socket.on("modifCartes", (data) => {
 
 
 
-socket.emit("inscriptionClient", {"pseudo": "fish", "jeu":"OptiMot"});
+socket.emit("inscriptionClient", {"pseudo": "fish", "typeJeu":"OptiMot"});
