@@ -6,11 +6,46 @@ from abc import ABC, abstractmethod
 from Classes.joueur import *
 from Classes.cartes import *
 
+def toFreq(strList: list[str]) -> dict[str, int]: # O(len(charIterable))
+    """
+    Construit un dictionnaire de frequences correspondant a chaque element
+    qui est present dans strList
+
+    @param (list[str]) strList: list (ou autre type iterable) contennant
+                                des strings (avec repetitions possibles)
+    @returns (dict[str,int]) pour chaque cle, sa valeur est combien de fois elle apparais dans strIterable
+
+    Exemple:
+    >>> toFreq("hellothere")
+    {'h':2, 'e':3, 'l':2, 'o':1, 't':1, 'r':1}
+    """
+    frequencies = {}
+    for s in strList:
+        if s not in frequencies:
+            frequencies[s] = 0
+        frequencies[s] += 1
+    return frequencies
+
+def freqSousFreq(freq1: dict[str, int], freq2: dict[str, int]) -> bool:
+    """
+    Verifie que tout les lettres de freq1 apparaissent max le meme
+    nombre de fois dans freq2 et minimum 1 fois (on peut pas avoir 
+    un lettre qui est dans freq1 et pas freq2)
+
+    @param (dict[str,int]) freq1, freq2: dictionnaire representant la frequence
+                                         de chaque caractere dans un liste
+    @returns (bool) True si pour tout caractere c de freq1, c dans freq2 et freq1[c] <= freq2[c]. 
+                    Sinon False
+    """
+    
+    # pour tout caractere c de freq 1, verifie qu'il est present dans freq 2
+    # et que sa frequence dans freq1 ne depase pas celle de freq2
+    return all([c in freq2 and freq1[c] <= freq2[c] for c in freq1])
 
 class Jeu(ABC):
     # attributes statiques de Class
     dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
-    motLenMax = len(max(dictionnaire, key=lambda w: len(w)))
+    motLenMax = len(max(dictionnaire, key=lambda w: len(w))) #? I never use this?????
     
     def __init__(self, nomDuJeu: str, joueursMax: int = 1):
         self._nomDuJeu = nomDuJeu
@@ -103,6 +138,7 @@ class PlusLongMot(Jeu):
     # 'V','W','X','Z','Z']
     #? Changement Possible ?
     ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
+    POINTSLETTRES = toFreq(ALPHABET)
 
     def __init__(self, joueursMax: int = 2, lettresMax: int = 10):
         super().__init__("MPL", joueursMax)
@@ -171,36 +207,6 @@ class PlusLongMot(Jeu):
         
         self._lettres = lettres
 
-    def _toFreq(self, strList: list[str]) -> dict[str, int]: # O(len(charIterable))
-        """
-        Construit un dictionnaire de frequences correspondant a chaque element
-        qui est present dans strList
-
-        @param (list[str]) strList: list (ou autre type iterable) contennant
-                                    des strings (avec repetitions possibles)
-        @returns (dict[str,int]) pour chaque cle, sa valeur est combien de fois elle apparais dans strIterable
-        """
-        frequencies = {}
-        for s in strList:
-            if s not in frequencies:
-                frequencies[s] = 0
-            frequencies[s] += 1
-        return frequencies
-    
-    def _freqSousFreq(self, freq1: dict[str, int], freq2: dict[str, int]) -> bool:
-        """
-        Verifie que tout les lettres de freq1 apparaissent max le meme
-        nombre de fois dans freq2 et minimum 1 fois (on peut pas avoir 
-        un lettre qui est dans freq1 et pas freq2)
-
-        @param (dict[str,int]) freq1: dictionnaire representant la frequence de chaque caractere dans un liste
-        @param (dict[str,int]) freq2: meme que freq1
-        @returns (bool) True si pour tout caractere c de freq1, c dans freq2 et freq1[c] <= freq2[c]. Sinon False
-        """
-        
-        # pour tout caractere c de freq 1, verifie qu'il est present dans freq 2
-        # et que sa frequence dans freq1 ne depase pas celle de freq2
-        return all([c in freq2 and freq1[c] <= freq2[c] for c in freq1])
     
     def motMax(self, wordList: set[str] = Jeu.dictionnaire, lettresPermis: list[str] = None) -> str: #* O(len(lettresPermis) + 4*(num chars dans wordList))
         """
@@ -217,19 +223,24 @@ class PlusLongMot(Jeu):
         """
         # Les lettres default sont les lettres de tirage de la classe
         lettres = self._lettres if lettresPermis is None else lettresPermis
-        baseFreqs = self._toFreq(lettres) #* O(len(lettres))
+        baseFreqs = toFreq(lettres) #* O(len(lettres))
 
         longestWord = ""
+        heaviestWord = ("", 0)
         # for each word in our word list
         for word in wordList: #* O(4*(somme de len(word) pour word dans wordList))
             # calculate the frequencies of all the letters of the word
-            wordFreqs = self._toFreq(word)
+            wordFreqs = toFreq(word)
             # Verifie que wordFreqs est "sous ensemble" de baseFreqs
-            if self._freqSousFreq(wordFreqs,baseFreqs):
+            if freqSousFreq(wordFreqs,baseFreqs):
 
+                ptsSum = sum([PlusLongMot.POINTSLETTRES[c] for c in word])
+                if ptsSum > heaviestWord[1]:
+                    heaviestWord = (word, ptsSum)
                 if len(word) > len(longestWord): # if the current word is longer
                     longestWord = word
         
+        print(heaviestWord)
         return longestWord
 
     def estValide(self, mot: str) -> bool:
@@ -243,9 +254,9 @@ class PlusLongMot(Jeu):
         @returns (bool) si le mot est valid ou non
         """
         
-        freqLT = self._toFreq(self._lettres) # frequences des lettres tirages
-        freqMTent = self._toFreq(mot) # frequences du mot tentative
-        return self._freqSousFreq(freqMTent, freqLT) and (mot in Jeu.dictionnaire)
+        freqLT = toFreq(self._lettres) # frequences des lettres tirages
+        freqMTent = toFreq(mot) # frequences du mot tentative
+        return freqSousFreq(freqMTent, freqLT) and (mot in Jeu.dictionnaire)
 
     def setLettresMax(self, limit: int):
         """Changer la longeur max d'un mot"""
@@ -546,12 +557,16 @@ if __name__ == "__main__":
     #* tout mots 15char avec LETTRES pour prouver au dessus
     lstMotsMax = set()
     for word in JDIC:
-        freqLettres = plm._toFreq(LETTRES)
-        freqMot = plm._toFreq(word)
-        if len(word) == 15 and plm._freqSousFreq(freqMot, freqLettres):
+        freqLettres = toFreq(LETTRES)
+        freqMot = toFreq(word)
+        if len(word) == 15 and freqSousFreq(freqMot, freqLettres):
             lstMotsMax.add(word)
     # il y a un seul mot a 15 lettre dans JDIC fait avec LETTRES ET cette mot est "ANAPHRODISIAQUE" 
     assert len(lstMotsMax) == 1 and "ANAPHRODISIAQUE" in lstMotsMax
+
+    LETTRES = "".join(PlusLongMot.ALPHABET)*5
+    plm._lettres = LETTRES
+    plm.motMax()
 
 
     #* prend 10 ans lol

@@ -80,8 +80,7 @@ if __name__ == "__main__":
     c3: Carte = CarteAction(TypeAction.ECHANGER)
     c4: Carte = CarteAction(TypeAction.INTERDIT, "ABCDEFG")
     c5: Carte = CarteAction(TypeAction.INTERDIT, "FGE")
-    # for c in c1.getInterdits():
-    #     print(c)
+    # for c in c1.getInterdits(): #     print(c)
     lst = [c1, c2, c3]
     print(tuple(map(str,lst)))
 
@@ -101,3 +100,12 @@ if __name__ == "__main__":
     assert c2.val() in c4.getInterdits()
     assert c2.val() not in c5.getInterdits()
 
+    # # tests de __eq__ CarteAction
+    # assert c4 == c1
+    # assert c4 != c5
+    # assert c4 != c2
+    # assert c5 == CarteAction(TypeAction.INTERDIT, set(list("GEF")))
+    # assert c3 == CarteAction(TypeAction.ECHANGER)
+    # # assert c5 != TypeAction.MOINS4
+    # assert c5 not in lst
+    # assert c4 in lst
