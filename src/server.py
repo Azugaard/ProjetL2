@@ -97,9 +97,9 @@ def onInscriptionClient(data: dict):
         plateauStr = []
         for l in plateau:
             plateauStr.append(str(l[0]))
-        socketio.emit("debutDuJeu", {"cartes": plateauStr, "remplace": True})
+        socketio.emit("initialisationPlateau", plateauStr)
         for j in OJ.getJoueurs():
-            flio.emit("modifCartes", list(map(str,j.getMain())), to=j.getSocketId())
+            flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())),"remplace":True}, to=j.getSocketId())
 
 #*############################
 #*###### PARTIE MPL ##########
