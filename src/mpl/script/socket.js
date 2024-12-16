@@ -100,7 +100,7 @@ sio.on("gagnantsFinJeu",data =>{
     let lenOptiMot = data.motOpt.length
     for (let d of data.motOpt){
         let carte = new Carte(d);
-        let classesCarte = `item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+        let classesCarte = `disabled item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
                             h-[calc(85vw/${Math.floor(lenOptiMot/2)+1})] w-[calc(85vw/${lenOptiMot})] max-w-[100px] cursor-grab font-bold
                             text-[25px] sm:text-[30px] md:text-[35px] lg:text-[45px]`
         plateau.innerHTML += `<div class="${classesCarte}" draggable="false">${d}</div>`
