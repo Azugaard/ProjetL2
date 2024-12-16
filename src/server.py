@@ -56,11 +56,12 @@ def onInscriptionClient(data: str): #* data: just le pseudo pour l'instant
     nouvJoueur = Joueur(data, socketId)
     gDict["objJeu"].ajouteJoueur(nouvJoueur)
     print(f"* UTILISATEUR \033[36m{data}\033[0m INSCRIT *")
-    print("un joueur à rejoint la waiting room!")
     idMain = gDict["objJeu"].getJoueurN(0).getSocketId()
     if fl.request.sid==idMain:
+        print("un joueur est l'hôte!")
         flio.emit("waitingRoomMain")
     else :
+        print("un joueur à rejoint la waiting room!")
         flio.emit("waitingRoomAnnexe")
 
 @socketio.on("demarrerPartie")

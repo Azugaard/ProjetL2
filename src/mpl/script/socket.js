@@ -5,7 +5,7 @@ let deck;
 let main = {};
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
-
+let droit=false;
 
 // Cette fonction gère la valeur du timer et appel la fonction temps ecoulé si le timer fini.
 // Elle est rappeller chaque seconde pour mettre à jour l'affichage
@@ -32,10 +32,20 @@ function clearContainers(){
 function rejouer(){
     sio.emit("rejouerMPL", pseudo);
     document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
+    document.getElementById("lancerPartie").style.visibility = "hidden";
 }
 
 function tempsEcoule(){
     sio.emit("motTentativeMPL",{"user": pseudo, "tentative":""});
+}
+
+function clickDemarre(){
+    console.log(droit);
+    if(droit){
+        document.getElementById("lancerPartie").style.visibility = "hidden";
+        droit=false;
+        sio.emit("demarrerPartie");
+    }
 }
 
 // C'est cette fonction qui permet d'envoyer la tentative du joueur au serveur
@@ -49,11 +59,6 @@ function jouer(){
     sio.emit("motTentativeMPL",{"user":pseudo, "tentative":reponse});
 }
 
-function demarrer(){
-    sio.emit("connected")
-    document.getElementById("lancerPartie").remove()
-}
-
 sio.on("connected",()=> {
     if (pseudo == ""){
         pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
@@ -61,9 +66,13 @@ sio.on("connected",()=> {
     sio.emit("inscriptionClient", pseudo);
 });
 
-sio.on("reussitInscription",()=> {
-    sio.emit("demarrerPartie");
+sio.on("waitingRoomMain",()=> {
+    droit=true;
+    console.log(droit);
+    document.getElementById("lancerPartie").style.visibility = "visible";
+
 });
+
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
 // et que nous les affichons sous forme de carte.
 sio.on("lettresTirage",data =>{
@@ -99,6 +108,7 @@ sio.on("resultatTentativeMPL", data =>{
     // effacer texte
     gagnant.innerHTML = "";
     opti.innerHTML = "";
+    document.getElementById("envoyermot").disabled = true;
 })
 
 sio.on("gagnantsFinJeu",data =>{
