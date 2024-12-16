@@ -1,15 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Hub de Jeu</title>
 </head>
 <body>
-    <header>Hub de Jeux</header>
+    <header> Hub de Jeu </header>
     <div>
-        Combien de Joueur :<input type="number" value="playersNumber">
-        <button onclick="lancerPartie">Valider</button>
+        <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="MPL" onclick="renvoiJeu()">
+            le Mot le Plus Long </button>
+        <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="OPTI" onclick="renvoiJeu()">
+                Opti-mot </button>
     </div>
 </body>
 </html>

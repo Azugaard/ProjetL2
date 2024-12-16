@@ -14,11 +14,11 @@ app.config["HOME_DIR"] = os.path.dirname(__file__)
 
 @app.route("/")
 def acceuil():
-    pass #! faut eventuellement renvoyer le page d'acceuil
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "hub/templates/index.html"))
 
-@app.route("/MPL")
+@app.route("/MotPlusLong")
 def longestWordPage():
-    return fl.send_file(os.path.join(app.config["HOME_DIR"], "mpl/template/motlepluslongjeu.html"))
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "mpl/templates/index.html"))
 
 @app.route("/MotPlusLong/script/<path:filepath>")
 def serveScriptsMPL(filepath: str):
@@ -26,7 +26,7 @@ def serveScriptsMPL(filepath: str):
 
 @app.route("/OptiMot")
 def OptiMotPage():
-    return fl.send_file(os.path.join(app.config["HOME_DIR"], "opm/templates/jeu.html"))
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "opm/templates/index.html"))
 
 @app.route("/OptiMot/script/<path:filepath>")
 def serveScriptOptiMot(filepath: str):
@@ -166,6 +166,8 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
     
     print(f"* {pseudo} A TENTE \"{tentative}\": {'VALIDE' if motEstValide else 'INVALIDE'} *")
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
+    print(jeu.numTentatives())
+    print(jeu.getJoueursMax())
     if jeu.numTentatives() == jeu.getJoueursMax():
         print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
         trouverGagnant()

@@ -1,5 +1,9 @@
 # projetProgGroupe13
 
+## Dependances
+
+Tout notre code fonctionne sur python 3.10.12 minimum
+
 
 # TODO
 
@@ -51,7 +55,7 @@
 
 (phase 3)
 - [ ] Chaque lettre rapporte des points differents (Thor)
-- [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres (Thor)
+- [ ] Re-ecrire l'algo pour trouver le meilleur mot par rapport aux points des lettres (suffit de changer condition de choix pour PlusLongMot.motMax()) (Thor)
 - [ ] Ajout des langues Anglais et Slovaque?
 
 ### Opti'Mot
