@@ -303,8 +303,10 @@ class OptiMot(Jeu):
     # FREQUENCES_CARTES = {char:OptiMot.tmpfstr.count(char) for char in set(OptiMot.tmpfstr)}
     # j'avais pas la determination de tout ecrire a la main
 
-    def __init__(self, joueursMax: int = 2):
+    def __init__(self, joueursMax: int = 2, ptsMax: int = 50):
         super().__init__("Opti'mot", joueursMax)
+        self._ptsMax = ptsMax
+
         self._plateau = [[]]
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour
@@ -406,7 +408,25 @@ class OptiMot(Jeu):
     def prochainTour(self) -> int:
         """Passe le tour au prochain joueur"""
         self._numTour = (self._numTour+1) % self.getNumJoueurs()
+
+        # enleve les cartes actions de cette tour
+        cartesActionDuTour = []
+        i = len(self._actionsEnCours)-1
+        while i >= 0:
+            # si cette action se termine a ce tour
+            if self._actionsEnCours[i][1] == self._numTour:
+                # eneleve le des cartes en cours
+                cartesActionDuTour.append(self._actionsEnCours.pop(i))
+            i -= 1
+        
+        # remet les cartes actions termine a la disposition du pioche
+        for carte,_ in cartesActionDuTour:
+            self._deFausse.append(carte)
+
         return self._numTour
+    
+    def setPtsMax(self, nouvPts: int):
+        self._ptsMax = nouvPts
     
     def getJoueurEnCours(self) -> Joueur:
         return self.getJoueurN(self._numTour)
@@ -414,6 +434,9 @@ class OptiMot(Jeu):
     def getActionsEnCours(self) -> list[tuple[CarteAction, int]]:
         """Renvois les actions qui sont en cours pour cette tour"""
         return self._actionsEnCours.copy()
+    
+    def getPtsMax(self) -> int:
+        return self._ptsMax
     
 
     # testing
@@ -469,14 +492,14 @@ if __name__ == "__main__":
     assert not plm.estValide("JANGO") and "JANGO" not in JDIC # jango pas avec LETTRES et est pas dans JDIC
 
     assert plm.motMax() == "ANAPHRODISIAQUE" # c'est un mot a 15characteres et il est fait avec ces lettres (le seul)
-    # mots 15char avec LETTRES pour prouver au dessus
+    #* tout mots 15char avec LETTRES pour prouver au dessus
     lstMotsMax = set()
     for word in JDIC:
         freqLettres = plm._toFreq(LETTRES)
         freqMot = plm._toFreq(word)
         if len(word) == 15 and plm._freqSousFreq(freqMot, freqLettres):
             lstMotsMax.add(word)
-    # il y a un mot a 15 lettre dans JDIC compose de LETTRES ET cette mot est "ANAPHRODISIAQUE" 
+    # il y a un seul mot a 15 lettre dans JDIC fait avec LETTRES ET cette mot est "ANAPHRODISIAQUE" 
     assert len(lstMotsMax) == 1 and "ANAPHRODISIAQUE" in lstMotsMax
 
 

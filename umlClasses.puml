@@ -68,7 +68,11 @@ class PlusLongMot extends Jeu {
     + choice(): str
     + piocheLettre(typeLettre: str): str
     + genererLettres(typesLettres: list[str])
-    + motMax(): str
+    - toFreq(strList: list[str]): dict[str, int]
+    - freqSousFreq(freq1: dict[str,int],
+    \t             freq2: dict[str,int]): bool
+    + motMax(wordList: set[str] = Jeu.dictionnaire,
+    \t    lettresPermis: list[str] = this.lettres): str
     + estValide(mot: str): bool
     ..Setters..
     + setLettresMax(limit: int)
@@ -152,6 +156,7 @@ end note
 
 
 class OptiMot extends Jeu {
+    - ptsMax: int = 50
     - plateau: list[list[CarteLettre]]
     - actionsEnCours: list[tuple[CarteAction, int]]
     - numTour: int
@@ -160,7 +165,8 @@ class OptiMot extends Jeu {
     - scoresJoueurs: dict[str, int]
     {static} <<readonly>> FREQUENCES_CARTES: dict[str, int]
     __
-    + <<create>> OptiMot(joueursMax: int)
+    + <<create>> OptiMot(joueursMax: int = 2,
+    \t\t                ptsMax: int = 50)
     + jouer(cartesValeur: dict[tuple[int,int], CarteLettre],
     \t      cartesAction: list[CarteAction],
     \t      aDepacer: list[tuple[tuple, tuple]])
@@ -168,9 +174,12 @@ class OptiMot extends Jeu {
     + jeterCartes(aJeter: list[CarteLettre]) : tuple[list[Carte], bool]
     + prochainTour() : int
     + estValide(mostConstruit: list[CarteLettre], ligne: int) : bool
+    ..Setters..
+    + setPtsMax(nouvPts: int)
     ..Getters..
     + getJoueurEnCours(): Joueur
     + getActionsEnCours(): list[tuple[CarteAction, int]]
+    + getPtsMax(): int
     ==
     to continue
 }
