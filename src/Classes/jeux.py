@@ -310,19 +310,18 @@ class OptiMot(Jeu):
         self._pioche = [CarteLettre(l) for l in OptiMot.LISTE_LETTRES] ## liste de Cartes
         random.shuffle(self._pioche)
         #! ajouter cartes action
-        self._deFausse = []
+        self._defausse = []
         self._plateau = []
         while len(self._plateau) < 5:
             nouvCart = self.piocherCarte(init=True)
             if nouvCart.estCarteAction():
-                self._deFausse.append(nouvCart)
+                self._defausse.append(nouvCart)
             else:
-                self._plateau.append([nouvCart])
-        self.affichePlateau()
+                self._plateau.append([str(nouvCart)])
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
         # contient les cartes jetes des mains.
-        # Quand _pioche vide, shuffle _deFausse et mettre dans _pioche
+        # Quand _pioche vide, shuffle _defausse et mettre dans _pioche
         self._scoresJoueurs = {} # forme: {socketId: points}
 
     #! voir a quelles momments differents on increment _numTour
@@ -334,7 +333,8 @@ class OptiMot(Jeu):
 
 
     def jouerLettres(self, cartesPosees: list[CarteLettre],
-            plateauModifie: list[str]) -> list[int]|None: 
+            plateauModifie: list[str],
+            lignesAEnlever: list[int]) -> list[int]|None: 
         """
         Fonction qui traite les lettres (de)places par un joueur pendant son tour
 
@@ -365,6 +365,17 @@ class OptiMot(Jeu):
         #enlevement des cartes de joueur
         for c in cartesPosees:
             joueur.enleveCarte(c)
+
+        if len(lignesIncorrectes) == 0:
+            lignesAEnlever = sorted(lignesAEnlever, reverse=True)
+            for i in lignesAEnlever:
+                ligne = plateauModifie[i]
+                for c in ligne: # on met des cartes qui etait dans le mots enleves dans la defausee
+                    carte = Carte(c)
+                    self.jeteDansDefausse(carte)
+                plateauModifie.pop(i)
+            
+            self._plateau = plateauModifie
 
         return lignesIncorrectes
 
@@ -404,7 +415,7 @@ class OptiMot(Jeu):
                 joueur.enleveCarte(carte)
                 # ajoute la carte action au liste de actions en cours
                 self._actionsEnCours.append((carte, self._numTour))
-                 
+            
 
     def piocherCarte(self, init=False) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
@@ -414,10 +425,10 @@ class OptiMot(Jeu):
 
         if len(self._pioche) == 0:
 
-            # tant que la deFausse n'est pas vide
-            # deplace tout les cartes de deFausse a pioche
-            while len(self._deFausse) != 0:
-                self._pioche.append(self._deFausse.pop())
+            # tant que la defausse n'est pas vide
+            # deplace tout les cartes de defausse a pioche
+            while len(self._defausse) != 0:
+                self._pioche.append(self._defausse.pop())
             # melange les cartes vue qu'il y a l'ordre du deck de pioche precedent
             random.shuffle(self._pioche)
         
@@ -429,7 +440,7 @@ class OptiMot(Jeu):
     
     def jeterCartes(self, aJeter: list[CarteLettre]) -> tuple[list[Carte], bool]:
         """
-        - Jete des cartes de la main du joueur dans deFausse.
+        - Jete des cartes de la main du joueur dans defausse.
         - Pioche le nombre de cartes jetees + 1
         - Renvoi une liste des nouvelles cartes + boolean de si c'est les nouelles cartes ou non (succees de jet)
 
@@ -444,13 +455,13 @@ class OptiMot(Jeu):
             print("* JET DE CARTE IMPOSSIBLE, CARTE PAS PRESENT DANS MAIN DU JOUEUR *")
             return (aJeter, False)
 
-        if len(aJeter) >= len(self._pioche) + len(self._deFausse):
+        if len(aJeter) >= len(self._pioche) + len(self._defausse):
             print("* ECHANGE CARTES IMPOSSIBLE, PAS ASSEZ DE CARTES DANS LA PIOCHE *")
             return (aJeter, False)
         
         nouvCartes = []
         for carte in aJeter:
-            self._deFausse.append(joueur.enleveCarte(carte))
+            self._defausse.append(joueur.enleveCarte(carte))
         for _ in range(len(aJeter)+1):
             nouvCartes.append(self._piocherCarte())
         return (nouvCartes, True)
@@ -484,14 +495,13 @@ class OptiMot(Jeu):
         
         # remet les cartes actions termine a la disposition du pioche
         for carte,_ in cartesActionDuTour:
-            self._deFausse.append(carte)
+            self._defausse.append(carte)
 
         return self._numTour
     
-    def affichePlateau(self):
-        """Affiche l'etat courant du plateau"""
-        for ligne in self._plateau:
-            print(*list(map(str,ligne)))
+    def jeteDansDefausse(self, carte: Carte):
+        """Ajout une carte donnee dans la defausse"""
+        self._defausse.append(carte)
 
     def setPtsMax(self, nouvPts: int):
         self._ptsMax = nouvPts
@@ -508,11 +518,11 @@ class OptiMot(Jeu):
     
     def getTaillePioche(self) -> int:
         """Renvoie la taille de pioche"""
-        return len(self._pioche) + len(self._deFausse)
+        return len(self._pioche) + len(self._defausse)
     
-    def getPlateau(self) -> list[list[CarteLettre]]:
+    def getPlateau(self) -> list[str]:
         """Renvoie une copie de plateau"""
-        return copy.deepcopy(self._plateau)
+        return copy.copy(self._plateau)
 
     # testing
 if __name__ == "__main__":

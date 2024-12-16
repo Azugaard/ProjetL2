@@ -94,12 +94,9 @@ def onInscriptionClient(data: dict):
     elif OJ.estPlein(): # cas de OptiMot
         OJ.distribuerCartes()
         plateau = OJ.getPlateau()
-        plateauStr = []
-        for l in plateau:
-            plateauStr.append(str(l[0]))
-        socketio.emit("debutDuJeu", {"cartes": plateauStr, "remplace": True})
+        socketio.emit("debutDuJeu", plateau)
         for j in OJ.getJoueurs():
-            flio.emit("modifCartes", list(map(str,j.getMain())), to=j.getSocketId())
+            flio.emit("modifCartes", {"catres":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
 
 #*############################
 #*###### PARTIE MPL ##########
@@ -207,21 +204,44 @@ def onRejouerMPL(pseudo: str):
 #?####### PARTIE OPTIMOT ###########
 #?##################################
 
+def envoieTourProchain():
+    global gDict
+    nbTour = gDict["objJeu"].prochainTour()
+    flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId())
+
 @socketio.on("cartesAction")
 def onCartesActions():
     pass
 
 @socketio.on("jouerLettres")
-def onJouerLettres():
-    pass
+def onJouerLettres(data):
+    global gDict
+    OJ = gDict["objJeu"]
+    lignesIncorrectes = OJ.jouerLettres(data["cartes"], data["plateauModifie"], data["lignesASuprime"])
+    if len(lignesIncorrectes) != 0:
+        flio.emit("lignesIncorrects", lignesIncorrectes)
+    else:
+        socketio.emit("nouvPlateau", OJ.getPlateau) # envoie le plateau modifie a tout le monde
+        envoieTourProchain()
 
 @socketio.on("jeter")
 def onJeter(data): # data: int nombre de cartes jetees
-    pass
+    global gDict
+    cartes = [Carte(c) for c in data]
+    listNouvCartes, reussit = gDict["objJeu"].jeterCartes(cartes)
+    if not reussit:
+        flio.emit("echecJette")
+    else:
+        flio.emit("modifCartes", {"cartes": listNouvCartes, "remplace": False})
+        envoieTourProchain()
+
 
 @socketio.on("piocher")
 def onPiocher():
-    pass
+    global gDict
+    nouvCarte = str(gDict["objJeu"].piocherCarte())
+    flio.emit("modifCartes", {"cartes" : [nouvCarte], "remplace": False})
+    envoieTourProchain()
 
 #?#################################
 #?#################################
