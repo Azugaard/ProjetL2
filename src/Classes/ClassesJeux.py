@@ -105,7 +105,7 @@ class PlusLongMot(Jeu):
     # ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
 
     def __init__(self, joueursMax: int = 2, lettresMax: int = 10):
-        super().__init__("PlusLongMot", joueursMax)
+        super().__init__("MPL", joueursMax)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
         self._numLettresMax = lettresMax
@@ -236,7 +236,7 @@ class OptiMot(Jeu):
     # j'avais pas la determination de tout ecrire a la main
 
     def __init__(self, joueursMax: int = 2):
-        super().__init__("Opti'mot", joueursMax)
+        super().__init__("OptiMot", joueursMax)
         self._pioche = [] ## liste de Cartes
         for l in OptiMot.tmpfstr:
             c: Carte = CarteLettre(l) 
