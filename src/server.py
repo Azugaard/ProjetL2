@@ -174,7 +174,7 @@ def onRejouerMPL(pseudo: str):
         return None
     jeu.ajouteJoueur(Joueur(pseudo, fl.request.sid))
     #print("in encore", jeu.getNumJoueurs())
-    flio.emit("resultatTentativeMPL", {"message": "En attente d'autre joueurs!"})
+    flio.emit("resultatTentativeMPL", {"message": "En attente des autres joueurs!"})
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
         # demare le choix des joueurs des consonnes et voyelles
         print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
