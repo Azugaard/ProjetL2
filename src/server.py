@@ -42,7 +42,7 @@ def onConnect():
     # une fois une connection, si il n'y a pas un jeu initie deja, on en cree un
     print("* CONNECTION D'UN CLIENT *")
     # on dit au client qu'il a reussi a se connecter
-    typeJeu = gDict["objJeu"].getNomeDuJeu() if gDict["objJeu"]!=None else ""
+    typeJeu = gDict["objJeu"].getNomDuJeu() if gDict["objJeu"]!=None else ""
     flio.emit("connected", typeJeu) # typeJeu = "MPL" | "OptiMot" | ""
 
 @socketio.on("inscriptionClient")
@@ -50,7 +50,7 @@ def onInscriptionClient(data: dict):
     global gDict
 
     pseudo = data["pseudo"]
-    typeJeu = data["jeu"]
+    typeJeu = data["typeJeu"]
 
     if gDict["objJeu"] is None:
         print("* INITIATION DU OBJET DE JEU *")
@@ -76,7 +76,7 @@ def onInscriptionClient(data: dict):
     socketId = fl.request.sid
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
     nouvJoueur = Joueur(pseudo, socketId)
-    nouvJoueur.piocheMain(gDict["tailleTirage"], gDict["objJeu"]) # main initialise
+    #! nouvJoueur.piocheMain(gDict["tailleTirage"], gDict["objJeu"]) # main initialise
     gDict["objJeu"].ajouteJoueur(nouvJoueur)
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT *")
     idMain = gDict["objJeu"].getJoueurN(0).getSocketId()
@@ -159,8 +159,6 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
     
     print(f"* {pseudo} A TENTE \"{tentative}\": {'VALIDE' if motEstValide else 'INVALIDE'} *")
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
-    print(jeu.numTentatives())
-    print(jeu.getJoueursMax())
     if jeu.numTentatives() == jeu.getJoueursMax():
         print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
         trouverGagnant()
