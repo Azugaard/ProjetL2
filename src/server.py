@@ -76,7 +76,7 @@ def onInscriptionClient(data: dict):
     socketId = fl.request.sid
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
     nouvJoueur = Joueur(pseudo, socketId)
-    # nouvJoueur.piocheMain(gDict["tailleTirage"], gDict["objJeu"]) # main initialise
+    #! nouvJoueur.piocheMain(gDict["tailleTirage"], gDict["objJeu"]) # main initialise
     gDict["objJeu"].ajouteJoueur(nouvJoueur)
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT *")
     idMain = gDict["objJeu"].getJoueurN(0).getSocketId()

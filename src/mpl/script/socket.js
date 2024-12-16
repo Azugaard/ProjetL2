@@ -124,13 +124,15 @@ sio.on("gagnantsFinJeu",data =>{
     } else {
         gagnant.innerHTML = "Il n'y a aucun gagnants!"
     }
-    opti.innerHTML = `Une réponse optimal est écrit sur le plateau`;
+    opti.innerHTML = `Une réponse optimale est écrite sur le plateau`;
     rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
 });
 
 sio.on("choisirTypeLettre", (data) => {
     console.log("fairechoix")
     dialogChoix.showModal();
+    document.getElementById("envoyermot").style.visibility = "visible";
+    document.getElementById("rejouerJeu").style.visibility = "hidden";
     choixString = "Les joueurs avant vous ont choisi " + data["voyelles"] + " voyelle(s) et "
     + data["consonnes"] + " consonne(s).<br>Veuillez choisir la prochaine lettre: ";
     choixText.innerHTML = choixString
