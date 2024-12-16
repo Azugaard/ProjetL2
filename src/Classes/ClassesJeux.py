@@ -1,4 +1,4 @@
-import random, json, os
+import random, json, os, copy
 from itertools import permutations
 from abc import ABC, abstractmethod
 # from ClasseJoueur import *
@@ -232,15 +232,23 @@ class OptiMot(Jeu):
 
     # de la forme: {stringLettre: combien dans le deck}
     tmpfstr = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
-    # FREQUENCES_CARTES = {char:OptiMot.tmpfstr.count(char) for char in set(tmpfstr)}
+    strLettresInterdits = ["DJFOQ", "AWHCL","SNZUD", "MCSEP", "TRGIX", "SCFDT", "GEYDS", "DBCOH"]
     # j'avais pas la determination de tout ecrire a la main
 
     def __init__(self, joueursMax: int = 2):
         super().__init__("Opti'mot", joueursMax)
-        self._plateau = [[]]
+        self._pioche = [] ## liste de Cartes
+        for l in OptiMot.tmpfstr:
+            c: Carte = CarteLettre(l) 
+            self._pioche.append(c)
+        #! ajouter cartes action
+
+        self._plateau = []
+        for _ in range(5):
+            self._pioche.append(self.piocherCarte(init=True))
+
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
-        self._numTour = 0 # indice du joueur a qui c'est leur tour
-        self._pioche = [] 
+        self._numTour = 0 # indice du joueur a qui c'est leur tour 
         # contient les cartes jetes des mains.
         # Quand _pioche vide, shuffle _deFausse et mettre dans _pioche
         self._deFausse = []
@@ -248,32 +256,47 @@ class OptiMot(Jeu):
 
     #! voir a quelles momments differents on increment _numTour
 
-    def jouer(self, cartesValeurs: dict[tuple, CarteLettre], # forme: {(row,column):CarteLettre}
-            cartesAction: list[CarteAction],
-            aDeplacer: list[tuple[tuple, tuple]]): # forme: [((pos2), (pos1)), ...]
+    def jouerLettres(self, cartesPosees: list[CarteLettre],
+            plateauModifie: list[str]) -> list|None: 
         """
-        Fonction qui traite l'action fait par un joueur pendant leur tour
+        Fonction qui traite les lettres (de)places par un joueur pendant son tour
 
-        @param cartesValeurs: une dict de coordonees vers ou le joueur veut placer certains cartes
-        @param cartesAction: une liste de cartes action que le joueur veut placer
-        @param aDeplacer: list de couples de positions pour traiter le deplacement d'un carte a un autre position
+        @param cartesPosees: liste de cartes que le joueur a pose
+        @param plateauModifie: liste de mots a chaque ligne de plateau apres modifications 
 
-        @returns (?) liste de nouvelles positoins de cartes + suppressions de cartes ? (a voir) 
+        @returns liste des index des lignes incorrectes, None si coup impossible
         """
+        if len(cartesPosees) == 0:
+            print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
+            return None
 
-        # pour cartesValeurs
-        # Pour chaque ligne ou un changement a ete fait dans `_plateau`
-        # il faut verifier si cette ligne est un mot valide dans le dictionnaire
+        #! check if no cards in banned letters
 
-        # pour aDeplacer
-        # pour les cartes deplacé, il faut verifier que la source reste un mot valid apres deplacement,
-        # et que la destination est aussi valide
+        joueur = self.getJoueurEnCours()
+        if any([not joueur.aEnMain(c) for c in cartesPosees]):
+            print("* ACTION IMPOSSIBLE, JOUEUR N'A PAS LES CARTES DONNEES EN MAIN *")
+            return None
+        
+        lignesIncorrectes = []
+        for ligne, mot in enumerate(plateauModifie):
+            if plateauModifie[ligne] == self._plateau[ligne] or mot == "":
+                continue # ligne pas modifie par joueur ou ligne vide
+            else:
+                if not self.estValide(mot):
+                    lignesIncorrectes.append(ligne)
+
+        #enlevement des cartes de joueur
+        for c in cartesPosees:
+            joueur.enleveCarte(c)
+
+        return lignesIncorrectes
 
 
-        pass
-
-    def piocherCarte(self) -> Carte:
+    def piocherCarte(self, init=False) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
+
+        if init == True:
+            return self._pioche.pop()
 
         if len(self._pioche) == 0:
 
@@ -306,9 +329,6 @@ class OptiMot(Jeu):
             print("* JET DE CARTE IMPOSSIBLE, CARTE PAS PRESENT DANS MAIN DU JOUEUR *")
             return (aJeter, False)
 
-        #? si un joueur va piocher plus de cartes qu'il y a dans la pioche, est-ce qu'on
-        #? le laisse? (il va forcement recevoir au moins une des cartes qu'il a jete)
-        
         if len(aJeter) >= len(self._pioche) + len(self._deFausse):
             print("* ECHANGE CARTES IMPOSSIBLE, PAS ASSEZ DE CARTES DANS LA PIOCHE *")
             return (aJeter, False)
@@ -323,16 +343,14 @@ class OptiMot(Jeu):
 
     #? Peut on factoriser depuis PlusLongMot et OptiMot pour mettre un "estValide" dans Jeu pour 
     #? puis on specialize/redefinie la methode dans les sous classes
-    def estValide(self, motConstruit: list[CarteLettre], ligne: int) -> tuple[bool, int]:
+    def estValide(self, motConstruit: str) -> bool:
         """Prend en parametre le mot qu'on veut placer sur une ligne + la ligne en question
         
-        @param motConstruit: liste de CarteLettre representant le nouveau mot pour une ligne
-        @param ligne: l'indice de la ligne ou on veut placer cette mot
-        @returns un tuple contennant un boolean si le mot est valid + l'indice de la ligne
+        @param motConstruit: mot a verifie
+        @returns: boolean si le mot est valide
         """
         #? peut on avoir plusieurs fois le meme mot sur le plateau?
-        mot = "".join(map(str, motConstruit))
-        return (mot in Jeu.dictionnaire, ligne)
+        return (motConstruit.upper() in Jeu.dictionnaire)
 
 
     def prochainTour(self) -> int:
@@ -347,6 +365,9 @@ class OptiMot(Jeu):
         """Renvois les actions qui sont en cours pour cette tour"""
         return self._actionsEnCours.copy()
     
+    def getTaillePioche(self) -> int:
+        """Renvoie la taille de pioche"""
+        return len(self._pioche) + len(self._deFausse)
 
     # testing
 if __name__ == "__main__":
