@@ -28,8 +28,10 @@ function clearContainers(){
 }
 
 function rejouer(){
+    clearContainers();
     sio.emit("rejouerMPL", pseudo);
     document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
+    document.getElementById("rejouerJeu").style.visibility = "hidden";
     document.getElementById("lancerPartie").style.visibility = "hidden";
 }
 
@@ -75,6 +77,9 @@ sio.on("waitingRoomMain",()=> {
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
 // et que nous les affichons sous forme de carte.
 sio.on("lettresTirage",data =>{
+    // cacher la boutton rejouer et faire apparaitre le boutton envoyer une fois qu'on recoi les lettres
+    document.getElementById("envoyermot").style.visibility = "visible";
+    document.getElementById("rejouerJeu").style.visibility = "hidden";
     let liste=[];
     let lettresMot = data["lettres"]; //LettreMot contiens sous forme de (liste/string<-)
     timeLeft = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
@@ -105,7 +110,6 @@ sio.on("resultatTentativeMPL", data =>{
     gagnant.innerHTML = "";
     opti.innerHTML = "";
     document.getElementById("envoyermot").style.visibility = "hidden";
-    document.getElementById("rejouerJeu").style.visibility = "visible";
 });
 
 sio.on("gagnantsFinJeu",data =>{
@@ -126,13 +130,12 @@ sio.on("gagnantsFinJeu",data =>{
     }
     opti.innerHTML = `Une réponse optimale est écrite sur le plateau`;
     rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
+    document.getElementById("rejouerJeu").style.visibility = "visible";
 });
 
 sio.on("choisirTypeLettre", (data) => {
     console.log("fairechoix")
     dialogChoix.showModal();
-    document.getElementById("envoyermot").style.visibility = "visible";
-    document.getElementById("rejouerJeu").style.visibility = "hidden";
     choixString = "Les joueurs avant vous ont choisi " + data["voyelles"] + " voyelle(s) et "
     + data["consonnes"] + " consonne(s).<br>Veuillez choisir la prochaine lettre: ";
     choixText.innerHTML = choixString
