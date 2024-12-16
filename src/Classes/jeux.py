@@ -299,22 +299,20 @@ class PlusLongMot(Jeu):
 class OptiMot(Jeu):
 
     # de la forme: {stringLettre: combien dans le deck}
-    tmpfstr = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
+    LISTE_LETTRES = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
     strLettresInterdits = ["DJFOQ", "AWHCL","SNZUD", "MCSEP", "TRGIX", "SCFDT", "GEYDS", "DBCOH"]
     # j'avais pas la determination de tout ecrire a la main
 
     def __init__(self, joueursMax: int = 2, ptsMax: int = 50):
         super().__init__("OptiMot", joueursMax)
         self._ptsMax = ptsMax
-        self._pioche = [] ## liste de Cartes
-        for l in OptiMot.tmpfstr:
-            c: Carte = CarteLettre(l) 
-            self._pioche.append(c)
+        # initialize la pioche avec tout les lettres avec les bonnes frequences
+        self._pioche = [CarteLettre(l) for l in LISTE_LETTRES] ## liste de Cartes
         #! ajouter cartes action
 
-        self._plateau = []
-        for _ in range(5):
-            self._pioche.append(self.piocherCarte(init=True))
+        self._plateau = [[]]
+        for i in range(5):
+            self._plateau[i].append(self.piocherCarte(init=True))
 
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
@@ -404,8 +402,15 @@ class OptiMot(Jeu):
     def piocherCarte(self, init=False) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
 
+        # condition pour piocher des cartes et mettre sur le plateau
+        # a l'initiation du jeu
         if init == True:
-            return self._pioche.pop()
+            i = len(self._pioche)-1
+            # condition car on ne peut pas mettre un carte action sur le plateau
+            while self._pioche[i].estCarteAction():
+                i -= 1
+
+            return self._pioche.pop(i)
 
         if len(self._pioche) == 0:
 
