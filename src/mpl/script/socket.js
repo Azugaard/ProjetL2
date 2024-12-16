@@ -1,8 +1,6 @@
 let sio = io();
 pseudo = ""
-let deck;
-// de la forme {String lettre: Carte carte}
-let main = {};
+
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
 let droit=false;
@@ -56,7 +54,7 @@ function jouer(){
     let cartesReponse = document.getElementById("plateau").children;// Cette ligne permet de recuperer l'ID de toutes les cartes sur le plateau dans le bon ordre
     for (let c of cartesReponse){// Et cette boucle permet de stocker ses valeurs dans une liste que l'on enverra au serveur
         let lettre = c.innerText;
-        reponse+=main[lettre].getCarteValeur();
+        reponse+=lettre;
     }
     sio.emit("motTentativeMPL",{"user":pseudo, "tentative":reponse});
 }
@@ -82,15 +80,12 @@ sio.on("lettresTirage",data =>{
     timeLeft = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
     let nbLettres = lettresMot.length
     for (let d of lettresMot){
-        let carte = new Carte(d)
         liste.push(d);
-        main[d] = carte;
         let classesCarte = `item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
                             h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
                             text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]`
         cartes.innerHTML += `<div class="${classesCarte}" draggable="true">${d}</div>`
     }// La ligne au dessus nous permet de crée les cartes qui vont nous permettre de jouer
-    deck = new Deck(liste);
     const newSpan = document.createElement("span");
     newSpan.id = "timer"
     newSpan.className = "item text-4xl flex items-center justify-center font-bold text-gray-700";
@@ -117,7 +112,6 @@ sio.on("gagnantsFinJeu",data =>{
     // console.log(data);
     let lenMotOpti = data.motOpt.length
     for (let d of data.motOpt){
-        let carte = new Carte(d);
         let classesCarte = `disabled item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
                             h-[calc(85vw/${Math.floor(lenMotOpti/2)+1})] max-h-[150px] w-[calc(85vw/${lenMotOpti})] max-w-[100px] cursor-grab font-bold
                             text-[25px] sm:text-[30px] md:text-[35px] lg:text-[45px]`
