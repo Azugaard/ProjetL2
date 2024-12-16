@@ -30,7 +30,7 @@ def inputAvecTimeout(queue: mp.Queue):
 def onConnected(data):
     global username
 
-    if data != "" or data != "MPL":
+    if data not in ("MPL", ""):
         print("Un jeu autre que Mot Plus Long est en cours. Ce jeu n'a pas une interface texte.")
         sio.shutdown()
         sys.exit()

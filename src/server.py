@@ -42,7 +42,7 @@ def onConnect():
     # une fois une connection, si il n'y a pas un jeu initie deja, on en cree un
     print("* CONNECTION D'UN CLIENT *")
     # on dit au client qu'il a reussi a se connecter
-    typeJeu = gDict["objJeu"].getNomeDuJeu() if gDict["objJeu"]!=None else ""
+    typeJeu = gDict["objJeu"].getNomDuJeu() if gDict["objJeu"] is not None else ""
     flio.emit("connected", typeJeu) # typeJeu = "MPL" | "OptiMot" | ""
 
 @socketio.on("inscriptionClient")
@@ -50,7 +50,7 @@ def onInscriptionClient(data: dict):
     global gDict
 
     pseudo = data["pseudo"]
-    typeJeu = data["jeu"]
+    typeJeu = data["typeJeu"]
     OJ = gDict["objJeu"]
 
     if OJ is None:
@@ -107,7 +107,7 @@ def onInscriptionClient(data: dict):
 
 @socketio.on("demarrerPartie")
 def onDemarrerPartie():
-    print("Partie démarrée à la demande d'un client")
+    print("* PARTIE DÉMARRÉE À LA DEMANDE D'UN CLIENT *")
     if gDict["objJeu"] is not None:
         print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
         jCourant = gDict["posJoueur"]
@@ -177,8 +177,8 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
     
     print(f"* {pseudo} A TENTE \"{tentative}\": {'VALIDE' if motEstValide else 'INVALIDE'} *")
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
-    print(jeu.numTentatives())
-    print(jeu.getJoueursMax())
+    # print(jeu.numTentatives())
+    # print(jeu.getJoueursMax())
     if jeu.numTentatives() == jeu.getJoueursMax():
         print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
         trouverGagnant()
@@ -192,7 +192,7 @@ def onRejouerMPL(pseudo: str):
         return None
     jeu.ajouteJoueur(Joueur(pseudo, fl.request.sid))
     #print("in encore", jeu.getNumJoueurs())
-    flio.emit("resultatTentativeMPL", {"message": "En attente d'autre joueurs!"})
+    flio.emit("resultatTentativeMPL", {"message": "En attente des autres joueurs!"})
     if jeu.getNumJoueurs() == jeu.getJoueursMax():
         # demare le choix des joueurs des consonnes et voyelles
         print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
