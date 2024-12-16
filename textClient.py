@@ -44,9 +44,9 @@ def onConnected(data):
 @sio.on("waitingRoomMain")#ici sera le premier joueur qui pourra lancer la partie
 def onWaitingRoomMain():
     commande=""
-    while commande!='start':
+    while commande!="start":
         print("\033[K", end="")
-        commande = input("\nSi vous le souhaitez, tapez 'start' pour démarrer la partie : ").lower()
+        commande = input("\nSi vous le souhaitez, tapez 'start' pour démarrer la partie : ").lower().strip()
 
     sio.emit("demarrerPartie")
 

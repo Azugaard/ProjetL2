@@ -28,19 +28,20 @@ Tout notre code fonctionne sur python 3.10.12 minimum
 
 ### Plus Long Mot
 
-- [ ] Un joueur (n'importe lequel) peut commencer une partie
+- [x] Un joueur (n'importe lequel) peut commencer une partie (Max)
+- [x] Enleve tout fonctionalite Max Joueurs pour PlusLongMot (vue qu'on a le feature au dessus) (Thor)
 - [x] Timer limite pour donner mot reponse (Maxime, Khalil, Ema)
 - [x] Possibilite de rejouer apres la fin d'un tour (Ema)
 - [x] Envoyer a chaque client quel type de lettre (connsonne, voyelle) a ete choisit par chaque joueur (pendant que les choix sont en cours) (Ema)
 
 #### Web
-- [x] Creation du squelette html
-- [x] Habillage avec Tailwind du site et creation des containeurs
-- [x] Creation du modele basique d'affichage des cartes
-- [x] Classe JS des objets des cartes et plateaux de carte fait
-- [x] Lier les objets graphiques avec les objets metiers {Khalil,maxime}
-- [x] Faire les evenements sockets pour le fonctionnement du jeu
-- [ ] Faire la site plus responsive
+- [x] Creation du squelette html (Khalil)
+- [x] Habillage avec Tailwind du site et creation des containeurs (Khalil)
+- [x] Creation du modele basique d'affichage des cartes (Khalil)
+- [x] Classe JS des objets des cartes et plateaux de carte fait (Khalil)
+- [x] Lier les objets graphiques avec les objets metiers (Khalil)
+- [x] Faire les evenements sockets pour le fonctionnement du jeu (Khalil)
+- [x] Faire la site plus responsive (Ema)
 
 #### Text
 
@@ -50,8 +51,6 @@ Tout notre code fonctionne sur python 3.10.12 minimum
 - [x] Bon fonctionnement du jeu entre client et serveur
 - [x] Coloration des messages (si possible) (Maxime)
 - [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
-- [ ] ~ Permettre à un utilisateur de se déconnecter avec ctrl+C~
-- [ ] ~ Mode spectateur si lors d'une tentative d'une inscription, le salon est plein (impossible de devenir joueur sans deconnection) ~
 
 (phase 3)
 - [ ] Chaque lettre rapporte des points differents (Thor)
@@ -60,10 +59,11 @@ Tout notre code fonctionne sur python 3.10.12 minimum
 
 ### Opti'Mot
 
-- [ ] Client graphique qui fonctionne (sans deplacement mots et cartes action)
-- [ ] Ajout deplacement de lettres
+- [x] Modele du client graphique qui fonctionne avec des drags et drops (sans fontionnement du jeu) (Khalil)
+- [ ] Client graphique qui fonctionne (sans deplacement mots et cartes action) (en cours Khalil)
+- [x] Ajout deplacement de lettres (Khalil)
 - [ ] Ajout Cartes Action
-- [ ] Ajout 
+- [ ] Ajout Mot
 
 
 ## Classes Python
@@ -80,7 +80,7 @@ Tout notre code fonctionne sur python 3.10.12 minimum
 
 ### Optimot
 
-- [x] Le Commencer
-- [ ] Definitions de methods utils dans la class
+- [x] Le Commencer (Thor)
+- [ ] Definitions de methods utils dans la class (Fini presque?)
 - [ ] Etre assez complet pour acommoder tout le fonctionnement du jeux de OptiMot 
 - [ ] Voir si on peut manipuler les cartes pour que on a toujours just 64 objets cartes. Puis on deplace juste ces memes objets entre plateau, main, pioche, ...
