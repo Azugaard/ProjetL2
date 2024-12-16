@@ -79,15 +79,22 @@ def onInscriptionClient(data: dict):
     nouvJoueur.piocheMain(gDict["tailleTirage"], gDict["objJeu"]) # main initialise
     gDict["objJeu"].ajouteJoueur(nouvJoueur)
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT *")
-    flio.emit("reussitInscription")
+    idMain = gDict["objJeu"].getJoueurN(0).getSocketId()
+    if fl.request.sid==idMain:
+        print("un joueur est l'hôte!")
+        flio.emit("waitingRoomMain")
+    else :
+        print("un joueur à rejoint la waiting room!")
+        flio.emit("waitingRoomAnnexe")
 
-    # si le salon est plein, on peut maintenant commencer le jeu
-    if gDict["objJeu"].estPlein():
-        print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
+@socketio.on("demarrerPartie")
+def onDemarrerPartie():
+    print("Partie démarrée à la demande d'un client")
+    if gDict["objJeu"] is not None:
+        print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
         jCourant = gDict["posJoueur"]
         flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=gDict["objJeu"].getJoueurN(jCourant).getSocketId())
         gDict["posJoueur"] = (jCourant+1) % gDict["objJeu"].getNumJoueurs()
-
 
 @socketio.on("receptionTypeLettre")
 def onReceptionTypeLettre(lettreType: str):

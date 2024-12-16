@@ -5,7 +5,7 @@ let deck;
 let main = {};
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
-
+let droit=false;
 
 // Cette fonction gère la valeur du timer et appel la fonction temps ecoulé si le timer fini.
 // Elle est rappeller chaque seconde pour mettre à jour l'affichage
@@ -32,10 +32,20 @@ function clearContainers(){
 function rejouer(){
     sio.emit("rejouerMPL", pseudo);
     document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
+    document.getElementById("lancerPartie").style.visibility = "hidden";
 }
 
 function tempsEcoule(){
     sio.emit("motTentativeMPL",{"user": pseudo, "tentative":""});
+}
+
+function clickDemarre(){
+    console.log(droit);
+    if(droit){
+        document.getElementById("lancerPartie").style.visibility = "hidden";
+        droit=false;
+        sio.emit("demarrerPartie");
+    }
 }
 
 // C'est cette fonction qui permet d'envoyer la tentative du joueur au serveur
@@ -49,8 +59,6 @@ function jouer(){
     sio.emit("motTentativeMPL",{"user":pseudo, "tentative":reponse});
 }
 
-
-
 sio.on("connected",()=> {
     if (pseudo == ""){
         pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
@@ -58,6 +66,12 @@ sio.on("connected",()=> {
     sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "MPL"});
 });
 
+sio.on("waitingRoomMain",()=> {
+    droit=true;
+    console.log(droit);
+    document.getElementById("lancerPartie").style.visibility = "visible";
+
+});
 
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
 // et que nous les affichons sous forme de carte.
@@ -81,6 +95,7 @@ sio.on("lettresTirage",data =>{
     newSpan.className = "item text-4xl flex items-center justify-center font-bold text-gray-700";
     msg.parentNode.insertBefore(newSpan, msg.nextSibling);// Cette ligne ainsi que les 3 au dessus nous permettent de crée notre timer graphique
     updateTimer();// Et ici on le déclanche
+    document.getElementById("envoyermot").disabled = false;
     points.innerHTML = "Construisez un mot sur le plateau à l'aide des cartes tirées";
     gagnant.innerHTML = "Vous remporterez un point par carte utilisée";
     opti.innerHTML = "Bonne Chance!";
@@ -93,15 +108,16 @@ sio.on("resultatTentativeMPL", data =>{
     // effacer texte
     gagnant.innerHTML = "";
     opti.innerHTML = "";
+    document.getElementById("envoyermot").disabled = true;
 })
 
 sio.on("gagnantsFinJeu",data =>{
     // console.log(data);
-    let lenOptiMot = data.motOpt.length
+    let lenMotOpti = data.motOpt.length
     for (let d of data.motOpt){
         let carte = new Carte(d);
         let classesCarte = `disabled item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-                            h-[calc(85vw/${Math.floor(lenOptiMot/2)+1})] max-h-[150px] w-[calc(85vw/${lenOptiMot})] max-w-[100px] cursor-grab font-bold
+                            h-[calc(85vw/${Math.floor(lenMotOpti/2)+1})] max-h-[150px] w-[calc(85vw/${lenMotOpti})] max-w-[100px] cursor-grab font-bold
                             text-[25px] sm:text-[30px] md:text-[35px] lg:text-[45px]`
         plateau.innerHTML += `<div class="${classesCarte}" draggable="false">${d}</div>`
     }// La ligne du dessus nous permet d'afficher la réponse sous forme de carte qui elle ne sont pas drag and drop
