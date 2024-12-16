@@ -8,6 +8,8 @@ class Joueur {
     + aEnMain(carte: Carte): bool
     + ajouteCarte(carte: Carte)
     + enleveCarte(carte: Carte): Carte
+    ..Setters..
+    + setMain(cartes: list[Carte])
     ..Getters..
     + getNom(): str
     + getSocketId(): str
@@ -55,6 +57,7 @@ note left of Jeu::__eq__
     nomJeu == this.nomDuJeu
 end note
 
+
 class PlusLongMot extends Jeu {
     {static} <<readonly>> ALPHABET: list[str]
     - tentativesJoueurs: dict[str, dict]
@@ -99,7 +102,7 @@ enum TypeAction {
     MOINS4
     MOINS5
     ECHANGER
-    ECHANGERT
+    ECHANGER_T
     INTERDIT
 }
 
@@ -119,13 +122,13 @@ abstract class Carte {
 
 class CarteAction extends Carte {
     - valeur: TypeAction
-    - interdits: list[CarteLettre] = []
+    - interdits: set[str]
     __
     + <<create>> CarteAction(valeur: TypeAction
-    \t\t                  interdits: liste[CarteLettre] = [])
-    + ajouteCarteInterdit(carte: CarteLettre)
+    \t\t                  interdits: str = "")
+    + ajouteLettreInterdit(lettre: str)
     ..Getters..
-    + getInterdits(): list[CarteLettre]
+    + getInterdits(): set[str]
     + __str__(): str
 }
 note right of CarteAction::interdits
@@ -167,9 +170,10 @@ class OptiMot extends Jeu {
     __
     + <<create>> OptiMot(joueursMax: int = 2,
     \t\t                ptsMax: int = 50)
-    + jouer(cartesValeur: dict[tuple[int,int], CarteLettre],
-    \t      cartesAction: list[CarteAction],
-    \t      aDepacer: list[tuple[tuple, tuple]])
+    + jouerLettres(cartesPosses: list[CarteLettre],
+    \t            plateauModifie: list[str]): (list[int]|None)
+    + jouerActions(cartes: list[CarteAction],
+    \t          cible: int = None)
     + piocherCarte() : Carte
     + jeterCartes(aJeter: list[CarteLettre]) : tuple[list[Carte], bool]
     + prochainTour() : int
@@ -180,8 +184,6 @@ class OptiMot extends Jeu {
     + getJoueurEnCours(): Joueur
     + getActionsEnCours(): list[tuple[CarteAction, int]]
     + getPtsMax(): int
-    ==
-    to continue
 }
 note left of OptiMot::actionsEnCours
     De la forme: [(type d'action, tour de son debut),...]
@@ -191,10 +193,12 @@ note left of OptiMot::scoresJoueurs
     On peut enuite utiliser Jeu::getJoueurFromSockID()
     pour recuperer le Joueur
 end note
-note left of OptiMot::jouer
-    - cartesValeurs: positions des cartes a poser
-    - cartesAction: cartes actions posés
-    - aDeplacer: positions src.->dest. des cartes deplacé par le joueur
+note left of OptiMot::jouerLettres
+    To fill in
+end note
+note left of OptiMot::jouerAction
+    Traite les cartes actions pose par le joueur
+    - Si TypeAction.ECHANGER: cible = indice du joueur avec qui echanger les mains
 end note
 note left of OptiMot::jeterCartes
     renvoie la liste de nouvelles cartes, True si le changement a reussit,
@@ -209,6 +213,5 @@ end note
 Joueur "-joueurs *" <-- Jeu: Participe a >
 
 CarteAction -up-> "-interdits *" CarteLettre: est Interdit Par <
-' CarteLettre "-interdits *" <-- CarteAction: Est interdit par >
 
 @enduml

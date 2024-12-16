@@ -342,6 +342,43 @@ class OptiMot(Jeu):
 
         pass
 
+    def jouerActions(self, cartes: list[CarteAction], cible: int = None):
+        """
+        Parse tout les cartes actions et effectue leurs actions
+
+        @param (list[CarteAction]) cartes: liste des cartes actions qu'a pose le joueur
+        @param (int) cible: si il y a un action ECHANGER qui echange avec un joueur specifique,
+                            cette cible designe qui est le joueur avec qui echanger le main
+        """
+
+        joueur = self.getJoueurEnCours()
+        
+        #? ordre d'execution si pose ECHANGER et ECHANGER_T en meme temps
+        for carte in cartes:
+            if joueur.aEnMain(carte):
+                if carte == TypeAction.ECHANGER and cible not in (None, self._numTour) and cible < self.getNumJoueurs():
+                    autreJoueur = self.getJoueurN(cible)
+                    # recuper la main de l'autre joueur
+                    mainAutreJoueur = autreJoueur.getMain()
+
+                    # echange la main de l'autre joueur avec la main de cette joueur
+                    autreJoueur.setMain(joueur.getMain())
+                    joueur.setMain(mainAutreJoueur)
+                elif carte == TypeAction.ECHANGER_T:
+                    joueurs = self.getJoueurs()
+                    # prend la premier main
+                    premierMain = joueurs[0].getMain()
+                    # passe chaque main au joueur d'avant
+                    for i in range(1, len(joueurs)):
+                        joueurs[i-1].setMain(joueurs[i].getMain())
+                    # la main du dernier joueur devient celui du premier joueur
+                    joueurs[-1].setMain(premierMain) 
+                
+                joueur.enleveCarte(carte)
+                # ajoute la carte action au liste de actions en cours
+                self._actionsEnCours.append((carte, self._numTour))
+                 
+
     def piocherCarte(self) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
 
