@@ -69,7 +69,7 @@ def onInscriptionClient(data: dict):
         return None        
 
     pseudoDejaPresent = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
-    if OJ.estPlein() or pseudoDejaPresent: 
+    if (OJ.estPlein() and OJ.getNomDuJeu() != "MPL") or pseudoDejaPresent: 
         # traitement de soit la jeu est plein, soit le joueur a choisit un pseudo qui exite deja
         finDuRaison = "ce pseudo existe deja" if pseudoDejaPresent else "le salon est plein"
         flio.emit("echecInscription", 
@@ -85,10 +85,10 @@ def onInscriptionClient(data: dict):
     if OJ.getNomDuJeu() == "MPL":
         idMain = OJ.getJoueurN(0).getSocketId()
         if fl.request.sid==idMain:
-            print("un joueur est l'hôte!")
+            print("* UN JOUEUR EST L'HÔTE! *")
             flio.emit("waitingRoomMain")
         else :
-            print("un joueur à rejoint la waiting room!")
+            print("* UN JOUEUR À REJOINT LA WAITING ROOM! *")
             flio.emit("waitingRoomAnnexe")
     
     elif OJ.estPlein(): # cas de OptiMot
@@ -176,7 +176,7 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
     # print(jeu.numTentatives())
     # print(jeu.getJoueursMax())
-    if jeu.numTentatives() == jeu.getJoueursMax():
+    if jeu.numTentatives() == jeu.getNumJoueurs():
         print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
         trouverGagnant()
 
@@ -184,17 +184,18 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
 def onRejouerMPL(pseudo: str):
     global gDict
     jeu = gDict["objJeu"]
-    if jeu.getNumJoueurs() == jeu.getJoueursMax():
-        flio.emit("Echec inscription")
-        return None
+
     jeu.ajouteJoueur(Joueur(pseudo, fl.request.sid))
-    #print("in encore", jeu.getNumJoueurs())
     flio.emit("resultatTentativeMPL", {"message": "En attente des autres joueurs!"})
-    if jeu.getNumJoueurs() == jeu.getJoueursMax():
-        # demare le choix des joueurs des consonnes et voyelles
-        print("* ROOM REMPLIT, DEBUT CHOIX DES LETTRES *")
-        flio.emit("choisirTypeLettre",{"voyelles": 0, "consonnes": 0}, to=gDict["objJeu"].getJoueurN(0).getSocketId())
-        gDict["posJoueur"] = (gDict["posJoueur"]+1) % gDict["objJeu"].getNumJoueurs()
+
+    # recommence le system pour qu'un joueur commence le jeu
+    idMain = gDict["objJeu"].getJoueurN(0).getSocketId()
+    if fl.request.sid==idMain:
+        print("* UN JOUEUR EST L'HÔTE! *")
+        flio.emit("waitingRoomMain")
+    else :
+        print("* UN JOUEUR À REJOINT LA WAITING ROOM! *")
+        flio.emit("waitingRoomAnnexe")
 
 #*##################################
 #*######## FIN PARTIE MLP ##########
