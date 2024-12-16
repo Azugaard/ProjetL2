@@ -219,7 +219,9 @@ def onJouerLettres(data):
     global gDict
     OJ = gDict["objJeu"]
     lignesIncorrectes = OJ.jouerLettres(data["cartes"], data["plateauModifie"], data["lignesASuprime"])
-    if len(lignesIncorrectes) != 0:
+    if lignesIncorrectes == None:
+        flio.emit("coupImpossible")
+    elif len(lignesIncorrectes) != 0:
         flio.emit("lignesIncorrects", lignesIncorrectes)
     else:
         socketio.emit("nouvPlateau", OJ.getPlateau) # envoie le plateau modifie a tout le monde

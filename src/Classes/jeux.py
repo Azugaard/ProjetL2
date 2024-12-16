@@ -297,6 +297,8 @@ class OptiMot(Jeu):
         self._pioche = [CarteLettre(l) for l in OptiMot.LISTE_LETTRES] ## liste de Cartes
         random.shuffle(self._pioche)
         #! ajouter cartes action
+        # contient les cartes jetes des mains.
+        # Quand _pioche vide, shuffle _defausse et mettre dans _pioche
         self._defausse = []
         self._plateau = []
         while len(self._plateau) < 5:
@@ -307,11 +309,7 @@ class OptiMot(Jeu):
                 self._plateau.append([str(nouvCart)])
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
-        # contient les cartes jetes des mains.
-        # Quand _pioche vide, shuffle _defausse et mettre dans _pioche
         self._scoresJoueurs = {} # forme: {socketId: points}
-
-    #! voir a quelles momments differents on increment _numTour
 
     def distribuerCartes(self):
         for j in self._joueurs:
@@ -333,6 +331,16 @@ class OptiMot(Jeu):
         if len(cartesPosees) == 0:
             print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
             return None
+        
+        nbLettrePlateau = 0
+        nbLettrePlateauMod = 0
+        for mot in plateauModifie:
+            nbLettrePlateauMod += len(mot)
+        for mot in self._plateau:
+            nbLettrePlateau += len(mot)
+        if len(cartesPosees) + nbLettrePlateau != nbLettrePlateauMod:
+            print("* COUP IMPOSSIBLE, LETTRES AJOUTES /  DISPARUS?? *")
+            return None 
 
         #! check if no cards in banned letters
 
@@ -349,11 +357,11 @@ class OptiMot(Jeu):
                 if not self.estValide(mot):
                     lignesIncorrectes.append(ligne)
 
-        #enlevement des cartes de joueur
-        for c in cartesPosees:
-            joueur.enleveCarte(c)
-
         if len(lignesIncorrectes) == 0:
+            #enlevement des cartes de joueur
+            for c in cartesPosees:
+                joueur.enleveCarte(c)
+
             lignesAEnlever = sorted(lignesAEnlever, reverse=True)
             for i in lignesAEnlever:
                 ligne = plateauModifie[i]
@@ -450,7 +458,7 @@ class OptiMot(Jeu):
         for carte in aJeter:
             self._defausse.append(joueur.enleveCarte(carte))
         for _ in range(len(aJeter)+1):
-            nouvCartes.append(self._piocherCarte())
+            nouvCartes.append(self.piocherCarte())
         return (nouvCartes, True)
 
 
@@ -476,13 +484,13 @@ class OptiMot(Jeu):
         while i >= 0:
             # si cette action se termine a ce tour
             if self._actionsEnCours[i][1] == self._numTour:
-                # eneleve le des cartes en cours
+                # enleve la des cartes en cours
                 cartesActionDuTour.append(self._actionsEnCours.pop(i))
             i -= 1
         
         # remet les cartes actions termine a la disposition du pioche
         for carte,_ in cartesActionDuTour:
-            self._defausse.append(carte)
+            self.jeteDansDefausse(carte)
 
         return self._numTour
     
@@ -510,15 +518,32 @@ class OptiMot(Jeu):
     def getPlateau(self) -> list[str]:
         """Renvoie une copie de plateau"""
         return copy.copy(self._plateau)
+    
+    #!!!!!!!! que pour les testes
+    def setPlateau(self, liste: list[str]):
+        self._plateau = copy.copy(liste)
 
     # testing
 if __name__ == "__main__":
 
+    OM = OptiMot()
     j1 = Joueur("fish", "randomId")
-    # print(j1.getNom())
-    # print(j1.getSocketId())
-    c1: Carte = CarteLettre("a")
+    j2 = Joueur("shark", "ranomdId2")
+    OM.ajouteJoueur(j1)
+    OM.ajouteJoueur(j2)
+    c1: Carte = CarteLettre("e")
+    c2: Carte = CarteLettre("b")
+    c3: Carte = CarteLettre("c")
     j1.ajouteCarte(c1)
+    j1.ajouteCarte(c2)
+    print("main j1:", *list(map(str, j1.getMain())))
+    # OM.jeterCartes([c1, c3])
+    # print("main j1:", *list(map(str, j1.getMain())))
+    OM.setPlateau(["h", "c", "d", "f", "i"])
+    LI = OM.jouerLettres([Carte("b"), Carte("e")], ["h", "bec", "dee", "f", "i"], [1])
+    print("LI",LI)
+    print("main j1: ", *list(map(str, j1.getMain())))
+    print(OM.getPlateau())
 
     def toFreq(charIterable) -> dict[str, int]: # O(len(charIterable))
         frequencies = {}
