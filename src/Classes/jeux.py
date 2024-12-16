@@ -95,14 +95,14 @@ class Jeu(ABC):
 
 
 class PlusLongMot(Jeu):
-    ALPHABET=['A','A','A','A','A','A','A','A','A','E','E','E','E','E','E',
-    'E','E','E','E','E','E','E','E','E','I','I','I','I','I','I','I','I',
-    'O','O','O','O','O','O','U','U','U','U','U','U','Y','B','B','C','C','D','D','D','F','F','G','G','H','H','J','K',
-    'L','L','L','L','L','M','M','M','N','N','N','N','N','N','P','P','Q','R',
-    'R','R','R','R','R','S','S','S','S','S','S','T','T','T','T','T','T','V',
-    'V','W','X','Z','Z']
+    # ALPHABET=['A','A','A','A','A','A','A','A','A','E','E','E','E','E','E',
+    # 'E','E','E','E','E','E','E','E','E','I','I','I','I','I','I','I','I',
+    # 'O','O','O','O','O','O','U','U','U','U','U','U','Y','B','B','C','C','D','D','D','F','F','G','G','H','H','J','K',
+    # 'L','L','L','L','L','M','M','M','N','N','N','N','N','N','P','P','Q','R',
+    # 'R','R','R','R','R','S','S','S','S','S','S','T','T','T','T','T','T','V',
+    # 'V','W','X','Z','Z']
     #? Changement Possible ?
-    # ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
+    ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
 
     def __init__(self, joueursMax: int = 2, lettresMax: int = 10):
         super().__init__("MPL", joueursMax)
@@ -113,6 +113,18 @@ class PlusLongMot(Jeu):
     def ajouteTentativeJoueur(self, pseudo: str, tentative: str):
         """Ajout `tentative` pour le joueur `pseudo`"""
         self._tentativesJoueurs[pseudo] = {"mot": tentative, "pts": len(tentative)}
+    
+    #* redefines: Jeu::ajouteJoueur
+    # mais ne prend pas en compte si un jeux est remplie
+    def ajouteJoueur(self, joueur: Joueur) -> bool:
+        """Ajoute un joueur a la liste des joueurs"""
+        dejaPresent = any([joueur.getNom().lower() == j.getNom().lower() for j in self._joueurs])
+        
+        if not dejaPresent:
+            self._joueurs.append(joueur)
+            return True
+        return False
+        
         
     def resetJeu(self):
         self._tentativesJoueurs = {}
@@ -148,8 +160,6 @@ class PlusLongMot(Jeu):
             c2=random.choice([lettre for lettre in self.ALPHABET if lettre in consonne])
             return c2
 
-    # GENERERLETTRE : utilise nombreLettres fois PIOCHELETTRE pour
-    # creer un mot
     def genererLettres(self, typesLettres: list[str]):
         """A partire d'un liste de strings 'v' et 'c', choisit un nombre de voyelles et consonnes correspondants"""
         lettres=""
@@ -216,60 +226,26 @@ class PlusLongMot(Jeu):
             wordFreqs = self._toFreq(word)
             # Verifie que wordFreqs est "sous ensemble" de baseFreqs
             if self._freqSousFreq(wordFreqs,baseFreqs):
-            # if all([c in baseFreqs and wordFreqs[c] <= baseFreqs[c] for c in wordFreqs]):
+
                 if len(word) > len(longestWord): # if the current word is longer
                     longestWord = word
         
         return longestWord
 
-    ##* old algo. Remove after some testing
-    # # MOTMAX : trouve le mot le plus long avec les lettres données
-    # def motMax(self) -> str:
-    #     """Renvoi le plus long mot valid qu'on peut former avec les lettres du jeu"""
-    #     sortie=''
-    #     longueur=len(self._lettres)
-    #     t=False
-    #     while (longueur > 0 and t==False):
-    #         for comb in permutations(self._lettres,longueur):
-    #             comb=''.join(comb)
-    #             if comb in Jeu.dictionnaire:
-    #                 sortie=comb
-    #                 t=True
-    #                 break
-    #         longueur -= 1
-    #     return sortie
-
-    # VERIFMOT : verifie que les lettres correspondent et qu'il 
-    # utilise pas trop de lettre et que le mot qu'il forme
-    # soit dans le dictionnaire
     def estValide(self, mot: str) -> bool:
         """Verifie si un `mot` donné est valid par rapport aux lettres du jeu en cours et le dictionnaire
-        
-        Pour qu'un mot soit valid, il doit:
-        - Pas depaser le nombre de lettres dans `lettres`
-        - Avoir MAX le meme occurence de chaque lettre dans `lettres`
-        - Etre present dans notre dictionnaire de mots qui sont valide
-        """
 
-        # if len(self._lettres) < len(mot): # mot plus long que nombre de lettres
-        #     return False
-        # lettres = list(self._lettres) # split le string en list
-        # mot = mot.upper()
-        # for i in range(len(mot)):
-        #     indLettre = -1
-        #     if mot[i] in lettres:
-        #         indLettre = lettres.index(mot[i])
-        #     if indLettre == -1:
-        #         return False
-        #     lettres.pop(indLettre)
-        
-        
+        Pour qu'un mot soit valid, il doit:
+        - Avoir MAX le meme occurence de chaque lettre parmis le lettre de tirage
+        - Etre present dans notre dictionnaire de mots qui sont valide
+
+        @param (str) mot: le mot qu'on veut verifie la validite
+        @returns (bool) si le mot est valid ou non
+        """
         
         freqLT = self._toFreq(self._lettres) # frequences des lettres tirages
         freqMTent = self._toFreq(mot) # frequences du mot tentative
         return self._freqSousFreq(freqMTent, freqLT) and (mot in Jeu.dictionnaire)
-        
-        return mot in Jeu.dictionnaire
 
     def setLettresMax(self, limit: int):
         """Changer la longeur max d'un mot"""
