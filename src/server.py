@@ -51,22 +51,23 @@ def onInscriptionClient(data: dict):
 
     pseudo = data["pseudo"]
     typeJeu = data["jeu"]
+    OJ = gDict["objJeu"]
 
-    if gDict["objJeu"] is None:
+    if OJ is None:
         print("* INITIATION DU OBJET DE JEU *")
         if typeJeu == "MPL":
-            gDict["objJeu"] = PlusLongMot(gDict["joueursMax"],gDict["tailleTirage"]) 
+            OJ = PlusLongMot(gDict["joueursMax"],gDict["tailleTirage"]) 
         else: # if type == "OptiMot"
-            gDict["objJeu"] = OptiMot(gDict["joueursMax"])
+            OJ = OptiMot(gDict["joueursMax"])
 
-    if gDict["objJeu"].getNomDuJeu() != typeJeu:
+    if OJ.getNomDuJeu() != typeJeu:
         flio.emit("echecInscription", 
                 {"raison": "Impossible de joindre le jeu que vous avez choisi, un autre jeu est en cours",
                 "autreJeu": True})
         return None        
 
     pseudoDejaPresent = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
-    if gDict["objJeu"].estPlein() or pseudoDejaPresent: 
+    if OJ.estPlein() or pseudoDejaPresent: 
         # traitement de soit la jeu est plein, soit le joueur a choisit un pseudo qui exite deja
         finDuRaison = "ce pseudo existe deja" if pseudoDejaPresent else "le salon est plein"
         flio.emit("echecInscription", 
@@ -76,16 +77,22 @@ def onInscriptionClient(data: dict):
     socketId = fl.request.sid
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
     nouvJoueur = Joueur(pseudo, socketId)
-    nouvJoueur.piocheMain(gDict["tailleTirage"], gDict["objJeu"]) # main initialise
-    gDict["objJeu"].ajouteJoueur(nouvJoueur)
+    OJ.ajouteJoueur(nouvJoueur)
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT *")
-    idMain = gDict["objJeu"].getJoueurN(0).getSocketId()
-    if fl.request.sid==idMain:
-        print("un joueur est l'hôte!")
-        flio.emit("waitingRoomMain")
-    else :
-        print("un joueur à rejoint la waiting room!")
-        flio.emit("waitingRoomAnnexe")
+
+    if OJ.getNomDuJeu() == "MPL":
+        idMain = OJ.getJoueurN(0).getSocketId()
+        if fl.request.sid==idMain:
+            print("un joueur est l'hôte!")
+            flio.emit("waitingRoomMain")
+        else :
+            print("un joueur à rejoint la waiting room!")
+            flio.emit("waitingRoomAnnexe")
+    
+    elif OJ.estPlein():
+        OJ.distribuerCartes()
+        for j in OJ.getJoueurs():
+            flio.emit("modifCartes", list(map(str,j.getMain())), to=j.getSocketId)
 
 @socketio.on("demarrerPartie")
 def onDemarrerPartie():

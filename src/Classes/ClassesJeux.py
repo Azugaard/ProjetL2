@@ -256,11 +256,14 @@ class OptiMot(Jeu):
 
     #! voir a quelles momments differents on increment _numTour
 
-# def distribuerCartes():
-#     for j in self._jou
+    def distribuerCartes(self):
+        for j in self._joueurs:
+            for _ in range(10):
+                j.ajouteCarte(self.piocherCarte(init=True))
+
 
     def jouerLettres(self, cartesPosees: list[CarteLettre],
-            plateauModifie: list[str]) -> list|None: 
+            plateauModifie: list[str]) -> list[int]|None: 
         """
         Fonction qui traite les lettres (de)places par un joueur pendant son tour
 
