@@ -10,6 +10,19 @@ class Joueur:
 
     def aEnMain(self, carte: Carte) -> bool:
         """Renvoi si le joueur a cette carte en main"""
+
+        #* NOTE: If I manage to write the __eq__() in CarteAction correctly
+        #*       we won't need to do so many checks. Because equality between
+        #*       INTERDIT cards would include their banned letters too
+        #*       for now it needs to be functional, so this is the placeholder.
+        #*       Same applies for enleveCarte()
+
+        estInterdit = carte.val() == TypeAction.INTERDIT
+        if estInterdit:
+            for c in self._main:
+                if c.val() == TypeAction.INTERDIT and c.getInterdits() == carte.getInterdits():
+                    return True
+            return False
         # fonctionne car list a un methode __contains__() qui verifie l'egalité.
         # et on a definie __eq__() dans Carte
         return carte in self._main
@@ -25,11 +38,21 @@ class Joueur:
         @param `carte`: la carte a enleve de la main du joueur
         @returns Object Carte enlevé ou None si la carte n'est pas present dans la main
         """
-        if carte in self._main:
-            i = self._main.index(carte)
-            return self._main.pop(i)
+        estInterdit = carte.val() == TypeAction.INTERDIT
+        for i,carteMain in enumerate(self._main):
+            # si la carte a enlever est INTERDIT et la carte courant est INERDIT
+            if estInterdit and carteMain.val() == TypeAction.INTERDIT:
+                # si les deux cartes interdit les memes lettres, ils sont egaux
+                if carteMain.getInterdits() == carte.getInterdits():
+                    return self._main.pop(i)
+            #sinon ils sont egaux just si leurs valeurs sont egaux
+            elif carteMain == carte:
+                return self._main.pop(i)
+        
         return None
     
+    def setMain(self, cartes: list[Carte]):
+        self._main = cartes.copy()
 
     def getNom(self) -> str:
         """Renvoie le pseudo du joueur"""
@@ -64,3 +87,7 @@ if __name__ == "__main__":
     assert j1.getNom() == "Ronflex", "Erreur: le nom du joueur est Ronflex"
     j1.enleveCarte(cl[2])
     assert not j1.aEnMain(cl[2]), "Joueur devrais pas avoir de carte " + str(cl[2]) + " en main"
+
+    j1.ajouteCarte(CarteAction(TypeAction.INTERDIT, "ABCD"))
+    assert j1.aEnMain(CarteAction(TypeAction.INTERDIT, "BCAD"))
+    print(str(j1))

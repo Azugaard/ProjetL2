@@ -52,38 +52,34 @@ class CarteAction(Carte):
     Classe definit pour les cartes action pour OptiMot
     """
 
-    def __init__(self, valeur: TypeAction, interdits: list[CarteLettre] = None):
+    def __init__(self, valeur: TypeAction, interdits: str = ""):
         super().__init__(valeur, True)
-        self._interdits = [] #TODO make set
-        if interdits is not None: # si une liste d'interdits est donné, recopie les cartes
-            for carte in interdits:
-                self._interdits.append(carte)
-
+        self._interdits = set(list(interdits))
     
-    def ajouteCarteInterdit(self, carte: CarteLettre):
-        """Ajoute un carte interdit de plus (si besoin)"""
-        self._interdits.append(carte)
+    def ajouteLettreInterdit(self, lettre: str):
+        """Ajoute un lettre de plus (si besoin)"""
+        self._interdits.add(lettre)
     
-    def getInterdits(self) -> list[CarteLettre]:
-        """Renvoi la liste des Cartes Valeurs interdits a ce tour 
+    def getInterdits(self) -> set[str]:
+        """Renvoi une ensemble de lettres qui sont interdit a ce tour
 
         Seulement utile pour les cartes de type TypeAction.INTERDIT"""
         return self._interdits.copy()
     
-    def __str__(self):
+    def __str__(self) -> str:
         actionStr = str(self.val())
         if self == TypeAction.INTERDIT:
-            actionStr += "[" + "".join(map(str, self._interdits)) + "]"
+            actionStr += "[" + "".join(self._interdits) + "]"
         
         return actionStr
     
 if __name__ == "__main__":
 
-    c1: Carte = CarteAction(TypeAction.INTERDIT, [CarteLettre(l) for l in "ABCDEFG"])
+    c1: Carte = CarteAction(TypeAction.INTERDIT, "ABCDEFG")
     c2: Carte = CarteLettre("A")
     c3: Carte = CarteAction(TypeAction.ECHANGER)
-    c4: Carte = CarteAction(TypeAction.INTERDIT, [CarteLettre(l) for l in "ABCDEFG"])
-    c5: Carte = CarteAction(TypeAction.INTERDIT, [CarteLettre(l) for l in "FGE"])
+    c4: Carte = CarteAction(TypeAction.INTERDIT, "ABCDEFG")
+    c5: Carte = CarteAction(TypeAction.INTERDIT, "FGE")
     # for c in c1.getInterdits():
     #     print(c)
     lst = [c1, c2, c3]
@@ -94,7 +90,14 @@ if __name__ == "__main__":
     assert TypeAction.INTERDIT in lst
     assert c1.getInterdits() == c4.getInterdits()
     assert c1.getInterdits() != c5.getInterdits()
-    assert c1.getInterdits() == list("ABCDEFG")
+    assert c1.getInterdits() == set(list("ABCDEFG"))
     assert TypeAction.MOINS4 not in lst
     assert str(c3) == "ECHANGER"
     assert str(TypeAction.ECHANGER_T) == "ECHANGER_T"
+
+    c5strSplit = str(c5).strip(']').split('[')
+    assert c5strSplit[0] == "INTERDIT" and set(list(c5strSplit[1])) == c5.getInterdits()
+
+    assert c2.val() in c4.getInterdits()
+    assert c2.val() not in c5.getInterdits()
+
