@@ -97,12 +97,16 @@ function piocher(){
 }
 
 function formaterPlateau(p){
+    nbLettres = 0;
     let kids = document.getElementById("board").children;
     for (let ligne of kids) { // on enleve les cartes dans le plateau
         while (ligne.hasChildNodes()){
             ligne.removeChild(ligne.firstChild)
         }
     };
+    for (let lettres of p){
+        nbLettres = nbLettres < lettres.length ? lettres.length : nbLettres;
+    }
     for (let i = 0; i < p.length; i++){
         for (lettre of p[i]){
             const idligne = `l${i}`
