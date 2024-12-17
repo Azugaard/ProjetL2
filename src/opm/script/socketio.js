@@ -81,7 +81,7 @@ function jouer() {
                 l += lettre.innerText;
                 console.log(lettre.innerText)
             } else if (lettre.children.length > 1){
-                if (!indexsupp.contains(index)){
+                if (!indexsupp.includes(index)){
                     indexsupp.push(index);
                 }
                 l += lettre.children[1].innerText;
