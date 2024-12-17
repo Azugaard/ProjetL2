@@ -231,7 +231,6 @@ def onCartesActions(data):
     cartesPosees = data["cartes"]
     if len(cartesPosees) == 0: # si le joueur n'a pas pose de carte action
         print(f"* JOUEUR {joueur} N'A PAS POSE DES CARTES ACTIONS*")
-        flio.emit("joueTonCoup")
         return None
 
     dicoActions = {
@@ -259,7 +258,6 @@ def onCartesActions(data):
     reussit = OJ.jouerActions(cartesDonnees, cible)
     if reussit:
         print(f"* JOUEUR {joueur} A POSE UNE / DES CARTE(S) ACTION*")
-        flio.emit("joueTonCoup")
     else:
         print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
         flio.emit("coupImpossible")

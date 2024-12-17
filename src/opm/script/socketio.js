@@ -1,6 +1,7 @@
 sio = io()
 let mescartes = {valeurs : [], action :[]};
 let nbLettres = 0;
+const boutonsControle = [jouer, piocher, jouerAction, jeter]
 
 //! implementater une verification du fait qu'on peut pas changer l'ordre des lettres
 // comment? en parsant le plateau, on donne a chaque carte une classe avec
@@ -94,6 +95,10 @@ sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de stri
         deck.innerHTML += templateCarteM(carte)
     }
     //console.log(mescartes)
+});
+
+sio.on("aToi", () => {
+    //
 });
 
 
