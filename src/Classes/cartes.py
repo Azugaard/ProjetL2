@@ -12,7 +12,7 @@ class Carte(ABC):
         self._action = estAction
     
     def estCarteAction(self) -> bool:
-        """Renvoi si la carte est un objet CarteAction"""
+        """Renvoi si la carte est un instance de CarteAction"""
         return self._action
 
     def val(self) -> any:
@@ -57,7 +57,7 @@ class CarteAction(Carte):
         self._interdits = set(list(interdits))
     
     def ajouteLettreInterdit(self, lettre: str):
-        """Ajoute un lettre de plus (si besoin)"""
+        """Ajoute un lettre interdit de plus (si besoin)"""
         self._interdits.add(lettre)
     
     def getInterdits(self) -> set[str]:

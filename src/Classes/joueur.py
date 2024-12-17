@@ -31,7 +31,7 @@ class Joueur:
         """Ajoute un carte a la main du joueur"""
         self._main.append(carte)
     
-    def enleveCarte(self, carte: Carte) -> (Carte|None):
+    def enleveCarte(self, carte: Carte) -> "(Carte|None)":
         """
         Enleve un carte de la main du joueur qui correspond a celui donné
 
@@ -52,6 +52,7 @@ class Joueur:
         return None
     
     def setMain(self, cartes: list[Carte]):
+        """Renplace la main du joueur pas un main donnee"""
         self._main = cartes.copy()
 
     def getNom(self) -> str:

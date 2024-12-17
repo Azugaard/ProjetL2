@@ -56,8 +56,8 @@ class Jeu(ABC):
     def ajouteJoueur(self, j: Joueur) -> bool:
         """
         Ajout un joueur si il y a de la place et si il n'y a personne avec le meme pseudo
-        @param j: objet Joueur
-        @returns boolean si le joueur a été ajouté ou non
+        @param (Joueur) j: le joueur a ajouter
+        @returns (bool) si le joueur a été ajouté ou non
         """
         # si il y a deja quelqu'un avec le meme pseudo
         dejaPresent = any([j.getNom().lower() == jj.getNom().lower() for jj in self._joueurs])
@@ -70,8 +70,8 @@ class Jeu(ABC):
     def enleveJoueur(self, socketId: str) -> bool:
         """
         Ajoute un utilisateur dependant de son socketId
-        @param socketId: str le socketId d'un jouer
-        @returns boolean si il a été enlevé ou non
+        @param (str) socketId: le socketId d'un jouer
+        @returns (bool) si le joueur a ete enleve ou non
         """
         for i in range(len(self._joueurs)):
             if self._joueurs[i].getSocketId() == socketId:
@@ -124,9 +124,9 @@ class Jeu(ABC):
         
         return joueur
     
-    def __eq__(self, nomJeu: str) -> bool:
+    def __eq__(self, val: any) -> bool:
         """L'egalité d'un objet jeu est representé par son titre"""
-        return self._nomDuJeu == nomJeu
+        return self._nomDuJeu == val
 
 
 class PlusLongMot(Jeu):
@@ -138,17 +138,20 @@ class PlusLongMot(Jeu):
     # 'V','W','X','Z','Z']
     #? Changement Possible ?
     ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
-    POINTSLETTRES = toFreq(ALPHABET)
+    POINTS_LETTRES = toFreq(ALPHABET) # associe une frequence a chaque lettre
 
-    def __init__(self, joueursMax: int = 2, lettresMax: int = 10):
+    def __init__(self, joueursMax: int = 2, lettresMax: int = 10, scrabble: bool = False):
         super().__init__("MPL", joueursMax)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
         self._numLettresMax = lettresMax
+        self.modeScrabble = scrabble #! is public
 
     def ajouteTentativeJoueur(self, pseudo: str, tentative: str):
         """Ajout `tentative` pour le joueur `pseudo`"""
-        self._tentativesJoueurs[pseudo] = {"mot": tentative, "pts": len(tentative)}
+        self._tentativesJoueurs[pseudo] = {"mot": tentative, 
+                                           "pts": self.calcValeurMot(tentative) if self.modeScrabble else len(tentative) 
+                                           }
     
     #* redefines: Jeu::ajouteJoueur
     # mais ne prend pas en compte si un jeux est remplie
@@ -161,7 +164,10 @@ class PlusLongMot(Jeu):
             return True
         return False
         
-        
+    def calcValeurMot(self, mot: str) -> int:
+        """Calcule la valeur d'un mot dependant de PlusLongMot.POINTS_LETTRES"""
+        return sum([PlusLongMot.POINTS_LETTRES[c] for c in mot])
+
     def resetJeu(self):
         self._tentativesJoueurs = {}
         # self._joueurs = [] # _joueurs privé à Jeu
@@ -171,9 +177,9 @@ class PlusLongMot(Jeu):
     # CHOICE : génère un "c" ou "v" pour PIOCHELETTRE
     def choice(self) -> str:
         if random.random() > 0.5:
-            return "c"
+            return 'c'
         else: 
-            return "v"
+            return 'v'
     
     # PIOCHELETTRE : génère une seule lettre par rapport à la
     # demande voyelle/consonne (ici actuellement généré aléatoirement
@@ -208,7 +214,7 @@ class PlusLongMot(Jeu):
         self._lettres = lettres
 
     
-    def motMax(self, wordList: set[str] = Jeu.dictionnaire, lettresPermis: list[str] = None) -> str: #* O(len(lettresPermis) + 4*(num chars dans wordList))
+    def motMax(self, wordList: set[str] = Jeu.dictionnaire, lettresPermis: list[str] = None) -> tuple[str,int]:
         """
         Dans un liste de mots, trouve le mot qui a la plus grande
         valeur ET qui est construit avec max les memes occurrences
@@ -219,29 +225,29 @@ class PlusLongMot(Jeu):
         @param (list[str]) lettresPermis: liste (ou autre type iterable) de characteres contenant
                                           les occurences de lettres dont chaque mot dans wordList
                                           n'a pas le droit de depasser
-        @returns (str) le mot dans wordList qui a la plus grand valeur
+        @returns (tuple[str,int]) le mot dans wordList qui a la plus grand valeur, et son valeur
         """
         # Les lettres default sont les lettres de tirage de la classe
         lettres = self._lettres if lettresPermis is None else lettresPermis
-        baseFreqs = toFreq(lettres) #* O(len(lettres))
+        baseFreqs = toFreq(lettres)
 
-        longestWord = ""
-        heaviestWord = ("", 0)
+        motValMax = ("", 0)
         # for each word in our word list
-        for word in wordList: #* O(4*(somme de len(word) pour word dans wordList))
+        for word in wordList:
             # calculate the frequencies of all the letters of the word
             wordFreqs = toFreq(word)
             # Verifie que wordFreqs est "sous ensemble" de baseFreqs
             if freqSousFreq(wordFreqs,baseFreqs):
 
-                ptsSum = sum([PlusLongMot.POINTSLETTRES[c] for c in word])
-                if ptsSum > heaviestWord[1]:
-                    heaviestWord = (word, ptsSum)
-                if len(word) > len(longestWord): # if the current word is longer
-                    longestWord = word
+                if self.modeScrabble: # si on utilise la mode scrable
+                    ptsSum = self.calcValeurMot(word)
+                    if ptsSum > motValMax[1]:
+                        motValMax = (word, ptsSum)
+                else: # si on utilise la mode longueur
+                    if len(word) > motValMax[1]: # if the current word is longer
+                        motValMax = (word, len(word))
         
-        print(heaviestWord)
-        return longestWord
+        return motValMax
 
     def estValide(self, mot: str) -> bool:
         """Verifie si un `mot` donné est valid par rapport aux lettres du jeu en cours et le dictionnaire
@@ -297,6 +303,8 @@ class OptiMot(Jeu):
         self._pioche = [CarteLettre(l) for l in OptiMot.LISTE_LETTRES] ## liste de Cartes
         random.shuffle(self._pioche)
         #! ajouter cartes action
+        # contient les cartes jetes des mains.
+        # Quand _pioche vide, shuffle _defausse et mettre dans _pioche
         self._defausse = []
         self._plateau = []
         while len(self._plateau) < 5:
@@ -307,11 +315,7 @@ class OptiMot(Jeu):
                 self._plateau.append([str(nouvCart)])
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
-        # contient les cartes jetes des mains.
-        # Quand _pioche vide, shuffle _defausse et mettre dans _pioche
         self._scoresJoueurs = {} # forme: {socketId: points}
-
-    #! voir a quelles momments differents on increment _numTour
 
     def distribuerCartes(self):
         for j in self._joueurs:
@@ -321,20 +325,39 @@ class OptiMot(Jeu):
 
     def jouerLettres(self, cartesPosees: list[CarteLettre],
             plateauModifie: list[str],
-            lignesAEnlever: list[int]) -> list[int]|None: 
+            lignesAEnlever: list[int]) -> "(list[int]|None)": 
         """
         Fonction qui traite les lettres (de)places par un joueur pendant son tour
 
-        @param cartesPosees: liste de cartes que le joueur a pose
-        @param plateauModifie: liste de mots a chaque ligne de plateau apres modifications 
+        @param (list[str]) cartesPosees: liste de cartes que le joueur a pose
+        @param (list[int]) plateauModifie: liste de mots a chaque ligne de plateau apres modifications 
 
-        @returns liste des index des lignes incorrectes, None si coup impossible
+        @returns (list[int] | None) liste des index des lignes incorrectes, None si coup impossible
         """
         if len(cartesPosees) == 0:
             print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
             return None
+        
+        nbLettrePlateau = 0
+        nbLettrePlateauMod = 0
+        for mot in plateauModifie:
+            nbLettrePlateauMod += len(mot)
+        for mot in self._plateau:
+            nbLettrePlateau += len(mot)
+        if len(cartesPosees) + nbLettrePlateau != nbLettrePlateauMod:
+            print("* COUP IMPOSSIBLE, LETTRES AJOUTES /  DISPARUS?? *")
+            return None 
 
-        #! check if no cards in banned letters
+        moinsDe4 = False
+        moinsDe5 = False
+        lettresInterdits = ""
+        for c, _ in self._actionsEnCours:
+            if c == TypeAction.INTERDIT:
+                lettresInterdits += "".join(*c.getInterdits())
+            elif c == TypeAction.MOINS4:
+                moinsDe4 = True
+            elif c == TypeAction.MOINS5:
+                moinsDe5 = True
 
         joueur = self.getJoueurEnCours()
         if any([not joueur.aEnMain(c) for c in cartesPosees]):
@@ -346,14 +369,15 @@ class OptiMot(Jeu):
             if plateauModifie[ligne] == self._plateau[ligne] or mot == "":
                 continue # ligne pas modifie par joueur ou ligne vide
             else:
-                if not self.estValide(mot):
+                if (not self.estValide(mot) or (moinsDe4 and len(mot) > 4) 
+                    or (moinsDe5 and len(mot) > 5)):
                     lignesIncorrectes.append(ligne)
 
-        #enlevement des cartes de joueur
-        for c in cartesPosees:
-            joueur.enleveCarte(c)
-
         if len(lignesIncorrectes) == 0:
+            #enlevement des cartes de joueur
+            for c in cartesPosees:
+                joueur.enleveCarte(c)
+
             lignesAEnlever = sorted(lignesAEnlever, reverse=True)
             for i in lignesAEnlever:
                 ligne = plateauModifie[i]
@@ -367,19 +391,25 @@ class OptiMot(Jeu):
         return lignesIncorrectes
 
 
-    def jouerActions(self, cartes: list[CarteAction], cible: int = None):
+    def jouerActions(self, cartesPosees: list[CarteAction], cible: int = None):
         """
         Parse tout les cartes actions et effectue leurs actions
 
         @param (list[CarteAction]) cartes: liste des cartes actions qu'a pose le joueur
         @param (int) cible: si il y a un action ECHANGER qui echange avec un joueur specifique,
                             cette cible designe qui est le joueur avec qui echanger le main
+        @returns: (bool) 
         """
-
+        
         joueur = self.getJoueurEnCours()
+
+        # on verifie si le joueur a toutes les cartes donnees en main
+        for carte in cartesPosees:
+            if not joueur.aEnMain(carte):
+                return False
         
         #? ordre d'execution si pose ECHANGER et ECHANGER_T en meme temps
-        for carte in cartes:
+        for carte in cartesPosees:
             if joueur.aEnMain(carte):
                 if carte == TypeAction.ECHANGER and cible not in (None, self._numTour) and cible < self.getNumJoueurs():
                     autreJoueur = self.getJoueurN(cible)
@@ -402,7 +432,7 @@ class OptiMot(Jeu):
                 joueur.enleveCarte(carte)
                 # ajoute la carte action au liste de actions en cours
                 self._actionsEnCours.append((carte, self._numTour))
-            
+        return True
 
     def piocherCarte(self, init=False) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
@@ -431,7 +461,7 @@ class OptiMot(Jeu):
         - Pioche le nombre de cartes jetees + 1
         - Renvoi une liste des nouvelles cartes + boolean de si c'est les nouelles cartes ou non (succees de jet)
 
-        @param aJeter: liste de cartes a jeter/enlever de la main du joueur
+        @param (list[CarteLettre) aJeter: liste de cartes a jeter/enlever de la main du joueur
         @returns liste des nouvelles cartes qu'a pioché le joueur si tout 
             c'est bien passe, aJeter s'il y avait un probleme
         @returns bool si le jette + pioche ont ete possibles
@@ -450,7 +480,7 @@ class OptiMot(Jeu):
         for carte in aJeter:
             self._defausse.append(joueur.enleveCarte(carte))
         for _ in range(len(aJeter)+1):
-            nouvCartes.append(self._piocherCarte())
+            nouvCartes.append(self.piocherCarte())
         return (nouvCartes, True)
 
 
@@ -476,13 +506,13 @@ class OptiMot(Jeu):
         while i >= 0:
             # si cette action se termine a ce tour
             if self._actionsEnCours[i][1] == self._numTour:
-                # eneleve le des cartes en cours
+                # enleve la des cartes en cours
                 cartesActionDuTour.append(self._actionsEnCours.pop(i))
             i -= 1
         
         # remet les cartes actions termine a la disposition du pioche
         for carte,_ in cartesActionDuTour:
-            self._defausse.append(carte)
+            self.jeteDansDefausse(carte)
 
         return self._numTour
     
@@ -510,15 +540,36 @@ class OptiMot(Jeu):
     def getPlateau(self) -> list[str]:
         """Renvoie une copie de plateau"""
         return copy.copy(self._plateau)
+    
+    #!!!!!!!! que pour les testes
+    def setPlateau(self, liste: list[str]):
+        self._plateau = copy.copy(liste)
 
     # testing
 if __name__ == "__main__":
 
+    OM = OptiMot()
     j1 = Joueur("fish", "randomId")
-    # print(j1.getNom())
-    # print(j1.getSocketId())
-    c1: Carte = CarteLettre("a")
+    j2 = Joueur("shark", "ranomdId2")
+    OM.ajouteJoueur(j1)
+    OM.ajouteJoueur(j2)
+    c1: Carte = CarteLettre("e")
+    c2: Carte = CarteLettre("b")
+    c3: Carte = CarteLettre("c")
+    cA: Carte = CarteAction(TypeAction.ECHANGER)
+    cA2: Carte = CarteAction(TypeAction.MOINS4)
+    j1.ajouteCarte(cA)
     j1.ajouteCarte(c1)
+    j1.ajouteCarte(c2)
+    print("main j1:", *list(map(str, j1.getMain())))
+    # OM.jeterCartes([c1, c3])
+    # print("main j1:", *list(map(str, j1.getMain())))
+    print(OM.jouerActions([cA2]))
+    OM.setPlateau(["h", "c", "d", "f", "i"])
+    LI = OM.jouerLettres([Carte("b"), Carte("e")], ["h", "bec", "dee", "f", "i"], [1])
+    print("LI",LI)
+    print("main j1: ", *list(map(str, j1.getMain())))
+    print(OM.getPlateau())
 
     def toFreq(charIterable) -> dict[str, int]: # O(len(charIterable))
         frequencies = {}
@@ -563,8 +614,8 @@ if __name__ == "__main__":
     assert not plm.estValide("ERREUR") and "ERREUR" in JDIC # erreur pas avec LETTRES car trop de R et E, mais il est dans JDIC
     assert not plm.estValide("JANGO") and "JANGO" not in JDIC # jango pas avec LETTRES et est pas dans JDIC
 
-    assert plm.motMax() == "ANAPHRODISIAQUE" # c'est un mot a 15characteres et il est fait avec ces lettres (le seul)
-    #* tout mots 15char avec LETTRES pour prouver au dessus
+    assert plm.motMax()[0] == "ANAPHRODISIAQUE" # c'est un mot a 15characteres et il est fait avec ces lettres (le seul)
+    #* tout mots 15char avec les lettres LETTRES pour prouver au dessus
     lstMotsMax = set()
     for word in JDIC:
         freqLettres = toFreq(LETTRES)

@@ -8,7 +8,12 @@ app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 #! should set a session variable that keeps track of which game we are currently playing
 global gDict
-gDict = {"objJeu": None, "typesLettres":[], "posJoueur":0, "timerPartie": 40, "joueursMax": 2, "tailleTirage":10}
+gDict = {
+    "objJeu": None, "typesLettres":[],
+    "posJoueur":0, "timerPartie": 40,
+    "joueursMax": 2, "tailleTirage":10,
+    "modeScrabble": False
+}
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 
@@ -43,7 +48,9 @@ def onConnect():
     print("* CONNECTION D'UN CLIENT *")
     # on dit au client qu'il a reussi a se connecter
     typeJeu = gDict["objJeu"].getNomDuJeu() if gDict["objJeu"] is not None else ""
-    flio.emit("connected", typeJeu) # typeJeu = "MPL" | "OptiMot" | ""
+    flio.emit("connected", {"typeJeu":typeJeu, # typeJeu = "MPL" | "OptiMot" | ""
+                            "modeScrabble": gDict["modeScrabble"], # boolean si on veut etre en mode scrabble (que pour MPL)
+                            "scrabbleValeurs": PlusLongMot.POINTS_LETTRES})  # les valeurs pour chaque lettre du mode scrabble
 
 @socketio.on("inscriptionClient")
 def onInscriptionClient(data: dict):
@@ -56,7 +63,7 @@ def onInscriptionClient(data: dict):
     if OJ is None:
         print("* INITIATION DU OBJET DE JEU *")
         if typeJeu == "MPL":
-            OJ = PlusLongMot(gDict["joueursMax"],gDict["tailleTirage"]) 
+            OJ = PlusLongMot(gDict["joueursMax"], gDict["tailleTirage"], gDict["modeScrabble"]) 
             gDict["objJeu"] = OJ
         else: # if type == "OptiMot"
             OJ = OptiMot(gDict["joueursMax"])
@@ -147,13 +154,13 @@ def trouverGagnant():
         elif ptsMax != 0 and pts == ptsMax:
             gagnants.append(user)
 
-    motOpt = gDict["objJeu"].motMax()
-    print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({len(motOpt)}pts)\033[0m *")
+    motOpt, ptsMotOpt = gDict["objJeu"].motMax()
+    print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({ptsMotOpt}pts)\033[0m *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     gDict["typesLettres"] = [] 
     gDict["posJoueur"] = 0
     socketio.emit("gagnantsFinJeu", {"gagnants" : gagnants,
-                                "motOpt" : motOpt, 
+                                "motOpt" : motOpt, "ptsMotOpt": ptsMotOpt,
                                 "toutesTentatives": tentativesJoueurs})
 
 @socketio.on("motTentativeMPL")
@@ -163,7 +170,7 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
     tentative = data["tentative"].upper()
     motEstValide = len(tentative) > 0 and jeu.estValide(tentative)
     if motEstValide:
-        pts = len(tentative)
+        pts = jeu.calcValeurMot(tentative) if jeu.modeScrabble else len(tentative)
         jeu.ajouteTentativeJoueur(pseudo, tentative)
         # print(jeu.getPtsJoueurs())
         formatStr = "MOT VALIDE: {} Points!!"
@@ -211,15 +218,57 @@ def envoieTourProchain():
     flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId())
 
 @socketio.on("cartesAction")
-def onCartesActions():
-    pass
+def onCartesActions(data):
+    global gDict
+
+    OJ = gDict["objJeu"]
+    joueur = OJ.getJoueurEnCours()
+
+    cartesPosees = data["cartes"]
+    if len(cartesPosees) == 0: # si le joueur n'a pas pose de carte action
+        print(f"* JOUEUR {joueur} N'A PAS POSE DES CARTES ACTIONS*")
+        flio.emit("joueTonCoup")
+        return None
+
+    dicoActions = {
+        "MOINS4" : TypeAction.MOINS4,
+        "MOINS5": TypeAction.MOINS5,
+        "ECHANGER": TypeAction.ECHANGER,
+        "ECHANGER_T": TypeAction.ECHANGER_T,
+        "INTERDIT": TypeAction.INTERDIT
+        }
+
+    cartesDonnees = []
+    for c in cartesPosees:
+        if isinstance(c, list): # ça veut dire que c'est une carte interdits
+            _, lettres = c
+            carte: Carte = CarteAction(dicoActions["INTERDIT"], lettres)
+        else:
+            carte: Carte = CarteAction(dicoActions[c])
+        cartesDonnees.append(carte)
+
+    if "cible" not in data.keys():
+        cible = None
+    else:
+        cible = data["cible"]
+
+    reussit = OJ.jouerActions(cartesDonnees, cible)
+    if reussit:
+        print(f"* JOUEUR {joueur} A POSE UNE / DES CARTE(S) ACTION*")
+        flio.emit("joueTonCoup")
+    else:
+        print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
+        flio.emit("coupImpossible")
+
 
 @socketio.on("jouerLettres")
 def onJouerLettres(data):
     global gDict
     OJ = gDict["objJeu"]
     lignesIncorrectes = OJ.jouerLettres(data["cartes"], data["plateauModifie"], data["lignesASuprime"])
-    if len(lignesIncorrectes) != 0:
+    if lignesIncorrectes == None:
+        flio.emit("coupImpossible")
+    elif len(lignesIncorrectes) != 0:
         flio.emit("lignesIncorrects", lignesIncorrectes)
     else:
         socketio.emit("nouvPlateau", OJ.getPlateau) # envoie le plateau modifie a tout le monde
@@ -308,9 +357,17 @@ if __name__ == "__main__":
                         metavar="n",
                         help="Nombre maximum de joueurs qui peuvent joindre le jeu",
                         default=2)
+    parser.add_argument("-scrb", "--mode_scrabble", type=bool,
+                        help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
+                        action=argp.BooleanOptionalAction)
+
     args = parser.parse_args()
     gDict["joueursMax"] = args.n_joueurs
     gDict["tailleTirage"] = args.taille_tirage
+    gDict["modeScrabble"] = args.mode_scrabble
+
+    #TODO for other dictionnaries: create paramater to choose other dicts. Then here
+    #TODO just modify the static class attribute Jeu.dictionnaire tu be the word in the desired file / language
 
 
     socketio.run(app, port=5000, debug=True)

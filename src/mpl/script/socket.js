@@ -4,11 +4,15 @@ pseudo = ""
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
 let droit=false;
+let modeScrabble;
+let scrabbleValeurs = {};
+
 function templateCarteP(v,p){
     return `<div class=item carteP flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
     h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
     text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]>${v}<div class="w-fit h-[] m-[-3px] px-1 rounded bg-orange-400 text-white absolute top-1 right-1 font-medium text-[12px]" >${p}</div></div>`
 }
+
 
 // Cette fonction gère la valeur du timer et appel la fonction temps ecoulé si le timer fini.
 // Elle est rappeller chaque seconde pour mettre à jour l'affichage
@@ -66,7 +70,10 @@ function jouer(){
     sio.emit("motTentativeMPL",{"user":pseudo, "tentative":reponse});
 }
 
-sio.on("connected",()=> {
+sio.on("connected", (data) => {
+    // sauvegarde de si on est en mot scrabble + le sauvegarde des valeurs pour chaque lettre
+    modeScrabble = data["modeScrabble"];
+    scrabbleValeurs = data["scrabbleValeurs"]
     if (pseudo == ""){
         pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
     }
@@ -117,23 +124,27 @@ sio.on("resultatTentativeMPL", data =>{
     document.getElementById("envoyermot").style.visibility = "hidden";
 });
 
-sio.on("gagnantsFinJeu",data =>{
+sio.on("gagnantsFinJeu", (data) =>{
     // console.log(data);
-    let lenMotOpti = data.motOpt.length
+    let ptsMotOpt = data["ptsMotOpt"];
     for (let d of data.motOpt){
+        //! les valeurs pour chaque lettre de l'alphabet sont dans la map scrabbleValeurs
         let classesCarte = `disabled item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-                            h-[calc(85vw/${Math.floor(lenMotOpti/2)+1})] max-h-[150px] w-[calc(85vw/${lenMotOpti})] max-w-[100px] cursor-grab font-bold
-                            text-[25px] sm:text-[30px] md:text-[35px] lg:text-[45px]`
-        plateau.innerHTML += `<div class="${classesCarte}" draggable="false">${d}</div>`
+                            h-[calc(85vw/${Math.floor(data.motOpt.length/2)+1})] max-h-[150px] w-[calc(85vw/${data.motOpt.length})] max-w-[100px] cursor-grab font-bold
+                            text-[25px] sm:text-[30px] md:text-[35px] lg:text-[45px]`;
+        plateau.innerHTML += `<div class="${classesCarte}" draggable="false">${d}</div>`;
     }// La ligne du dessus nous permet d'afficher la réponse sous forme de carte qui elle ne sont pas drag and drop
     if (data.gagnants.length > 0) {// Ce if permet de formater le message au singulier ou au pluriel dépendant du nombres de gagnants
 
         let plur = (data.gagnants.length > 1);
-        gagnant.innerHTML = `Le${(plur)?"s":""} gagnant${(plur)?"s":""} ${(plur)?"sont":"est"} : ${data.gagnants}!`;
+        gagnant.innerHTML = `Le${(plur)?"s":""} gagnant${(plur)?"s":""} ${(plur)?"sont":"est"} : `;
+        for (let joueur of data.gagnants) {
+            gagnant.innerHTML += `${joueur}(${data.toutesTentatives[joueur]["pts"]}) `;
+        }
     } else {
         gagnant.innerHTML = "Il n'y a aucun gagnants!"
     }
-    opti.innerHTML = `Une réponse optimale est écrite sur le plateau`;
+    opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau`;
     rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
     document.getElementById("rejouerJeu").style.visibility = "visible";
 });
