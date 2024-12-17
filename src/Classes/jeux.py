@@ -626,6 +626,8 @@ if __name__ == "__main__":
     #*       check JDIC est aussi present dans estValide() mais je le reteste ici pour
     #*       montrer que c'est bien correcte
 
+    print("ASSERTION UNIT TESTING")
+
     assert plm.estValide("EURO") # euro avec LETTRES
     assert plm.estValide("RIS") # ris avec LETTRES
     assert not plm.estValide("DOPAMINE") and "DOPAMINE" in JDIC # dopamine pas avec LETTRES mais il est dans JDIC

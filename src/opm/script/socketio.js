@@ -254,6 +254,8 @@ sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de stri
     //console.log(mescartes)
 });
 
+// dit au client que c'est leur tour, et enable tout les bouttons. 
+// car si c'est pas leur tour, on veut pas qu'ils appuient sur des bouttons de jeu
 sio.on("aToi", () => {
     // joueur peut appuyer sur tout
     boutonsControle.forEach((b) => document.getElementById(b).removeAttribute("disabled"))
