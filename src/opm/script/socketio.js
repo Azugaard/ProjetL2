@@ -1,3 +1,5 @@
+const { Socket } = require("socket.io");
+
 sio = io()
 let mescartes = {valeurs : [], action :[]};
 let nbLettres = 0;
@@ -57,7 +59,11 @@ function jouer() {
         }
         plateau.push(l);
     }
-    if 
+    if (verifLocale()){
+        sio.emit("jouerLettres")
+    } else {
+        alert("Coups non valide rejouer!");
+    }
 }
 
 function expand(button){
@@ -91,10 +97,16 @@ function piocher(){
 }
 
 function formaterPlateau(p){
-    for (let i = 0; i < p.plateau; i++){
+    let kids = document.getElementById("board").children;
+    for (let ligne of kids) { // on enleve les cartes dans le plateau
+        while (ligne.hasChildNodes()){
+            ligne.removeChild(ligne.firstChild)
+        }
+    };
+    for (let i = 0; i < p.length; i++){
         for (lettre of p[i]){
             const idligne = `l${i}`
-            idligne.appendChild(templateCarteP(lettre,idligne));
+            document.getElementById(idligne).innerHTML += templateCarteP(lettre,idligne);
         }
     }
 }
