@@ -1,4 +1,4 @@
-socket = io()
+sio = io()
 let mescartes = {valeurs : [], action :[]};
 let nbLettres = 0;
 
@@ -46,7 +46,7 @@ function expand(button){
 
 
 function templateCarteP(v,l){
-    return `<div class=item carteP ${document.getElementById(l)} flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+    return `<div class=item carteP ${(l)} flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
     h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
     text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]>${v}<button class="w-fit h-[] buttonExpand m-[-3px] px-1 rounded bg-orange-400 text-white absolute top-1 right-1 font-medium text-[12px]" onclick="expand(this)" >+</button></div>`
 }
@@ -64,7 +64,7 @@ function templateCarteA(s){
 }
 
 
-socket.on("initialisationPlateau", (data) => {// data est une liste de string qui represente l'état initiale du plateau
+sio.on("initialisationPlateau", (data) => {// data est une liste de string qui represente l'état initiale du plateau
     document.getElementById(`board`).children.forEach(ligne => {
         while (ligne.hasChildNodes()){
             ligne.removeChild(ligne.firstChild)
@@ -79,7 +79,7 @@ socket.on("initialisationPlateau", (data) => {// data est une liste de string qu
     nbLettres = 0;
 });
 
-socket.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de string qui represente des cartes, et remplace: un boolean qui me dit si les cartes remplace ma main ou s'y ajoute
+sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de string qui represente des cartes, et remplace: un boolean qui me dit si les cartes remplace ma main ou s'y ajoute
     if (data.remplace){
         mescartes.action=[];
         mescartes.valeurs=[];
@@ -96,4 +96,4 @@ socket.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de s
 
 
 
-socket.emit("inscriptionClient", {"pseudo": "fish", "typeJeu":"OptiMot"});
+sio.emit("inscriptionClient", {"pseudo": "fish", "typeJeu":"OptiMot"});
