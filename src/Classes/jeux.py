@@ -56,8 +56,8 @@ class Jeu(ABC):
     def ajouteJoueur(self, j: Joueur) -> bool:
         """
         Ajout un joueur si il y a de la place et si il n'y a personne avec le meme pseudo
-        @param j: objet Joueur
-        @returns boolean si le joueur a été ajouté ou non
+        @param (Joueur) j: le joueur a ajouter
+        @returns (bool) si le joueur a été ajouté ou non
         """
         # si il y a deja quelqu'un avec le meme pseudo
         dejaPresent = any([j.getNom().lower() == jj.getNom().lower() for jj in self._joueurs])
@@ -70,8 +70,8 @@ class Jeu(ABC):
     def enleveJoueur(self, socketId: str) -> bool:
         """
         Ajoute un utilisateur dependant de son socketId
-        @param socketId: str le socketId d'un jouer
-        @returns boolean si il a été enlevé ou non
+        @param (str) socketId: le socketId d'un jouer
+        @returns (bool) si le joueur a ete enleve ou non
         """
         for i in range(len(self._joueurs)):
             if self._joueurs[i].getSocketId() == socketId:
@@ -124,9 +124,9 @@ class Jeu(ABC):
         
         return joueur
     
-    def __eq__(self, nomJeu: str) -> bool:
+    def __eq__(self, val: any) -> bool:
         """L'egalité d'un objet jeu est representé par son titre"""
-        return self._nomDuJeu == nomJeu
+        return self._nomDuJeu == val
 
 
 class PlusLongMot(Jeu):
@@ -331,10 +331,10 @@ class OptiMot(Jeu):
         """
         Fonction qui traite les lettres (de)places par un joueur pendant son tour
 
-        @param cartesPosees: liste de cartes que le joueur a pose
-        @param plateauModifie: liste de mots a chaque ligne de plateau apres modifications 
+        @param (list[str]) cartesPosees: liste de cartes que le joueur a pose
+        @param (list[int]) plateauModifie: liste de mots a chaque ligne de plateau apres modifications 
 
-        @returns liste des index des lignes incorrectes, None si coup impossible
+        @returns (list[int] | None) liste des index des lignes incorrectes, None si coup impossible
         """
         if len(cartesPosees) == 0:
             print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
@@ -437,7 +437,7 @@ class OptiMot(Jeu):
         - Pioche le nombre de cartes jetees + 1
         - Renvoi une liste des nouvelles cartes + boolean de si c'est les nouelles cartes ou non (succees de jet)
 
-        @param aJeter: liste de cartes a jeter/enlever de la main du joueur
+        @param (list[CarteLettre) aJeter: liste de cartes a jeter/enlever de la main du joueur
         @returns liste des nouvelles cartes qu'a pioché le joueur si tout 
             c'est bien passe, aJeter s'il y avait un probleme
         @returns bool si le jette + pioche ont ete possibles

@@ -7,7 +7,7 @@ class Joueur {
     + <<create>> Joueur(nom: str, socketId: str)
     + aEnMain(carte: Carte): bool
     + ajouteCarte(carte: Carte)
-    + enleveCarte(carte: Carte): Carte
+    + enleveCarte(carte: Carte): (Carte|None)
     ..Setters..
     + setMain(cartes: list[Carte])
     ..Getters..
@@ -16,13 +16,20 @@ class Joueur {
     + getMain(): list[Carte]
     + __str__(): str
 }
+note left of Joueur::enleveCarte
+    Si la carte est dans la main du joueur:
+        on l'enleve de sa main et on renvoie la 
+        carte.
+    Sinon:
+        On renvoi None
+end note
 note left of Joueur::__str__()
     de la forme: pseudo: (valeur de carte, ...)
 end note
 
 abstract class Jeu {
     - nomDujeu: str
-    - joueursMax: int = 1
+    - joueursMax: int
     {static} dictionnaire: set[str] 
     {static} /motLenMax: int
     __
@@ -40,7 +47,7 @@ abstract class Jeu {
     + getJoueurs(): list[Joueur]
     + getJoueurN(n: int): Joueur
     + getJoueurFromSockID(socketID: str): Joueur
-    + __eq__(nomjeu: str) : bool
+    + __eq__(val: any) : bool
 }
 note left of Jeu::joueursMax
     Le nombre de joueurs maximum
@@ -54,28 +61,30 @@ end note
 note left of Jeu::__eq__
     L'egalité d'un jeu est
     representé par son titre
-    nomJeu == this.nomDuJeu
+    val == this._nomDuJeu
 end note
 
 
 class PlusLongMot extends Jeu {
     {static} <<readonly>> ALPHABET: list[str]
+    {static} /POINTS_LETTRES: dict[str,int]
     - tentativesJoueurs: dict[str, dict]
     - lettres: str
     - numLettresMax: int
+    + modeScrabble: bool
     __
     + <<create>> PlusLongMot(joueursMax: int = 2,
-    \t\t\t        lettresMax: int = 10)
+    \t\t\t        lettresMax: int = 10,
+    \t\t\t        scrabble: bool = False)
     + ajouteTentativeJoueur(pseudo: str, tentative: str)
+    + ajouteJoueur(joueur: Joueur): bool {redefines:Jeu::ajouteJoueur()}
+    + calcValeurMot(mot: str): int
     + resetJeu()
     + choice(): str
     + piocheLettre(typeLettre: str): str
     + genererLettres(typesLettres: list[str])
-    - toFreq(strList: list[str]): dict[str, int]
-    - freqSousFreq(freq1: dict[str,int],
-    \t             freq2: dict[str,int]): bool
     + motMax(wordList: set[str] = Jeu.dictionnaire,
-    \t    lettresPermis: list[str] = this.lettres): str
+    \t    lettresPermis: list[str] = this._lettres): tuple[str, int]
     + estValide(mot: str): bool
     ..Setters..
     + setLettresMax(limit: int)
@@ -106,8 +115,6 @@ enum TypeAction {
     INTERDIT
 }
 
-'TODO create classe Carte pour que CarteAction et CarteLettre ont en commun le methode .val()
-
 abstract class Carte {
     - valeur: any
     - action: bool
@@ -116,7 +123,7 @@ abstract class Carte {
     \t\t  estAction: bool = False)
     + estCarteAction(): bool
     + val(): any
-    + __eq__(): bool
+    + __eq__(val: any): bool
     + __str__(): str
 }
 

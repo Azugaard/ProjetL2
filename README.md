@@ -2,7 +2,7 @@
 
 ## Dependances
 
-Tout notre code fonctionne sur python 3.10.12 minimum
+Tout notre code fonctionne sur python 3.10.12 minimum (est peut-etre plus ancien, mais on peut pas assurer cela)
 
 
 # TODO
