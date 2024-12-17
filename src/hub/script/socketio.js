@@ -10,6 +10,7 @@ sio.on("connected",data => {
             }
         }
     }
+    pseudo.style.visibility = "visible"
 })
 
 function jouer(jeu){

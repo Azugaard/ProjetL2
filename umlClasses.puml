@@ -23,6 +23,10 @@ note left of Joueur::enleveCarte
     Sinon:
         On renvoi None
 end note
+note left of Joueur::setMain
+    Remplace la main du par la liste
+    de cartes donnees
+end note
 note left of Joueur::__str__()
     de la forme: pseudo: (valeur de carte, ...)
 end note
@@ -80,7 +84,6 @@ class PlusLongMot extends Jeu {
     + ajouteJoueur(joueur: Joueur): bool {redefines:Jeu::ajouteJoueur()}
     + calcValeurMot(mot: str): int
     + resetJeu()
-    + choice(): str
     + piocheLettre(typeLettre: str): str
     + genererLettres(typesLettres: list[str])
     + motMax(wordList: set[str] = Jeu.dictionnaire,
@@ -96,7 +99,7 @@ class PlusLongMot extends Jeu {
 }
 note left of PlusLongMot::tentativesJoueurs
     De la forme:
-    {pseudo: {"mot":str, "pts":int}}
+    {pseudo (str): {"mot":str, "pts":int}}
 end note
 note left of PlusLongMot::numLettresMax
     Nombre de lettres que les joueurs
@@ -104,8 +107,29 @@ note left of PlusLongMot::numLettresMax
     mots.
 end note
 note left of PlusLongMot::ajouteTentativeJoueur
-    Calcule de points: longeur de la tentative
+    Log le mot + calcule les points
+    pour le mot
 end note
+note left of PlusLongMot::calcValeurMot
+    si modeScrabble: 
+        pour tout char dans mot
+        fait somme de POINTSLETTRES[c]
+    sinon:
+        longeur du mot
+end note
+note left of PlusLongMot::genererLettres
+    Genere les lettres de tirage a partire
+    d'un liste de 'c' ou 'v' pour les choix
+    de consonnes et voyelles
+end note
+note left of PlusLongMot::motMax
+    Algorithme pour trouver le mot
+    avec la plus grande valeur dans notre
+    dictionnaire avec les lettres du tirage.
+    Calcule longeur ou points dependant de 
+    modeScrabble
+end note
+
 
 enum TypeAction {
     MOINS4
@@ -167,30 +191,36 @@ end note
 
 class OptiMot extends Jeu {
     - ptsMax: int = 50
+    - pioche: list[Carte]
+    - defausse: list[Carte]
     - plateau: list[list[CarteLettre]]
     - actionsEnCours: list[tuple[CarteAction, int]]
     - numTour: int
-    - pioche: list[Carte]
-    - deFausse: list[Carte]
     - scoresJoueurs: dict[str, int]
     {static} <<readonly>> FREQUENCES_CARTES: dict[str, int]
     __
     + <<create>> OptiMot(joueursMax: int = 2,
     \t\t                ptsMax: int = 50)
-    + jouerLettres(cartesPosses: list[CarteLettre],
-    \t            plateauModifie: list[str]): (list[int]|None)
+    + distribuerCartes()
+    + jouerLettres(cartesPosees: list[CarteLettre],
+    \t            plateauModifie: list[str],
+    \t            lignesAEnlever: list[int]): (list[int]|None)
     + jouerActions(cartes: list[CarteAction],
-    \t          cible: int = None)
-    + piocherCarte() : Carte
+    \t          cible: int = None): bool
+    + piocherCarte(init: bool = False) : Carte
     + jeterCartes(aJeter: list[CarteLettre]) : tuple[list[Carte], bool]
+    + estValide(mostConstruit: str) : bool
     + prochainTour() : int
-    + estValide(mostConstruit: list[CarteLettre], ligne: int) : bool
+    + enleveJoueur(socketId: str)
+    + jeteDansDefausse(carte: Carte)
     ..Setters..
     + setPtsMax(nouvPts: int)
     ..Getters..
     + getJoueurEnCours(): Joueur
     + getActionsEnCours(): list[tuple[CarteAction, int]]
     + getPtsMax(): int
+    + getTaillePioche(): int
+    + getPlateau(): list[str]
 }
 note left of OptiMot::actionsEnCours
     De la forme: [(type d'action, tour de son debut),...]
@@ -201,11 +231,14 @@ note left of OptiMot::scoresJoueurs
     pour recuperer le Joueur
 end note
 note left of OptiMot::jouerLettres
-    To fill in
+    Traite tout les cartes lettres qu'a posé le joueur
+    Renvoi une liste de positions incorrectes, ou
+           renvoi None is aucun coup est possible
 end note
 note left of OptiMot::jouerAction
     Traite les cartes actions pose par le joueur
     - Si TypeAction.ECHANGER: cible = indice du joueur avec qui echanger les mains
+    Renvoi False si un des cartes n'est pas dans la main du joueur
 end note
 note left of OptiMot::jeterCartes
     renvoie la liste de nouvelles cartes, True si le changement a reussit,
