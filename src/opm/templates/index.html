@@ -9,48 +9,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
     <script src="/OptiMot/script/socketio.js" defer></script>
     <script src="/OptiMot/script/webinterface.js" defer></script>
-    <script defer> 
-        console.log(document.querySelectorAll('.buttonExpand'));
-        let buttons = document.getElementsByClassName("buttonExpand");
-        console.log(buttons.length);
-        for (let button of buttons) {
-            console.log(button)
-            button.addEventListener('click',() => {
-                let carte = this.parentNode;
-                carte.removeChild(carte.firstChild);
-                let valeur = carte.innerHTML;
-                carte.setAttribute('class') = `h-[calc(85vw/${Math.floor(nbLettres/2)+1})] carteP max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-[calc((85vw/${nbLettres})*2)] mb-3 gap-2 p-2 border border-gray-300 rounded-lg`
-                this.parentNode.innerText += valeur;
-    });
-};
-
-
-function expand(button){
-    let carte = button.parentNode;
-    carte.removeChild(carte.children[0]);
-    const carteclass = carte.classList+" order-first carteIni";
-    const carteval = carte.innerText;
-    const newcarte = document.createElement("div");
-    newcarte.classList = carteclass;
-    newcarte.innerText = carteval;
-    carte.innerHTML = "";
-    carte.classList = `h-[calc(85vw/${Math.floor(nbLettres/2)+1})] conteneur max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-[calc((85vw/${nbLettres})*2)] mb-3 gap-2 p-2 border border-gray-300 rounded-lg`;
-    carte.appendChild(newcarte);
-    Sortable.create(carte,{
-        group:{
-            name:"shared",
-            pull: true,
-            put: (to, from, draggedElement) => {
-                // Prevent .carteP elements from being dropped into #cartes
-                return (carte.children.length <2 && (!draggedElement.classList.contains('conteneur')) && (!draggedElement.classList.contains('carteA')) && (!draggedElement.classList.contains('carteIni')));
-            },   
-        },
-        animation: 150,
-        sort: false,
-        filter: `.carteIni`,
-        });
-    }
-    </script>
 </head>
 <body class="h-screen flex flex-col items-center m-5 font-sans">
     <header class="h-[12vh]">
@@ -94,7 +52,6 @@ function expand(button){
                 text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">M</div>
             </div>
             <div id ="l5" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
-
             </div>
         </div>
         <div id="buttons" class="justify-center align-center mb-4">

@@ -516,6 +516,14 @@ class OptiMot(Jeu):
 
         return self._numTour
     
+    def enleveJoueur(self, socketId):
+        quiPart = self.getJoueurFromSockID(socketId)
+        if quiPart == None:
+            return
+        for c in quiPart.getMain():
+            self.jeteDansDefausse(c)
+        return super().enleveJoueur(socketId)
+
     def jeteDansDefausse(self, carte: Carte):
         """Ajout une carte donnee dans la defausse"""
         self._defausse.append(carte)

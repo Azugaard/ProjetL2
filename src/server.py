@@ -21,6 +21,10 @@ app.config["HOME_DIR"] = os.path.dirname(__file__)
 def acceuil():
     return fl.send_file(os.path.join(app.config["HOME_DIR"], "hub/templates/index.html"))
 
+@app.route("/hub/script/<path:filepath>")
+def serveScriptsHub(filepath: str):
+    return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "hub/script/"), filepath)
+
 @app.route("/MotPlusLong")
 def longestWordPage():
     return fl.send_file(os.path.join(app.config["HOME_DIR"], "mpl/templates/index.html"))
@@ -101,9 +105,9 @@ def onInscriptionClient(data: dict):
     elif OJ.estPlein(): # cas de OptiMot
         OJ.distribuerCartes()
         plateau = OJ.getPlateau()
-        socketio.emit("debutDuJeu", plateau)
+        socketio.emit("initialisationPlateau", plateau)
         for j in OJ.getJoueurs():
-            flio.emit("modifCartes", {"catres":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
+            flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
 
 #*############################
 #*###### PARTIE MPL ##########
