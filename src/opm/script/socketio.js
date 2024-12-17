@@ -1,3 +1,5 @@
+const { Socket } = require("socket.io");
+
 sio = io()
 let mescartes = {valeurs : [], action :[]};
 let nbLettres = 0;
@@ -40,6 +42,28 @@ function verifLocale() {
 
 function jouer() { 
     // a definir
+    let plateau =[];
+    for (ligne of document.getElementById("grille").children){
+        if (ligne.children.length == 0){
+            break;
+        }
+        let l = "";
+        for (lettre of l.children){
+            if (lettre.children.length > 1){
+                l += lettre.children[1].innerText;
+            } else if (lettre.children[0].classList.contains("carteIni")){
+                l += lettre.children[0].innerText;
+            } else {
+                l += lettre.children[1].innerText;
+            }
+        }
+        plateau.push(l);
+    }
+    if (verifLocale()){
+        sio.emit("jouerLettres")
+    } else {
+        alert("Coups non valide rejouer!");
+    }
 }
 
 function expand(button){
@@ -67,6 +91,25 @@ function expand(button){
         filter: `.carteIni`,
         });
     }
+
+function piocher(){
+    sio.emit("piocher");
+}
+
+function formaterPlateau(p){
+    let kids = document.getElementById("board").children;
+    for (let ligne of kids) { // on enleve les cartes dans le plateau
+        while (ligne.hasChildNodes()){
+            ligne.removeChild(ligne.firstChild)
+        }
+    };
+    for (let i = 0; i < p.length; i++){
+        for (lettre of p[i]){
+            const idligne = `l${i}`
+            document.getElementById(idligne).innerHTML += templateCarteP(lettre,idligne);
+        }
+    }
+}
 
 
 function templateCarteP(v,l){
