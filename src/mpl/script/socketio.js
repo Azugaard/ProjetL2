@@ -74,6 +74,7 @@ sio.on("connected", (data) => {
     // sauvegarde de si on est en mot scrabble + le sauvegarde des valeurs pour chaque lettre
     modeScrabble = data["modeScrabble"];
     scrabbleValeurs = data["scrabbleValeurs"]
+    document.getElementById("lancerPartie").style.visibility = "visible";
     if (pseudo == ""){
         pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
     }
@@ -128,6 +129,10 @@ sio.on("gagnantsFinJeu", (data) =>{
     // console.log(data);
     let ptsMotOpt = data["ptsMotOpt"];
     let def= data["definition"];
+    def = JSON.stringify(def);
+    console.log(typeof def);
+    def = def.split("1").pop();
+    console.log(def);
     for (let d of data.motOpt){
         //! les valeurs pour chaque lettre de l'alphabet sont dans la map scrabbleValeurs
         let classesCarte = `disabled item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
@@ -145,7 +150,8 @@ sio.on("gagnantsFinJeu", (data) =>{
     } else {
         gagnant.innerHTML = "Il n'y a aucun gagnants!"
     }
-    opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau\n la definition : ${def}`;
+    opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau`;
+    opti.innerHTML = ` la definition : ${def}`
     rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
     document.getElementById("rejouerJeu").style.visibility = "visible";
 });
