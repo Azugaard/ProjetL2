@@ -87,6 +87,11 @@ sio.on("waitingRoomMain",()=> {
     document.getElementById("lancerPartie").style.visibility = "visible";
 });
 
+sio.on("waitingRoomAnnexe",()=> {
+    document.getElementById("lancerPartie").style.visibility = "hidden";
+    document.getElementById("envoyermot").style.visibility = "hidden";
+    document.getElementById("rejouerJeu").style.visibility = "hidden";
+});
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
 // et que nous les affichons sous forme de carte.
 sio.on("lettresTirage",data =>{
