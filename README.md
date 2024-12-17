@@ -3,18 +3,26 @@
 ## Dependances
 
 Tout notre code fonctionne sur python 3.10.12 minimum (est peut-etre plus ancien, mais on peut pas assurer cela)
-Regarder le fichier requirements.txt pour installer les choses nécessaires pour faire tourner le serveur (pip install "les choses du fichier")
-Pour lancer le serveur:
-    - Lancer le serveur "server.py" dans /src avec python
-        4 arguments sont passables dans la ligne de commande pour lancer le serveur :
-        "-nt n" Définit le int "n" comme la taille du tirage des lettres
-        "-nj n" Définit le int "n" comme le nombre max de joueurs de la partie
-        "-scrb" Seulement pour MotLePlusLong, met le jeu en mode Scrabble
-        "-cdic" Change le dictionnaire pour MotPlusLong
-    - Ensuite lancer "textClient.py" pour la version client terminal
-    - ou aller à cette adresse "http://localhost:5000/" pour le client web
-    - Jouez!
 
+Installation des bibliotheques python pour le fonctionnement de tout:
+```
+pip install -r requirements.txt
+```
+
+## Pour lancer le serveur:
+- Lancer le serveur `/src/server.py` avec python
+- 4 arguments sont passables dans la ligne de commande pour lancer le serveur :
+    - `-nt n` Définit le int `n` comme la taille du tirage des lettres
+    - `-nj n` Définit le int `n` comme le nombre max de joueurs de la partie
+    - `-scrb` Seulement pour MotLePlusLong, met le jeu en mode Scrabble (pas encore d'affichage des points de lettres sur client web)
+    - `-cdic path` Change le dictionnaire pour MotPlusLong (1. il faut un dictionnaire local que vou specefiez, 2. pas pue BIEN tester pour voire si il marche)
+    - vous pouvez executer `python server.py --help` pour le help complet
+- Ensuite lancer `textClient.py` pour la version client terminal (se connecte automatiquement a localhost:5000)
+- ou aller à cette adresse "http://localhost:5000/" pour le client web (vue des problems avec notre hub et la limite de temps, allez a http://localhost:5000/MotPlusLong ou OptiMot directement. Les pseudos sont randomise dans PlusLongMot)
+- Jouez!
+
+Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i :5000 (voir les processus ecoutant sur lh:5000)
+    Kill ces processus (kill -9 numduprocessus)
 # TODO
 
 ## Serveur
