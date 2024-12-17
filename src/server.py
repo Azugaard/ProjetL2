@@ -373,10 +373,11 @@ if __name__ == "__main__":
     gDict["tailleTirage"] = args.taille_tirage
     gDict["modeScrabble"] = args.mode_scrabble
 
+    #! je ne sais pas si ça marche correctement car il faut plus tester. Mais le client web NE MARCHE PAS!
     if args.custom_dictionary != "":
         # list le fichier entier, met tout en upper, enleve les lignes vides (nouvelles lignes a la fin), separe par mot et met dans un ensemble
         # apres cela, remplace notre dictionnaire dans la classe PlusLongMot
-        PlusLongMot.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
+        Jeu.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
 
     #TODO for other dictionnaries: create paramater to choose other dicts. Then here
     #TODO just modify the static class attribute Jeu.dictionnaire tu be the word in the desired file / language
