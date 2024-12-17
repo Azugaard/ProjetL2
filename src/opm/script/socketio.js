@@ -1,5 +1,3 @@
-const { Socket } = require("socket.io");
-
 sio = io()
 let mescartes = {valeurs : [], action :[]};
 let mescartesvaleurs = [];
@@ -84,7 +82,7 @@ function jouer() {
                 cartesdutour.push(cartejouer);
             }
         }
-        sio.emit("jouerLettres", {});
+        sio.emit("jouerLettres", {cartes : cartesdutour, plateauModifier : plateau, lignesASupprimer : indexsupp});
     } else {
         alert("Coups non valide rejouer!");
         formaterPlateau(etatplateau);
