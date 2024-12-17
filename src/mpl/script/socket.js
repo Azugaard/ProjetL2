@@ -4,6 +4,11 @@ pseudo = ""
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
 let droit=false;
+function templateCarteP(v,p){
+    return `<div class=item carteP flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
+    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]>${v}<div class="w-fit h-[] m-[-3px] px-1 rounded bg-orange-400 text-white absolute top-1 right-1 font-medium text-[12px]" >${p}</div></div>`
+}
 
 // Cette fonction gère la valeur du timer et appel la fonction temps ecoulé si le timer fini.
 // Elle est rappeller chaque seconde pour mettre à jour l'affichage

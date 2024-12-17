@@ -6,19 +6,19 @@ Sortable.create(document.getElementById(`echanges`), {
         pull: true, // Allow dragging out
         put: (to, from, draggedElement) => {
             // Prevent .carteP elements from being dropped into #cartes
-            return !draggedElement.classList.contains('carteP');
+            return ((!draggedElement.classList.contains('carteP')) && (!draggedElement.classList.contains('conteneur') && (!draggedElement.classList.contains('carteIni'))));
         },
     },
     animation: 150,
     sort: true, // Enable sorting within #cartes
-    filter: `.carteP`, // Prevent .carteP elements from being dragged out
+    filter: `.carteP, .conteneur, .carteIni`, // Prevent .carteP elements from being dragged out
     onStart: function() {
         // Hide placeholder when dragging starts
         placeholder.style.display = 'none';
     },
     onEnd: function(evt) {
         // Show placeholder again when dragging ends, if list is empty
-        if (sortableList.children.length === 0) {
+        if (document.getElementById(`echanges`).children.length === 0) {
             placeholder.style.display = 'block';
         }
     },
@@ -34,12 +34,13 @@ Sortable.create(document.getElementById(`deck`), {
         pull: true, // Allow dragging out
         put: (to, from, draggedElement) => {
             // Prevent .carteP elements from being dropped into #cartes
-            return !draggedElement.classList.contains('carteP');
+            return ((!draggedElement.classList.contains('carteP')) && (!draggedElement.classList.contains('conteneur')));
+            
         },
     },
     animation: 150,
     sort: true, // Enable sorting within #cartes
-    filter: `.carteP`, // Prevent .carteP elements from being dragged out
+    filter: `.carteP, .conteneur`, // Prevent .carteP elements from being dragged out
 });
 
 let plateaux = document.querySelectorAll(`#grille > .plateau`);
@@ -48,9 +49,12 @@ plateaux.forEach((plateau) => {
         group: {
             name: "shared",
             pull: true, // Allow dragging out of the plateau
-            put: true,  // Allow dropping into the plateau
-        },
+            put: (to, from, draggedElement) => {
+                // Prevent .carteP elements from being dropped into #cartes
+                return ((!draggedElement.classList.contains('conteneur')));
+            },        },
         animation: 150,
         sort: true, // Enable sorting within each plateau
+        filter: `.conteneur`
     });
 });
