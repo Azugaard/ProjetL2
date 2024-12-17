@@ -40,6 +40,24 @@ function verifLocale() {
 
 function jouer() { 
     // a definir
+    let plateau =[];
+    for (ligne of document.getElementById("grille").children){
+        if (ligne.children.length == 0){
+            break;
+        }
+        let l = "";
+        for (lettre of l.children){
+            if (lettre.children.length > 1){
+                l += lettre.children[1].innerText;
+            } else if (lettre.children[0].classList.contains("carteIni")){
+                l += lettre.children[0].innerText;
+            } else {
+                l += lettre.children[1].innerText;
+            }
+        }
+        plateau.push(l);
+    }
+    if 
 }
 
 function expand(button){
@@ -67,6 +85,19 @@ function expand(button){
         filter: `.carteIni`,
         });
     }
+
+function piocher(){
+    sio.emit("piocher");
+}
+
+function formaterPlateau(p){
+    for (let i = 0; i < p.plateau; i++){
+        for (lettre of p[i]){
+            const idligne = `l${i}`
+            idligne.appendChild(templateCarteP(lettre,idligne));
+        }
+    }
+}
 
 
 function templateCarteP(v,l){
