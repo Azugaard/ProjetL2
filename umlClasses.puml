@@ -86,7 +86,7 @@ class PlusLongMot extends Jeu {
     + resetJeu()
     + piocheLettre(typeLettre: str): str
     + genererLettres(typesLettres: list[str])
-    + motMax(wordList: set[str] = Jeu.dictionnaire,
+    + motMax(wordList: set[str] = None,
     \t    lettresPermis: list[str] = this._lettres): tuple[str, int]
     + estValide(mot: str): bool
     ..Setters..

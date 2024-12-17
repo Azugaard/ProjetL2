@@ -387,8 +387,4 @@ if __name__ == "__main__":
         # apres cela, remplace notre dictionnaire dans la classe PlusLongMot
         Jeu.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
 
-    #TODO for other dictionnaries: create paramater to choose other dicts. Then here
-    #TODO just modify the static class attribute Jeu.dictionnaire tu be the word in the desired file / language
-
-
     socketio.run(app, port=5000, debug=True)

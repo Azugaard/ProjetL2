@@ -207,7 +207,7 @@ class PlusLongMot(Jeu):
         self._lettres = lettres
 
     
-    def motMax(self, wordList: set[str] = Jeu.dictionnaire, lettresPermis: list[str] = None) -> tuple[str,int]:
+    def motMax(self, wordList: set[str] = None, lettresPermis: list[str] = None) -> tuple[str,int]:
         """
         Dans un liste de mots, trouve le mot qui a la plus grande
         valeur ET qui est construit avec max les memes occurrences
@@ -222,6 +222,7 @@ class PlusLongMot(Jeu):
         """
         # Les lettres default sont les lettres de tirage de la classe
         lettres = self._lettres if lettresPermis is None else lettresPermis
+        wordList = Jeu.dictionnaire if wordList is None else wordList
         baseFreqs = toFreq(lettres)
 
         motValMax = ("", 0)

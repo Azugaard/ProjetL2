@@ -64,7 +64,8 @@ function jouer(){
     let reponse = "";
     let cartesReponse = document.getElementById("plateau").children;// Cette ligne permet de recuperer l'ID de toutes les cartes sur le plateau dans le bon ordre
     for (let c of cartesReponse){// Et cette boucle permet de stocker ses valeurs dans une liste que l'on enverra au serveur
-        let lettre = c.innerText;
+        //TODO change the div so that we don't need to grab the first charactr of the innner html of div
+        let lettre = c.innerText[0];
         reponse+=lettre;
     }
     sio.emit("motTentativeMPL",{"user":pseudo, "tentative":reponse});
