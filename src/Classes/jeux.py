@@ -477,13 +477,14 @@ class OptiMot(Jeu):
         #     print(str(c))
         #     print(joueur.aEnMain(c))
 
-        if any([not joueur.aEnMain(c) for c in aJeter]):
-            print("* JET DE CARTE IMPOSSIBLE, CARTE PAS PRESENT DANS MAIN DU JOUEUR *")
-            return (aJeter, False)
+        # if any([not joueur.aEnMain(c) for c in aJeter]):
+        #     print("* JET DE CARTE IMPOSSIBLE, CARTE PAS PRESENT DANS MAIN DU JOUEUR *")
+        #     return (aJeter, False)
 
-        if len(aJeter) >= len(self._pioche) + len(self._defausse):
-            print("* ECHANGE CARTES IMPOSSIBLE, PAS ASSEZ DE CARTES DANS LA PIOCHE *")
-            return (aJeter, False)
+    ## pas vrai pour remplacement
+        # if len(aJeter) >= len(self._pioche) + len(self._defausse):
+        #     print("* ECHANGE CARTES IMPOSSIBLE, PAS ASSEZ DE CARTES DANS LA PIOCHE *")
+        #     return (aJeter, False)
         
         nouvCartes = []
         for carte in aJeter:

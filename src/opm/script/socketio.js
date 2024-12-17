@@ -81,7 +81,7 @@ function jouer() {
                 l += lettre.innerText;
                 console.log(lettre.innerText)
             } else if (lettre.children.length > 1){
-                if (!indexsupp.contains(index)){
+                if (!indexsupp.includes(index)){
                     indexsupp.push(index);
                 }
                 l += lettre.children[1].innerText;
@@ -225,13 +225,14 @@ sio.on("initialisationPlateau", (data) => {// data est une liste de string qui r
 });
 
 sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de string qui represente des cartes, et remplace: un boolean qui me dit si les cartes remplace ma main ou s'y ajoute
-    console.log("modif", data)
-    console.log(document.getElementById("echanges").children);
-    for (let kid of document.getElementById("echanges").children) {
-        if (kid.classList.contains("carteM")) {
-            document.getElementById("echanges").removeChild(kid);
-        }
-    }
+    // console.log("modif", data)
+    // console.log(document.getElementById("echanges").children);
+    document.getElementById("echanges").innerHTML = "";
+    // for (let i = 0; i < document.getElementById("echanges").children.length; i++) {
+    //     if (document.getElementById("echanges").children[i].classList.contains("carteM")) {
+    //         document.getElementById("echanges").removeChild(document.getElementById("echanges").children[i]);
+    //     }
+    // }
 
     if (data.remplace) {
         mescartes.action=[];
