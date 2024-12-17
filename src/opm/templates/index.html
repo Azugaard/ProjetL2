@@ -9,6 +9,48 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
     <script src="/OptiMot/script/socketio.js" defer></script>
     <script src="/OptiMot/script/webinterface.js" defer></script>
+    <script defer> 
+        console.log(document.querySelectorAll('.buttonExpand'));
+        let buttons = document.getElementsByClassName("buttonExpand");
+        console.log(buttons.length);
+        for (let button of buttons) {
+            console.log(button)
+            button.addEventListener('click',() => {
+                let carte = this.parentNode;
+                carte.removeChild(carte.firstChild);
+                let valeur = carte.innerHTML;
+                carte.setAttribute('class') = `h-[calc(85vw/${Math.floor(nbLettres/2)+1})] carteP max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-[calc((85vw/${nbLettres})*2)] mb-3 gap-2 p-2 border border-gray-300 rounded-lg`
+                this.parentNode.innerText += valeur;
+    });
+};
+
+
+function expand(button){
+    let carte = button.parentNode;
+    carte.removeChild(carte.children[0]);
+    const carteclass = carte.classList+" order-first carteIni";
+    const carteval = carte.innerText;
+    const newcarte = document.createElement("div");
+    newcarte.classList = carteclass;
+    newcarte.innerText = carteval;
+    carte.innerHTML = "";
+    carte.classList = `h-[calc(85vw/${Math.floor(nbLettres/2)+1})] conteneur max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-[calc((85vw/${nbLettres})*2)] mb-3 gap-2 p-2 border border-gray-300 rounded-lg`;
+    carte.appendChild(newcarte);
+    Sortable.create(carte,{
+        group:{
+            name:"shared",
+            pull: true,
+            put: (to, from, draggedElement) => {
+                // Prevent .carteP elements from being dropped into #cartes
+                return (carte.children.length <2 && (!draggedElement.classList.contains('conteneur')) && (!draggedElement.classList.contains('carteA')) && (!draggedElement.classList.contains('carteIni')));
+            },   
+        },
+        animation: 150,
+        sort: false,
+        filter: `.carteIni`,
+        });
+    }
+    </script>
 </head>
 <body class="h-screen flex flex-col items-center m-5 font-sans">
     <header class="h-[12vh]">
@@ -20,38 +62,23 @@
     </header>
     <main id="grille" class="h-[85vh] flex flex-col items-center w-screen">
         <div id="board"></div>
-            <div id ="l0" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
-                <div class="item l0 relative flex items-center carteP justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[75px] max-h-[150px] w-[48px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">D<button class="w-fit h-[] buttonExpand m-[-3px] px-1 rounded bg-orange-400 text-white absolute top-1 right-1 font-medium text-[12px]" onclick="expand(this)" >+</button></div>
+            <div id ="l0" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">
+
             </div>
             <div id ="l1" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
-                <div class="item flex items-center carteP justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[50px] max-h-[150px] w-[33px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">E</div>
-                <div class="item flex items-center carteP justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[50px] max-h-[150px] w-[33px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">D</div>
+
             </div>
             <div id ="l2" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
-                <div class="item flex items-center carteP justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[50px] max-h-[150px] w-[33px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">A</div>
-                <div class="item flex items-center carteP justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[50px] max-h-[150px] w-[33px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">N</div>
+
             </div>
             <div id ="l3" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">
+
             </div>
             <div id ="l4" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
-                <div class="item flex items-center carteP justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[50px] max-h-[150px] w-[33px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">S</div>
-                <div class="item flex items-center carteP justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[50px] max-h-[150px] w-[33px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">M</div>
+
             </div>
             <div id ="l5" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
+
             </div>
         </div>
         <div id="buttons" class="justify-center align-center mb-4">
@@ -59,18 +86,14 @@
                 onclick="jouer()"> Jouer </button>
             <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="piocher" onclick="piocher()">
                 Piocher </button>
+            <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="jouerAction" onclick="jouerAction()">
+                Jouer des Actions </button>
+            <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="jeter" onclick="jeter()">
+                Jeter des Cartes </button>
         </div>
         <div id="cartes" class="sortable-list flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 h-[208px] rounded-lg">
             <div id="deck" class="flex flex-row w-1/2 h-full bg-blue-300 rounded-lg DeEc">
-                <div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[50px] max-h-[150px] w-[33px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">O</div>
-                <div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[50px] max-h-[150px] w-[33px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">I</div>
-                <div class="item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-                h-[50px] max-h-[150px] w-[33px] max-w-[100px] cursor-grab font-bold 
-                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">S</div>
+
             </div>
             <div id="echanges" class="flex flex-row w-1/2 h-full bg-red-200 rounded-lg DeEc">
                 <span id="placeholder" class="p-4 bg-transparent text-white rounded-md flex justify-center items-center opacity-100">Placer vos carte actions OU lettres à jeter ici</span>
