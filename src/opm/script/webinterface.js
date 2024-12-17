@@ -14,17 +14,17 @@ Sortable.create(document.getElementById(`echanges`), {
     filter: `.carteP, .conteneur, .carteIni`, // Prevent .carteP elements from being dragged out
     onStart: function() {
         // Hide placeholder when dragging starts
-        placeholder.style.display = 'none';
+        //placeholder.style.display = 'none';
     },
     onEnd: function(evt) {
         // Show placeholder again when dragging ends, if list is empty
         if (document.getElementById(`echanges`).children.length === 0) {
-            placeholder.style.display = 'block';
+            //placeholder.style.display = 'block';
         }
     },
     onAdd: function(evt) {
         // Hide placeholder after an item has been added to the list
-        placeholder.style.display = 'none';
+        //placeholder.style.display = 'none';
     }
 });
 
