@@ -17,6 +17,11 @@ function jouer(jeu){
         pseudo = document.getElementById("pseudo").value;
         jeuchoisis = jeu;
         sio.emit("inscriptionClient",{pseudo : monpseudo, typeJeu : jeuchoisis});
+        if (jeuchoisis == MPL){
+            window.location.assign("/MotLePlusLong");
+        } else {
+            window.location.assign("/OptiMot")
+        }
     }
 }
 
@@ -24,3 +29,4 @@ sio.on("echecInscription",data =>{
     document.getElementById("info").style.visibility = "visible";
         document.getElementById("info").innerText = data.raison;
 })
+
