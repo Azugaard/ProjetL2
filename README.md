@@ -21,6 +21,8 @@ pip install -r requirements.txt
 - ou aller à cette adresse "http://localhost:5000/" pour le client web (vue des problems avec notre hub et la limite de temps, allez a http://localhost:5000/MotPlusLong ou OptiMot directement. Les pseudos sont randomise dans PlusLongMot)
 - Jouez!
 
+Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i :5000 (voir les processus ecoutant sur lh:5000)
+    Kill ces processus (kill -9 numduprocessus)
 # TODO
 
 ## Serveur
