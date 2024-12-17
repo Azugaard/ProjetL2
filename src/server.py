@@ -218,15 +218,57 @@ def envoieTourProchain():
     flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId())
 
 @socketio.on("cartesAction")
-def onCartesActions():
-    pass
+def onCartesActions(data):
+    global gDict
+
+    OJ = gDict["objJeu"]
+    joueur = OJ.getJoueurEnCours()
+
+    cartesPosees = data["cartes"]
+    if len(cartesPosees) == 0: # si le joueur n'a pas pose de carte action
+        print(f"* JOUEUR {joueur} N'A PAS POSE DES CARTES ACTIONS*")
+        flio.emit("joueTonCoup")
+        return None
+
+    dicoActions = {
+        "MOINS4" : TypeAction.MOINS4,
+        "MOINS5": TypeAction.MOINS5,
+        "ECHANGER": TypeAction.ECHANGER,
+        "ECHANGER_T": TypeAction.ECHANGER_T,
+        "INTERDIT": TypeAction.INTERDIT
+        }
+
+    cartesDonnees = []
+    for c in cartesPosees:
+        if isinstance(c, list): # ça veut dire que c'est une carte interdits
+            _, lettres = c
+            carte: Carte = CarteAction(dicoActions["INTERDIT"], lettres)
+        else:
+            carte: Carte = CarteAction(dicoActions[c])
+        cartesDonnees.append(carte)
+
+    if "cible" not in data.keys():
+        cible = None
+    else:
+        cible = data["cible"]
+
+    reussit = OJ.jouerActions(cartesDonnees, cible)
+    if reussit:
+        print(f"* JOUEUR {joueur} A POSE UNE / DES CARTE(S) ACTION*")
+        flio.emit("joueTonCoup")
+    else:
+        print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
+        flio.emit("coupImpossible")
+
 
 @socketio.on("jouerLettres")
 def onJouerLettres(data):
     global gDict
     OJ = gDict["objJeu"]
     lignesIncorrectes = OJ.jouerLettres(data["cartes"], data["plateauModifie"], data["lignesASuprime"])
-    if len(lignesIncorrectes) != 0:
+    if lignesIncorrectes == None:
+        flio.emit("coupImpossible")
+    elif len(lignesIncorrectes) != 0:
         flio.emit("lignesIncorrects", lignesIncorrectes)
     else:
         socketio.emit("nouvPlateau", OJ.getPlateau) # envoie le plateau modifie a tout le monde

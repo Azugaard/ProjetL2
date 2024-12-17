@@ -2,6 +2,14 @@ socket = io()
 let mescartes = {valeurs : [], action :[]};
 let nbLettres = 0;
 
+//! implementater une verification du fait qu'on peut pas changer l'ordre des lettres
+// comment? en parsant le plateau, on donne a chaque carte une classe avec
+// so ligne et une autre avec sa position dans le mot.
+// pendant la verif cote client, on initialise un compteur a -1. si on trouve
+// que un lettre est dans sa ligne de depart, on compare son indice avec le
+// compteur. si c'est plus grande, on replace le compteur avec l'indice et
+// on continue. sinon on break - lettres pas dans le bon ordre.
+
 function templateCarteP(s){
     return `<div class=item carteP flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
     h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
