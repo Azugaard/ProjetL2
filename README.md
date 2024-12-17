@@ -9,16 +9,17 @@ Installation des bibliotheques python pour le fonctionnement de tout:
 pip install -r requirements.txt
 ```
 
-Pour lancer le serveur:
-    - Lancer le serveur `/src/server.py` avec python
-        4 arguments sont passables dans la ligne de commande pour lancer le serveur :
-        "-nt n" Définit le int "n" comme la taille du tirage des lettres
-        "-nj n" Définit le int "n" comme le nombre max de joueurs de la partie
-        "-scrb" Seulement pour MotLePlusLong, met le jeu en mode Scrabble (pas encore d'affichage des points de lettres sur client web)
-        "-cdic path" Change le dictionnaire pour MotPlusLong (1. il faut un dictionnaire local que vou specefiez, 2. pas pue BIEN tester pour voire si il marche)
-    - Ensuite lancer `textClient.py` pour la version client terminal (se connecte automatiquement a localhost:5000)
-    - ou aller à cette adresse "http://localhost:5000/" pour le client web (vue des problems avec notre hub et la limite de temps, allez a http://localhost:5000/MotPlusLong ou OptiMot directement. Les pseudos sont randomise dans PlusLongMot)
-    - Jouez!
+## Pour lancer le serveur:
+- Lancer le serveur `/src/server.py` avec python
+- 4 arguments sont passables dans la ligne de commande pour lancer le serveur :
+    - `-nt n` Définit le int `n` comme la taille du tirage des lettres
+    - `-nj n` Définit le int `n` comme le nombre max de joueurs de la partie
+    - `-scrb` Seulement pour MotLePlusLong, met le jeu en mode Scrabble (pas encore d'affichage des points de lettres sur client web)
+    - `-cdic path` Change le dictionnaire pour MotPlusLong (1. il faut un dictionnaire local que vou specefiez, 2. pas pue BIEN tester pour voire si il marche)
+    - vous pouvez executer `python server.py --help` pour le help complet
+- Ensuite lancer `textClient.py` pour la version client terminal (se connecte automatiquement a localhost:5000)
+- ou aller à cette adresse "http://localhost:5000/" pour le client web (vue des problems avec notre hub et la limite de temps, allez a http://localhost:5000/MotPlusLong ou OptiMot directement. Les pseudos sont randomise dans PlusLongMot)
+- Jouez!
 
 # TODO
 
