@@ -138,17 +138,20 @@ class PlusLongMot(Jeu):
     # 'V','W','X','Z','Z']
     #? Changement Possible ?
     ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
-    POINTSLETTRES = toFreq(ALPHABET)
+    POINTS_LETTRES = toFreq(ALPHABET) # associe une frequence a chaque lettre
 
-    def __init__(self, joueursMax: int = 2, lettresMax: int = 10):
+    def __init__(self, joueursMax: int = 2, lettresMax: int = 10, scrabble: bool = False):
         super().__init__("MPL", joueursMax)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
         self._numLettresMax = lettresMax
+        self.modeScrabble = scrabble #! is public
 
     def ajouteTentativeJoueur(self, pseudo: str, tentative: str):
         """Ajout `tentative` pour le joueur `pseudo`"""
-        self._tentativesJoueurs[pseudo] = {"mot": tentative, "pts": len(tentative)}
+        self._tentativesJoueurs[pseudo] = {"mot": tentative, 
+                                           "pts": self.calcValeurMot(tentative) if self.modeScrabble else len(tentative) 
+                                           }
     
     #* redefines: Jeu::ajouteJoueur
     # mais ne prend pas en compte si un jeux est remplie
@@ -161,7 +164,10 @@ class PlusLongMot(Jeu):
             return True
         return False
         
-        
+    def calcValeurMot(self, mot: str) -> int:
+        """Calcule la valeur d'un mot dependant de PlusLongMot.POINTS_LETTRES"""
+        return sum([PlusLongMot.POINTS_LETTRES[c] for c in mot])
+
     def resetJeu(self):
         self._tentativesJoueurs = {}
         # self._joueurs = [] # _joueurs privé à Jeu
@@ -171,9 +177,9 @@ class PlusLongMot(Jeu):
     # CHOICE : génère un "c" ou "v" pour PIOCHELETTRE
     def choice(self) -> str:
         if random.random() > 0.5:
-            return "c"
+            return 'c'
         else: 
-            return "v"
+            return 'v'
     
     # PIOCHELETTRE : génère une seule lettre par rapport à la
     # demande voyelle/consonne (ici actuellement généré aléatoirement
@@ -208,7 +214,7 @@ class PlusLongMot(Jeu):
         self._lettres = lettres
 
     
-    def motMax(self, wordList: set[str] = Jeu.dictionnaire, lettresPermis: list[str] = None) -> str: #* O(len(lettresPermis) + 4*(num chars dans wordList))
+    def motMax(self, wordList: set[str] = Jeu.dictionnaire, lettresPermis: list[str] = None) -> tuple[str,int]:
         """
         Dans un liste de mots, trouve le mot qui a la plus grande
         valeur ET qui est construit avec max les memes occurrences
@@ -219,29 +225,29 @@ class PlusLongMot(Jeu):
         @param (list[str]) lettresPermis: liste (ou autre type iterable) de characteres contenant
                                           les occurences de lettres dont chaque mot dans wordList
                                           n'a pas le droit de depasser
-        @returns (str) le mot dans wordList qui a la plus grand valeur
+        @returns (tuple[str,int]) le mot dans wordList qui a la plus grand valeur, et son valeur
         """
         # Les lettres default sont les lettres de tirage de la classe
         lettres = self._lettres if lettresPermis is None else lettresPermis
-        baseFreqs = toFreq(lettres) #* O(len(lettres))
+        baseFreqs = toFreq(lettres)
 
-        longestWord = ""
-        heaviestWord = ("", 0)
+        motValMax = ("", 0)
         # for each word in our word list
-        for word in wordList: #* O(4*(somme de len(word) pour word dans wordList))
+        for word in wordList:
             # calculate the frequencies of all the letters of the word
             wordFreqs = toFreq(word)
             # Verifie que wordFreqs est "sous ensemble" de baseFreqs
             if freqSousFreq(wordFreqs,baseFreqs):
 
-                ptsSum = sum([PlusLongMot.POINTSLETTRES[c] for c in word])
-                if ptsSum > heaviestWord[1]:
-                    heaviestWord = (word, ptsSum)
-                if len(word) > len(longestWord): # if the current word is longer
-                    longestWord = word
+                if self.modeScrabble: # si on utilise la mode scrable
+                    ptsSum = self.calcValeurMot(word)
+                    if ptsSum > motValMax[1]:
+                        motValMax = (word, ptsSum)
+                else: # si on utilise la mode longueur
+                    if len(word) > motValMax[1]: # if the current word is longer
+                        motValMax = (word, len(word))
         
-        print(heaviestWord)
-        return longestWord
+        return motValMax
 
     def estValide(self, mot: str) -> bool:
         """Verifie si un `mot` donné est valid par rapport aux lettres du jeu en cours et le dictionnaire
@@ -321,7 +327,7 @@ class OptiMot(Jeu):
 
     def jouerLettres(self, cartesPosees: list[CarteLettre],
             plateauModifie: list[str],
-            lignesAEnlever: list[int]) -> list[int]|None: 
+            lignesAEnlever: list[int]) -> "(list[int]|None)": 
         """
         Fonction qui traite les lettres (de)places par un joueur pendant son tour
 
@@ -563,8 +569,8 @@ if __name__ == "__main__":
     assert not plm.estValide("ERREUR") and "ERREUR" in JDIC # erreur pas avec LETTRES car trop de R et E, mais il est dans JDIC
     assert not plm.estValide("JANGO") and "JANGO" not in JDIC # jango pas avec LETTRES et est pas dans JDIC
 
-    assert plm.motMax() == "ANAPHRODISIAQUE" # c'est un mot a 15characteres et il est fait avec ces lettres (le seul)
-    #* tout mots 15char avec LETTRES pour prouver au dessus
+    assert plm.motMax()[0] == "ANAPHRODISIAQUE" # c'est un mot a 15characteres et il est fait avec ces lettres (le seul)
+    #* tout mots 15char avec les lettres LETTRES pour prouver au dessus
     lstMotsMax = set()
     for word in JDIC:
         freqLettres = toFreq(LETTRES)
