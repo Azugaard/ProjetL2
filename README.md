@@ -15,6 +15,8 @@ Pour lancer le serveur:
     - ou aller à cette adresse "http://localhost:5000/" pour le client web
     - Jouez!
 
+Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i :5000 (voir les processus ecoutant sur lh:5000)
+    Kill ces processus (kill -9 numduprocessus)
 # TODO
 
 ## Serveur
