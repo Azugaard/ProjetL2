@@ -109,6 +109,7 @@ def onInscriptionClient(data: dict):
         socketio.emit("initialisationPlateau", plateau)
         for j in OJ.getJoueurs():
             flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
+            flio.emit("aToi", to=OJ.getJoueurN(0).getSocketId())
 
 #*############################
 #*###### PARTIE MPL ##########
@@ -270,13 +271,16 @@ def onCartesActions(data):
 def onJouerLettres(data):
     global gDict
     OJ = gDict["objJeu"]
-    lignesIncorrectes = OJ.jouerLettres(data["cartes"], data["plateauModifie"], data["lignesASupprimer"])
+    print(data["cartes"])
+    cartes = [Carte(c) for c in data["cartes"]]
+    lignesIncorrectes = OJ.jouerLettres(cartes, data["plateauModifie"], data["lignesASupprimer"])
+    print(lignesIncorrectes)
     if lignesIncorrectes == None:
         flio.emit("coupImpossible")
     elif len(lignesIncorrectes) != 0:
         flio.emit("lignesIncorrects", lignesIncorrectes)
     else:
-        socketio.emit("nouvPlateau", OJ.getPlateau) # envoie le plateau modifie a tout le monde
+        socketio.emit("nouvPlateau", OJ.getPlateau()) # envoie le plateau modifie a tout le monde
         envoieTourProchain()
 
 @socketio.on("jeter")
@@ -287,7 +291,8 @@ def onJeter(data): # data: int nombre de cartes jetees
     if not reussit:
         flio.emit("echecJette")
     else:
-        flio.emit("modifCartes", {"cartes": listNouvCartes, "remplace": False})
+        cartesStr = list(map(str, listNouvCartes))
+        flio.emit("modifCartes", {"cartes": cartesStr, "remplace": False})
         envoieTourProchain()
 
 

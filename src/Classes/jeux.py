@@ -305,7 +305,8 @@ class OptiMot(Jeu):
             if nouvCart.estCarteAction():
                 self._defausse.append(nouvCart)
             else:
-                self._plateau.append([str(nouvCart)])
+                self._plateau.append(str(nouvCart))
+        self._plateau.append("")
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
         self._scoresJoueurs = {} # forme: {socketId: points}
@@ -331,13 +332,20 @@ class OptiMot(Jeu):
         if len(cartesPosees) == 0:
             print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
             return None
-        
+
+        for i in self._plateau:
+            print(i)
+
+        for i in plateauModifie:
+            print(i)
+
         nbLettrePlateau = 0
         nbLettrePlateauMod = 0
         for mot in plateauModifie:
             nbLettrePlateauMod += len(mot)
         for mot in self._plateau:
             nbLettrePlateau += len(mot)
+        print(len(cartesPosees), nbLettrePlateau, nbLettrePlateauMod)
         if len(cartesPosees) + nbLettrePlateau != nbLettrePlateauMod:
             print("* COUP IMPOSSIBLE, LETTRES AJOUTES /  DISPARUS?? *")
             return None 
@@ -464,6 +472,10 @@ class OptiMot(Jeu):
         @returns bool si le jette + pioche ont ete possibles
         """
         joueur = self.getJoueurEnCours()
+
+        # for c in aJeter:
+        #     print(str(c))
+        #     print(joueur.aEnMain(c))
 
         if any([not joueur.aEnMain(c) for c in aJeter]):
             print("* JET DE CARTE IMPOSSIBLE, CARTE PAS PRESENT DANS MAIN DU JOUEUR *")
