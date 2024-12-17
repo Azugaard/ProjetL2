@@ -5,7 +5,9 @@ from pystyle import Colors, Colorate
 sio = socketio.Client()
 
 host = "http://localhost:5000"
-global username
+global username, modeScrabble, scrabbleValeurs
+modeScrabble = False
+scrabbleValeurs = {}
 # global estSpectateur, exitQueue
 # estSpectateur = True
 
@@ -28,13 +30,16 @@ def inputAvecTimeout(queue: mp.Queue):
 
 @sio.on("connected")
 def onConnected(data):
-    global username
+    global username, modeScrabble, scrabbleValeurs
 
-    if data not in ("MPL", ""):
+    if data["typeJeu"] not in ("MPL", ""):
         print("Un jeu autre que Mot Plus Long est en cours. Ce jeu n'a pas une interface texte.")
         sio.shutdown()
         sys.exit()
 
+    #* ceci serais ideale a mettre dans "reussitInscription". Mais nous avons plus cette event. Donc je l'ai mis la
+    modeScrabble = data["modeScrabble"] # determine si on est en mode scrabble
+    scrabbleValeurs = data["scrabbleValeurs"] # recupere les valeurs que represente chaque lettre
     username = ""
     while len(username) == 0:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
@@ -78,19 +83,29 @@ def onChoisirTypeLettre(data):
 @sio.on("lettresTirage")
 def onLettresTirage(data):
     clear()
-    # if estSpectateur:
-    #     if not exitQueue.empty():
-    #         sio.shutdown()
-    #         sys.exit()
-    #     print("Appuyer sur n'importe quelle touche lettre puis entree pour sortir.")
-    #     print("----------------")
+
+    # affiche les valeurs pour chaque lettre du tirage si en mode scrabble
+    # if modeScrabble:
+    #     i = 0
+    #     for lettre in data["lettres"]:
+    #         print(f"{lettre}:{scrabbleValeurs[lettre]}", end="\t")
+    #         if i%5 == 0:
+    #             print("")
+    #         i += 1
 
     TIME_LIMIT = data["timer"]
     # TIME_LIMIT = 5
 
     lets = data["lettres"]
-    print("\nVoici des lettres pour ce tour: ", end="")
-    print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
+    print("\nVoici des lettres {} pour ce tour: ".format("(et leurs points)" if modeScrabble else ""), end="")
+    # print(Colorate.Horizontal(Colors.rainbow," ".join(lets)))
+    if modeScrabble:
+        # affiche les lettres dans la forme LETTRE|POINTS pour le mode scrabble
+        coloredStr = [f"\033[38;5;46m{l}\033[0m|\033[38;5;4m{scrabbleValeurs[l]}" for l in lets]
+        print(" ".join(coloredStr) + "\033[0m")
+    else:
+        # affiche just les lettres
+        print("\033[38;5;46m" + " ".join(lets) + "\033[0m")
 
     # if estSpectateur == True:
     #     return None
@@ -100,7 +115,7 @@ def onLettresTirage(data):
     # cree un nouveau process (methode: spawn) qui execute inputAvecTimeout
     procInput = mp.Process(target = inputAvecTimeout ,args = (infoQueue,))
 
-    print(f"Vous avez {TIME_LIMIT} secondes pour trouver une réponse.")
+    print(f"Vous avez \033[38;5;196m{TIME_LIMIT}\033[0m secondes pour trouver une réponse.")
     print("Veuillez entrer votre tentative: ", end="", flush=1)
     procInput.start() # on appele le processus    
 
@@ -149,10 +164,11 @@ def onGagnantsFinjeu(data):
         debutMsg = "Le{plur} gagnant{plur} {etre}: ".format(plur = "s" if pUn else "", etre="sont" if pUn else "est")
         print(debutMsg + ", ".join(gagnants).strip(", "))
         print("\nVoila toutes les tentatives:")
-        for user, tent in data["toutesTentatives"].items():
-            print("{}: {} ({})".format(user, tent["mot"], tent["pts"]))
+        # affiche les resultats de tout les joueurs en ordre descendant des points
+        for user, tent in sorted(data["toutesTentatives"].items(), key= lambda x: x[1]["pts"], reverse = True):
+            print("{}: \"{}\" ({})".format(user, tent["mot"], tent["pts"]))
 
-    print("\nUn mot optimale etait ", data["motOpt"])
+    print(f"\nUn mot optimale etait {data['motOpt']} ({data['ptsMotOpt']})")
     print("")
 
     # if estSpectateur == True: 

@@ -31,7 +31,7 @@ class Joueur:
         """Ajoute un carte a la main du joueur"""
         self._main.append(carte)
     
-    def enleveCarte(self, carte) -> (Carte|None):
+    def enleveCarte(self, carte: Carte) -> "(Carte|None)":
         """
         Enleve un carte de la main du joueur qui correspond a celui donné
 
