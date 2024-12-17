@@ -3,7 +3,7 @@ import os, sys
 import argparse as argp
 import flask_socketio as flio
 from Classes import *
-# from larousse_api import larousse
+#from larousse_api import larousse
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
@@ -161,7 +161,7 @@ def trouverGagnant():
             gagnants.append(user)
     motOpt, ptsMotOpt = gDict["objJeu"].motMax()
     #defMotOpt=larousse.get_definitions(motOpt)
-    defMotOpt = ""
+    defMotOpt="n'est plus disponible à cause du temps de recherche parfois un peu trop long"
     print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({ptsMotOpt}pts)\033[0m *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     gDict["typesLettres"] = [] 
@@ -360,21 +360,30 @@ if __name__ == "__main__":
                     description="Permet de commencer le serveur flask et servir des donnes aux clients web et textuel")
 
     parser.add_argument("-nt", "--taille_tirage", type=int, 
-                        metavar="n",
+                        metavar="taille",
                         help="Definie combien de lettres vont etre disponibles aux joueurs",
                         default=10)
     parser.add_argument("-nj", "--n_joueurs", type=int,
-                        metavar="n",
+                        metavar="n_max",
                         help="Nombre maximum de joueurs qui peuvent joindre le jeu",
                         default=2)
     parser.add_argument("-scrb", "--mode_scrabble", type=bool,
                         help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
                         action=argp.BooleanOptionalAction)
-
+    parser.add_argument("-cdic", "--custom_dictionary", type=str,
+                        metavar = "path_au_dict",
+                        help="Change le dictionnaire pour MotPlusLong au fichier donnee",
+                        default="")
     args = parser.parse_args()
     gDict["joueursMax"] = args.n_joueurs
     gDict["tailleTirage"] = args.taille_tirage
     gDict["modeScrabble"] = args.mode_scrabble
+
+    #! je ne sais pas si ça marche correctement car il faut plus tester. Mais le client web NE MARCHE PAS!
+    if args.custom_dictionary != "":
+        # list le fichier entier, met tout en upper, enleve les lignes vides (nouvelles lignes a la fin), separe par mot et met dans un ensemble
+        # apres cela, remplace notre dictionnaire dans la classe PlusLongMot
+        Jeu.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
 
     #TODO for other dictionnaries: create paramater to choose other dicts. Then here
     #TODO just modify the static class attribute Jeu.dictionnaire tu be the word in the desired file / language

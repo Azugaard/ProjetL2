@@ -7,10 +7,10 @@ let droit=false;
 let modeScrabble;
 let scrabbleValeurs = {};
 
-function templateCarteP(v,p){
+function templateCarteP(nbLettres,lettre,pts){
     return `<div class=item carteP flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
     h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
-    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]>${v}<div class="w-fit h-[] m-[-3px] px-1 rounded bg-orange-400 text-white absolute top-1 right-1 font-medium text-[12px]" >${p}</div></div>`
+    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]>${lettre}<div class="w-fit h-[] m-[-3px] px-1 rounded bg-orange-400 text-white absolute top-1 right-1 font-medium text-[12px]" >${pts}</div></div>`
 }
 
 
@@ -74,6 +74,7 @@ sio.on("connected", (data) => {
     // sauvegarde de si on est en mot scrabble + le sauvegarde des valeurs pour chaque lettre
     modeScrabble = data["modeScrabble"];
     scrabbleValeurs = data["scrabbleValeurs"]
+    document.getElementById("lancerPartie").style.visibility = "visible";
     if (pseudo == ""){
         pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
     }
@@ -98,9 +99,16 @@ sio.on("lettresTirage",data =>{
     let nbLettres = lettresMot.length
     for (let d of lettresMot){
         liste.push(d);
-        let classesCarte = `item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-                            h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
-                            text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]`
+        let classesCarte;
+        if (modeScrabble) {
+            // formate les cartes pour le mode scrabble
+            classesCarte = templateCarteP(nbLettres, d, scrabbleValeurs[d]);
+        } else {
+            // meme que au dessus mais on affiche pas les points
+            classesCarte = `item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+                                h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
+                                text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]`
+        }
         cartes.innerHTML += `<div class="${classesCarte}" draggable="true">${d}</div>`
     }// La ligne au dessus nous permet de crée les cartes qui vont nous permettre de jouer
     const newSpan = document.createElement("span");
@@ -127,12 +135,23 @@ sio.on("resultatTentativeMPL", data =>{
 sio.on("gagnantsFinJeu", (data) =>{
     // console.log(data);
     let ptsMotOpt = data["ptsMotOpt"];
-    let def= data["definition"];
+    //let def= data["definition"];
+    //def = JSON.stringify(def);
+    //console.log(typeof def);
+    //def = def.split("1").pop();
+    //console.log(def);
     for (let d of data.motOpt){
         //! les valeurs pour chaque lettre de l'alphabet sont dans la map scrabbleValeurs
-        let classesCarte = `disabled item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+        let classesCarte 
+        if (modeScrabble) {
+            // affichage des cartes avec mode scrabble
+            classesCarte = templateCarteP(data.motOpt.length, d, scrabbleValeurs[d]);
+        } else { 
+            // affichage des cartes non mode scrabble
+            classesCarte = `disabled item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
                             h-[calc(85vw/${Math.floor(data.motOpt.length/2)+1})] max-h-[150px] w-[calc(85vw/${data.motOpt.length})] max-w-[100px] cursor-grab font-bold
                             text-[25px] sm:text-[30px] md:text-[35px] lg:text-[45px]`;
+        }
         plateau.innerHTML += `<div class="${classesCarte}" draggable="false">${d}</div>`;
     }// La ligne du dessus nous permet d'afficher la réponse sous forme de carte qui elle ne sont pas drag and drop
     if (data.gagnants.length > 0) {// Ce if permet de formater le message au singulier ou au pluriel dépendant du nombres de gagnants
@@ -145,7 +164,8 @@ sio.on("gagnantsFinJeu", (data) =>{
     } else {
         gagnant.innerHTML = "Il n'y a aucun gagnants!"
     }
-    opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau\n la definition : ${def}`;
+    opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau`;
+    //opti.innerHTML = ` la definition : ${def}`
     rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
     document.getElementById("rejouerJeu").style.visibility = "visible";
 });

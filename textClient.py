@@ -170,8 +170,6 @@ def onGagnantsFinjeu(data):
 
     print(f"\nUn mot optimale etait {data['motOpt']} ({data['ptsMotOpt']})")
     print("")
-    print(f"la définition : {data['definition']}")
-    print("")
 
     # if estSpectateur == True: 
     #     return None
