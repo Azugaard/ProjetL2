@@ -4,13 +4,13 @@ pseudo = ""
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
 let droit=false;
-let modeScrabble;
+let modeScrabble = false;
 let scrabbleValeurs = {};
 
 function templateCarteP(nbLettres,lettre,pts){
     return `<div class=item carteP flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
     h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
-    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]>${lettre}<div class="w-fit h-[] m-[-3px] px-1 rounded bg-orange-400 text-white absolute top-1 right-1 font-medium text-[12px]" >${pts}</div></div>`
+    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]>${lettre}:${pts}</div>`;
 }
 
 
@@ -107,14 +107,14 @@ sio.on("lettresTirage",data =>{
         let classesCarte;
         if (modeScrabble) {
             // formate les cartes pour le mode scrabble
-            classesCarte = templateCarteP(nbLettres, d, scrabbleValeurs[d]);
+            cartes.innerHTML += templateCarteP(nbLettres, d, scrabbleValeurs[d]);
         } else {
             // meme que au dessus mais on affiche pas les points
             classesCarte = `item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
                                 h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
                                 text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]`
+            cartes.innerHTML += `<div class="${classesCarte}" draggable="true">${d}</div>`
         }
-        cartes.innerHTML += `<div class="${classesCarte}" draggable="true">${d}</div>`
     }// La ligne au dessus nous permet de crée les cartes qui vont nous permettre de jouer
     const newSpan = document.createElement("span");
     newSpan.id = "timer"
@@ -150,14 +150,14 @@ sio.on("gagnantsFinJeu", (data) =>{
         let classesCarte 
         if (modeScrabble) {
             // affichage des cartes avec mode scrabble
-            classesCarte = templateCarteP(data.motOpt.length, d, scrabbleValeurs[d]);
+            plateau.innerHTML += templateCarteP(data.motOpt.length, d, scrabbleValeurs[d]);
         } else { 
             // affichage des cartes non mode scrabble
             classesCarte = `disabled item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
                             h-[calc(85vw/${Math.floor(data.motOpt.length/2)+1})] max-h-[150px] w-[calc(85vw/${data.motOpt.length})] max-w-[100px] cursor-grab font-bold
                             text-[25px] sm:text-[30px] md:text-[35px] lg:text-[45px]`;
+            plateau.innerHTML += `<div class="${classesCarte}" draggable="false">${d}</div>`;
         }
-        plateau.innerHTML += `<div class="${classesCarte}" draggable="false">${d}</div>`;
     }// La ligne du dessus nous permet d'afficher la réponse sous forme de carte qui elle ne sont pas drag and drop
     if (data.gagnants.length > 0) {// Ce if permet de formater le message au singulier ou au pluriel dépendant du nombres de gagnants
 
