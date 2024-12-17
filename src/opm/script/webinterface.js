@@ -59,12 +59,14 @@ plateaux.forEach((plateau) => {
         filter: `.conteneur`,
         onAdd: function(ajout) {
             const carte = ajout.item;
-            const cible =ajout.to;
-            if (cible && cible.id){
-                if (carte.classList.contains(cible.id)){
-                    carte.children[0].style.visibility = "visible";
-                } else {
-                    carte.children[0].style.visibility = "hidden";
+            const cible = ajout.to;
+            if (carte.classList.contains("carteP") && cible.classList.contains("plateau")){
+                if (cible && cible.id){
+                    if (carte.classList.contains(cible.id)){
+                        carte.children[0].style.visibility = "visible";
+                    } else {
+                        carte.children[0].style.visibility = "hidden";
+                    }
                 }
             }
         },
