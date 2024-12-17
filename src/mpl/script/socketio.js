@@ -134,6 +134,7 @@ sio.on("resultatTentativeMPL", data =>{
 sio.on("gagnantsFinJeu", (data) =>{
     // console.log(data);
     let ptsMotOpt = data["ptsMotOpt"];
+    let def= data["definition"];
     for (let d of data.motOpt){
         //! les valeurs pour chaque lettre de l'alphabet sont dans la map scrabbleValeurs
         let classesCarte 
@@ -158,7 +159,7 @@ sio.on("gagnantsFinJeu", (data) =>{
     } else {
         gagnant.innerHTML = "Il n'y a aucun gagnants!"
     }
-    opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau`;
+    opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau\n la definition : ${def}`;
     rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
     document.getElementById("rejouerJeu").style.visibility = "visible";
 });

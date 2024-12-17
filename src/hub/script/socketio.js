@@ -17,8 +17,8 @@ function jouer(jeu){
         pseudo = document.getElementById("pseudo").value;
         jeuchoisis = jeu;
         sio.emit("inscriptionClient",{pseudo : monpseudo, typeJeu : jeuchoisis});
-        if (jeuchoisis == MPL){
-            window.location.assign("/MotLePlusLong");
+        if (jeuchoisis == "MPL"){
+            window.location.assign("/MotPlusLong");
         } else {
             window.location.assign("/OptiMot")
         }
