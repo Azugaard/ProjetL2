@@ -3,7 +3,7 @@ import os, sys
 import argparse as argp
 import flask_socketio as flio
 from Classes import *
-# from larousse_api import larousse
+from larousse_api import larousse
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
@@ -159,8 +159,7 @@ def trouverGagnant():
         elif ptsMax != 0 and pts == ptsMax:
             gagnants.append(user)
     motOpt, ptsMotOpt = gDict["objJeu"].motMax()
-    #defMotOpt=larousse.get_definitions(motOpt)
-    defMotOpt = ""
+    defMotOpt=larousse.get_definitions(motOpt)
     print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({ptsMotOpt}pts)\033[0m *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     gDict["typesLettres"] = [] 
