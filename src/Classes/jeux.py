@@ -174,13 +174,6 @@ class PlusLongMot(Jeu):
         for joueur in self.getJoueurs(): # vider tout les joueurs
             self.enleveJoueur(joueur.getSocketId())
 
-    # CHOICE : génère un "c" ou "v" pour PIOCHELETTRE
-    def choice(self) -> str:
-        if random.random() > 0.5:
-            return 'c'
-        else: 
-            return 'v'
-    
     # PIOCHELETTRE : génère une seule lettre par rapport à la
     # demande voyelle/consonne (ici actuellement généré aléatoirement
     # conformément au cahier des charges de la phase 1 (peut-etre avec weights dans random.choices()))
@@ -312,20 +305,22 @@ class OptiMot(Jeu):
             if nouvCart.estCarteAction():
                 self._defausse.append(nouvCart)
             else:
-                self._plateau.append([str(nouvCart)])
+                self._plateau.append(str(nouvCart))
+        self._plateau.append("")
         self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
         self._scoresJoueurs = {} # forme: {socketId: points}
 
     def distribuerCartes(self):
+        """Distribue 10 cartes a chaque joueur qui est dans le jeu"""
         for j in self._joueurs:
             for _ in range(10):
                 j.ajouteCarte(self.piocherCarte(init=True))
 
 
     def jouerLettres(self, cartesPosees: list[CarteLettre],
-            plateauModifie: list[str],
-            lignesAEnlever: list[int]) -> "(list[int]|None)": 
+                    plateauModifie: list[str],
+                    lignesAEnlever: list[int]) -> "(list[int]|None)": 
         """
         Fonction qui traite les lettres (de)places par un joueur pendant son tour
 
@@ -337,13 +332,20 @@ class OptiMot(Jeu):
         if len(cartesPosees) == 0:
             print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
             return None
-        
+
+        for i in self._plateau:
+            print(i)
+
+        for i in plateauModifie:
+            print(i)
+
         nbLettrePlateau = 0
         nbLettrePlateauMod = 0
         for mot in plateauModifie:
             nbLettrePlateauMod += len(mot)
         for mot in self._plateau:
             nbLettrePlateau += len(mot)
+        print(len(cartesPosees), nbLettrePlateau, nbLettrePlateauMod)
         if len(cartesPosees) + nbLettrePlateau != nbLettrePlateauMod:
             print("* COUP IMPOSSIBLE, LETTRES AJOUTES /  DISPARUS?? *")
             return None 
@@ -351,6 +353,7 @@ class OptiMot(Jeu):
         moinsDe4 = False
         moinsDe5 = False
         lettresInterdits = ""
+        # regarde quelles cartes actions sont en cours (qui affecterons ce tour)
         for c, _ in self._actionsEnCours:
             if c == TypeAction.INTERDIT:
                 lettresInterdits += "".join(*c.getInterdits())
@@ -369,6 +372,8 @@ class OptiMot(Jeu):
             if plateauModifie[ligne] == self._plateau[ligne] or mot == "":
                 continue # ligne pas modifie par joueur ou ligne vide
             else:
+                # si la carte n'est pas valide, ou si elle est plus long
+                # que la taille authorisé par un carte action
                 if (not self.estValide(mot) or (moinsDe4 and len(mot) > 4) 
                     or (moinsDe5 and len(mot) > 5)):
                     lignesIncorrectes.append(ligne)
@@ -398,7 +403,7 @@ class OptiMot(Jeu):
         @param (list[CarteAction]) cartes: liste des cartes actions qu'a pose le joueur
         @param (int) cible: si il y a un action ECHANGER qui echange avec un joueur specifique,
                             cette cible designe qui est le joueur avec qui echanger le main
-        @returns: (bool) 
+        @returns: (bool) False si il existe un carte pas dans la main du joueur, sinon True 
         """
         
         joueur = self.getJoueurEnCours()
@@ -434,7 +439,7 @@ class OptiMot(Jeu):
                 self._actionsEnCours.append((carte, self._numTour))
         return True
 
-    def piocherCarte(self, init=False) -> Carte:
+    def piocherCarte(self, init: bool = False) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
 
         # condition pour piocher des cartes pour les joueurs au debut
@@ -467,6 +472,10 @@ class OptiMot(Jeu):
         @returns bool si le jette + pioche ont ete possibles
         """
         joueur = self.getJoueurEnCours()
+
+        # for c in aJeter:
+        #     print(str(c))
+        #     print(joueur.aEnMain(c))
 
         if any([not joueur.aEnMain(c) for c in aJeter]):
             print("* JET DE CARTE IMPOSSIBLE, CARTE PAS PRESENT DANS MAIN DU JOUEUR *")
@@ -516,7 +525,7 @@ class OptiMot(Jeu):
 
         return self._numTour
     
-    def enleveJoueur(self, socketId):
+    def enleveJoueur(self, socketId: str):
         quiPart = self.getJoueurFromSockID(socketId)
         if quiPart == None:
             return
@@ -547,11 +556,11 @@ class OptiMot(Jeu):
     
     def getPlateau(self) -> list[str]:
         """Renvoie une copie de plateau"""
-        return copy.copy(self._plateau)
+        return self._plateau.copy()
     
     #!!!!!!!! que pour les testes
     def setPlateau(self, liste: list[str]):
-        self._plateau = copy.copy(liste)
+        self._plateau = liste.copy()
 
     # testing
 if __name__ == "__main__":

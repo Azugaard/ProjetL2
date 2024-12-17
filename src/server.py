@@ -109,6 +109,7 @@ def onInscriptionClient(data: dict):
         socketio.emit("initialisationPlateau", plateau)
         for j in OJ.getJoueurs():
             flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
+            flio.emit("aToi", to=OJ.getJoueurN(0).getSocketId())
 
 #*############################
 #*###### PARTIE MPL ##########
@@ -270,13 +271,16 @@ def onCartesActions(data):
 def onJouerLettres(data):
     global gDict
     OJ = gDict["objJeu"]
-    lignesIncorrectes = OJ.jouerLettres(data["cartes"], data["plateauModifie"], data["lignesASupprimer"])
+    print(data["cartes"])
+    cartes = [Carte(c) for c in data["cartes"]]
+    lignesIncorrectes = OJ.jouerLettres(cartes, data["plateauModifie"], data["lignesASupprimer"])
+    print(lignesIncorrectes)
     if lignesIncorrectes == None:
         flio.emit("coupImpossible")
     elif len(lignesIncorrectes) != 0:
         flio.emit("lignesIncorrects", lignesIncorrectes)
     else:
-        socketio.emit("nouvPlateau", OJ.getPlateau) # envoie le plateau modifie a tout le monde
+        socketio.emit("nouvPlateau", OJ.getPlateau()) # envoie le plateau modifie a tout le monde
         envoieTourProchain()
 
 @socketio.on("jeter")
@@ -287,7 +291,8 @@ def onJeter(data): # data: int nombre de cartes jetees
     if not reussit:
         flio.emit("echecJette")
     else:
-        flio.emit("modifCartes", {"cartes": listNouvCartes, "remplace": False})
+        cartesStr = list(map(str, listNouvCartes))
+        flio.emit("modifCartes", {"cartes": cartesStr, "remplace": False})
         envoieTourProchain()
 
 
@@ -374,10 +379,11 @@ if __name__ == "__main__":
     gDict["tailleTirage"] = args.taille_tirage
     gDict["modeScrabble"] = args.mode_scrabble
 
+    #! je ne sais pas si ça marche correctement car il faut plus tester. Mais le client web NE MARCHE PAS!
     if args.custom_dictionary != "":
         # list le fichier entier, met tout en upper, enleve les lignes vides (nouvelles lignes a la fin), separe par mot et met dans un ensemble
         # apres cela, remplace notre dictionnaire dans la classe PlusLongMot
-        PlusLongMot.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
+        Jeu.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
 
     #TODO for other dictionnaries: create paramater to choose other dicts. Then here
     #TODO just modify the static class attribute Jeu.dictionnaire tu be the word in the desired file / language

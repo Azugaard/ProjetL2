@@ -43,7 +43,7 @@ Sortable.create(document.getElementById(`deck`), {
     filter: `.carteP, .conteneur`, // Prevent .carteP elements from being dragged out
 });
 
-let plateaux = document.querySelectorAll(`#grille > .plateau`);
+let plateaux = document.querySelectorAll(`#board > .plateau`);
 plateaux.forEach((plateau) => {
     Sortable.create(plateau, {
         group: {
