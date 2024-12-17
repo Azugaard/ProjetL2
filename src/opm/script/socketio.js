@@ -12,6 +12,36 @@ const boutonsControle = [jouer, piocher, jouerAction, jeter]
 // on continue. sinon on break - lettres pas dans le bon ordre.
 
 
+//! CONTINUE WITH THIS
+function verifLocale() {
+    let tabMot = [];
+    let cmptMesLettres = 0;
+    let lignes = document.getElementById("board").children
+    for (let i = 0; i < 6; i++) {
+        let cmpt = -1; // pour verifier le bon order des cartes ... bon on se comprend
+        let mot = "";
+        let lettres = lignes[i].children
+        for (let l of lettres) {
+            // l est un lettre
+            if (l.innerHTML[0].match([A-Z]/i)) {
+                mot += l.innerHTML[0];
+            } else { // l est une lettre qui a ete recouverte
+                let cartesDedans = l.children;
+                // si les deux lettres dans le div de decouvrement sont les memes
+                if (cartesDedans[0].innerHTML[0] == cartesDedans[1].innerHTML[0]) {
+                    return False;
+                } else {
+                    mot += cartesDedans[1].innerHTML[0];
+                }
+            }
+        }
+    }
+}
+
+function jouer() { 
+    // a definir
+}
+
 function expand(button){
     let carte = button.parentNode;
     carte.removeChild(carte.children[0]);
@@ -60,6 +90,10 @@ function templateCarteA(s){
 
 sio.on("initialisationPlateau", (data) => {// data est une liste de string qui represente l'état initiale du plateau
     console.log("init",data)
+
+    // on disable tout les boutons
+    boutonsControle.forEach((b) => b.setAttribute("disabled", "disabled"))
+
     let kids = document.getElementById("board").children;
     for (let ligne of kids) { // on enleve les cartes dans le plateau
         while (ligne.hasChildNodes()){
@@ -98,7 +132,8 @@ sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de stri
 });
 
 sio.on("aToi", () => {
-    //
+    // joueur peut appuyer sur tout
+    boutonsControle.forEach((b) => b.setAttribute("disabled", ""))
 });
 
 
