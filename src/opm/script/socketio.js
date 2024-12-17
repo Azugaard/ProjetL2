@@ -1,7 +1,9 @@
 sio = io()
 let mescartes = {valeurs : [], action :[]};
+let mescartesvaleurs = [];
 let nbLettres = 0;
 const boutonsControle = ["jouer", "piocher", "jouerAction", "jeter"]
+let etatplateau = [];
 
 //! implementater une verification du fait qu'on peut pas changer l'ordre des lettres
 // comment? en parsant le plateau, on donne a chaque carte une classe avec
@@ -41,7 +43,6 @@ function verifLocale() {
             if (l.children.length > 1) {
                 let cartesDedans = l.children;
                 // si les deux lettres dans le div de decouvrement sont les memes
-                console.log(cartesDedans[0].innerText, cartesDedans[1].innerText)
                 if (cartesDedans[0].innerText == cartesDedans[1].innerText) {
                     return false;
                 }
@@ -55,9 +56,17 @@ function verifLocale() {
     return true; // tout bon!
 }
 
+sio.on("nouvPlateau",data => {
+    etatplateau = data;
+    formaterPlateau(etatplateau)
+})
+
 function jouer() { 
+    mescartesvaleurs = [];
     // a definir
     let plateau =[];
+    let indexsupp = [];
+    let index = 0;
     for (ligne of document.getElementById("grille").children){
         if (ligne.children.length == 0){
             break;
@@ -65,6 +74,9 @@ function jouer() {
         let l = "";
         for (lettre of l.children){
             if (lettre.children.length > 1){
+                if (!indexsupp.contains(index)){
+                    indexsupp.push(index);
+                }
                 l += lettre.children[1].innerText;
             } else if (lettre.children[0].classList.contains("carteIni")){
                 l += lettre.children[0].innerText;
@@ -73,12 +85,25 @@ function jouer() {
             }
         }
         plateau.push(l);
+        index++;
     }
     console.log(verifLocale())
     if (verifLocale()){
-        sio.emit("jouerLettres")
+        for (cartemain of document.getElementById("deck").children){
+            if (carte.classList.contains(`carteM`)){
+                mescartesvaleurs.push(carte.innerText);
+            }
+        }
+        let cartesdutour = [];
+        for (cartejouer of mescartes.valeurs){
+            if (!mescartesvaleurs.includes(cartejouer)){
+                cartesdutour.push(cartejouer);
+            }
+        }
+        sio.emit("jouerLettres", {cartes : cartesdutour, plateauModifier : plateau, lignesASupprimer : indexsupp});
     } else {
         alert("Coups non valide rejouer!");
+        formaterPlateau(etatplateau);
     }
 }
 
@@ -113,12 +138,16 @@ function piocher(){
 }
 
 function formaterPlateau(p){
+    nbLettres = 0;
     let kids = document.getElementById("board").children;
     for (let ligne of kids) { // on enleve les cartes dans le plateau
         while (ligne.hasChildNodes()){
             ligne.removeChild(ligne.firstChild)
         }
     };
+    for (let lettres of p){
+        nbLettres = nbLettres < lettres.length ? lettres.length : nbLettres;
+    }
     for (let i = 0; i < p.length; i++){
         for (lettre of p[i]){
             const idligne = `l${i}`
