@@ -166,7 +166,7 @@ def onGagnantsFinjeu(data):
         print("\nVoila toutes les tentatives:")
         # affiche les resultats de tout les joueurs en ordre descendant des points
         for user, tent in sorted(data["toutesTentatives"].items(), key= lambda x: x[1]["pts"], reverse = True):
-            print("{}: {} ({})".format(user, tent["mot"], tent["pts"]))
+            print("{}: \"{}\" ({})".format(user, tent["mot"], tent["pts"]))
 
     print(f"\nUn mot optimale etait {data['motOpt']} ({data['ptsMotOpt']})")
     print("")
