@@ -51,10 +51,22 @@ plateaux.forEach((plateau) => {
             pull: true, // Allow dragging out of the plateau
             put: (to, from, draggedElement) => {
                 // Prevent .carteP elements from being dropped into #cartes
-                return ((!draggedElement.classList.contains('conteneur')));
-            },        },
+                return ((!draggedElement.classList.contains('conteneur')) && (!draggedElement.classList.contains('carteA')));
+            },       
+        },
         animation: 150,
         sort: true, // Enable sorting within each plateau
-        filter: `.conteneur`
+        filter: `.conteneur`,
+        onAdd: function(ajout) {
+            const carte = ajout.item;
+            const cible =ajout.to;
+            if (cible && cible.id){
+                if (carte.classList.contains(cible.id)){
+                    carte.children[0].style.visibility = "visible";
+                } else {
+                    carte.children[0].style.visibility = "hidden";
+                }
+            }
+        },
     });
 });
