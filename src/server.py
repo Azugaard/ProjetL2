@@ -26,7 +26,7 @@ def acceuil():
 def serveScriptsHub(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "hub/script/"), filepath)
 
-@app.route("/MotPlusLong")
+@app.route("/MotPlusLong/")
 def longestWordPage():
     return fl.send_file(os.path.join(app.config["HOME_DIR"], "mpl/templates/index.html"))
 
@@ -34,7 +34,7 @@ def longestWordPage():
 def serveScriptsMPL(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "mpl/script/"), filepath)
 
-@app.route("/OptiMot")
+@app.route("/OptiMot/")
 def OptiMotPage():
     return fl.send_file(os.path.join(app.config["HOME_DIR"], "opm/templates/index.html"))
 
