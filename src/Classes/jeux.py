@@ -387,7 +387,7 @@ class OptiMot(Jeu):
             for i in lignesAEnlever:
                 ligne = plateauModifie[i]
                 for c in ligne: # on met des cartes qui etait dans le mots enleves dans la defausee
-                    carte = Carte(c)
+                    carte = CarteLettre(c)
                     self.jeteDansDefausse(carte)
                 plateauModifie.pop(i)
             
@@ -584,7 +584,7 @@ if __name__ == "__main__":
     # print("main j1:", *list(map(str, j1.getMain())))
     print(OM.jouerActions([cA2]))
     OM.setPlateau(["h", "c", "d", "f", "i"])
-    LI = OM.jouerLettres([Carte("b"), Carte("e")], ["h", "bec", "dee", "f", "i"], [1])
+    LI = OM.jouerLettres([CarteLettre("b"), CarteLettre("e")], ["h", "bec", "dee", "f", "i"], [1])
     print("LI",LI)
     print("main j1: ", *list(map(str, j1.getMain())))
     print(OM.getPlateau())

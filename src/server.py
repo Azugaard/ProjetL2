@@ -274,7 +274,7 @@ def onJouerLettres(data):
     global gDict
     OJ = gDict["objJeu"]
     print(data["cartes"])
-    cartes = [Carte(c) for c in data["cartes"]]
+    cartes = [CarteLettre(c) for c in data["cartes"]]
     lignesIncorrectes = OJ.jouerLettres(cartes, data["plateauModifie"], data["lignesASupprimer"])
     print(lignesIncorrectes)
     if lignesIncorrectes == None:
@@ -288,7 +288,7 @@ def onJouerLettres(data):
 @socketio.on("jeter")
 def onJeter(data): # data: int nombre de cartes jetees
     global gDict
-    cartes = [Carte(c) for c in data]
+    cartes = [CarteLettre(c) for c in data]
     listNouvCartes, reussit = gDict["objJeu"].jeterCartes(cartes)
     if not reussit:
         flio.emit("echecJette")
