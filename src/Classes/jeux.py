@@ -342,7 +342,16 @@ class OptiMot(Jeu):
             print("* COUP IMPOSSIBLE, LETTRES AJOUTES /  DISPARUS?? *")
             return None 
 
-        #! check if no cards in banned letters
+        moinsDe4 = False
+        moinsDe5 = False
+        lettresInterdits = ""
+        for c, _ in self._actionsEnCours:
+            if c == TypeAction.INTERDIT:
+                lettresInterdits += "".join(*c.getInterdits())
+            elif c == TypeAction.MOINS4:
+                moinsDe4 = True
+            elif c == TypeAction.MOINS5:
+                moinsDe5 = True
 
         joueur = self.getJoueurEnCours()
         if any([not joueur.aEnMain(c) for c in cartesPosees]):
@@ -354,7 +363,8 @@ class OptiMot(Jeu):
             if plateauModifie[ligne] == self._plateau[ligne] or mot == "":
                 continue # ligne pas modifie par joueur ou ligne vide
             else:
-                if not self.estValide(mot):
+                if (not self.estValide(mot) or (moinsDe4 and len(mot) > 4) 
+                    or (moinsDe5 and len(mot) > 5)):
                     lignesIncorrectes.append(ligne)
 
         if len(lignesIncorrectes) == 0:
@@ -375,19 +385,25 @@ class OptiMot(Jeu):
         return lignesIncorrectes
 
 
-    def jouerActions(self, cartes: list[CarteAction], cible: int = None):
+    def jouerActions(self, cartesPosees: list[CarteAction], cible: int = None):
         """
         Parse tout les cartes actions et effectue leurs actions
 
         @param (list[CarteAction]) cartes: liste des cartes actions qu'a pose le joueur
         @param (int) cible: si il y a un action ECHANGER qui echange avec un joueur specifique,
                             cette cible designe qui est le joueur avec qui echanger le main
+        @returns: (bool) 
         """
-
+        
         joueur = self.getJoueurEnCours()
+
+        # on verifie si le joueur a toutes les cartes donnees en main
+        for carte in cartesPosees:
+            if not joueur.aEnMain(carte):
+                return False
         
         #? ordre d'execution si pose ECHANGER et ECHANGER_T en meme temps
-        for carte in cartes:
+        for carte in cartesPosees:
             if joueur.aEnMain(carte):
                 if carte == TypeAction.ECHANGER and cible not in (None, self._numTour) and cible < self.getNumJoueurs():
                     autreJoueur = self.getJoueurN(cible)
@@ -410,7 +426,7 @@ class OptiMot(Jeu):
                 joueur.enleveCarte(carte)
                 # ajoute la carte action au liste de actions en cours
                 self._actionsEnCours.append((carte, self._numTour))
-            
+        return True
 
     def piocherCarte(self, init=False) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
@@ -534,11 +550,15 @@ if __name__ == "__main__":
     c1: Carte = CarteLettre("e")
     c2: Carte = CarteLettre("b")
     c3: Carte = CarteLettre("c")
+    cA: Carte = CarteAction(TypeAction.ECHANGER)
+    cA2: Carte = CarteAction(TypeAction.MOINS4)
+    j1.ajouteCarte(cA)
     j1.ajouteCarte(c1)
     j1.ajouteCarte(c2)
     print("main j1:", *list(map(str, j1.getMain())))
     # OM.jeterCartes([c1, c3])
     # print("main j1:", *list(map(str, j1.getMain())))
+    print(OM.jouerActions([cA2]))
     OM.setPlateau(["h", "c", "d", "f", "i"])
     LI = OM.jouerLettres([Carte("b"), Carte("e")], ["h", "bec", "dee", "f", "i"], [1])
     print("LI",LI)
