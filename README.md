@@ -39,6 +39,7 @@ Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i 
 - [x] Traiter cas ou un joueur choisi un meme pseudo de quelqu'un qui est deja en jeu (Thor)
 - [x] Paramètre pour la taille de tirage (Thor)
 - [x] Le temps limite du choix de mot de la manche devrais etre envoye aux clients depuis le serveur quand le jeu commence (Thor)
+- [ ] Ajouter support pour avoir plusieurs parties en cours en meme temps (a faire quand phase 3 fini)
 
 ## Client
 

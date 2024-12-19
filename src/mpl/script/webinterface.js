@@ -6,4 +6,5 @@ Sortable.create(document.getElementById("cartes"),{
 Sortable.create(document.getElementById("plateau"),{
     group: "shared",
     animation: 150,
+    filter: ".disabled"
 });

@@ -7,8 +7,8 @@ let droit=false;
 let modeScrabble = false;
 let scrabbleValeurs = {};
 
-function templateCarteP(nbLettres,lettre,pts){
-    return `<div class="item carteP flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+function templateCarteP(nbLettres,lettre,pts, draggable = true){
+    return `<div class="item ${(draggable)?"":"disabled"} carteP flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
     h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
     text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${lettre}<div class="w-fit h-[] m-[-3px] px-1 rounded bg-orange-400 text-white relative top-[-60px] right-[-30px] font-medium text-[12px]">${pts}</div></div>`;
 }
@@ -151,7 +151,7 @@ sio.on("gagnantsFinJeu", (data) =>{
         let classesCarte 
         if (modeScrabble) {
             // affichage des cartes avec mode scrabble
-            plateau.innerHTML += templateCarteP(data.motOpt.length, d, scrabbleValeurs[d]);
+            plateau.innerHTML += templateCarteP(data.motOpt.length, d, scrabbleValeurs[d], false);
         } else { 
             // affichage des cartes non mode scrabble
             classesCarte = `disabled item flex items-center justify-center bg-gray-100 border border-gray-300 rounded 

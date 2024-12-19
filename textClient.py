@@ -50,13 +50,12 @@ def onConnected(data):
 def onWaitingRoomMain():
     commande=""
     while commande!="start":
-        print("\033[K", end="")
-        commande = input("\nSi vous le souhaitez, tapez 'start' pour démarrer la partie : ").lower().strip()
+        commande = input("\nSi vous le souhaitez, tapez \"start\" pour démarrer la partie : ").lower().strip()
 
     sio.emit("demarrerPartie")
 
 @sio.on("waitingRoomAnnexe")
-def waitingRoomAnnexe():
+def onWaitingRoomAnnexe():
     print("Veuillez patienter le temps que le joueur principal lance la partie...")
 
 # si le salon est plein, l'utilisateur peut quand meme regarder comme spectateur

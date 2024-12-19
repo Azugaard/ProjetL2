@@ -1,19 +1,18 @@
-import random, json, os, copy
-from itertools import permutations
-from abc import ABC, abstractmethod
+import random, os
+from abc import ABC
 # from ClasseJoueur import *
 # from ClassesCartes import *
 from Classes.joueur import *
 from Classes.cartes import *
 
-def toFreq(strList: list[str]) -> dict[str, int]: # O(len(charIterable))
+def toFreq(strList: list[str]) -> dict[str, int]:
     """
     Construit un dictionnaire de frequences correspondant a chaque element
     qui est present dans strList
 
     @param (list[str]) strList: list (ou autre type iterable) contennant
                                 des strings (avec repetitions possibles)
-    @returns (dict[str,int]) pour chaque cle, sa valeur est combien de fois elle apparais dans strIterable
+    @returns (dict[str,int]) pour chaque cle, sa valeur est combien de fois elle apparais dans strList
 
     Exemple:
     >>> toFreq("hellothere")
