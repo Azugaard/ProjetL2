@@ -1,9 +1,9 @@
 sio = io()
-let mescartes = {valeurs : [], action :[]};
-let mescartesvaleurs = [];
+let mesCartes = {valeurs : [], action :[]};
+let mesCartesValeurs = [];
 let nbLettres = 0;
 const boutonsControle = ["jouer", "piocher", "jouerAction", "jeter"]
-let etatplateau = [];
+let etatPlateau = [];
 
 //! implementater une verification du fait qu'on peut pas changer l'ordre des lettres
 // comment? en parsant le plateau, on donne a chaque carte une classe avec
@@ -57,18 +57,18 @@ function verifLocale() {
 }
 
 sio.on("nouvPlateau",data => {
-    etatplateau = data;
+    etatPlateau = data;
 
     boutonsControle.forEach((b) => document.getElementById(b).setAttribute("disabled", "disabled"));
 
-    formaterPlateau(etatplateau)
+    formaterPlateau(etatPlateau)
 })
 
 function jouer() { 
     carteEnMainFin = [];
     // a definir
     let plateau =[];
-    let indexsupp = [];
+    let indexSupp = [];
     let index = 0;
     for (ligne of document.getElementById("board").children){
         console.log(ligne)
@@ -81,8 +81,8 @@ function jouer() {
                 l += lettre.innerText;
                 console.log(lettre.innerText)
             } else if (lettre.children.length > 1){
-                if (!indexsupp.includes(index)){
-                    indexsupp.push(index);
+                if (!indexSupp.includes(index)){
+                    indexSupp.push(index);
                 }
                 l += lettre.children[1].innerText;
             } else if (lettre.children[0].classList.contains("carteIni")){
@@ -98,40 +98,42 @@ function jouer() {
     }
     console.log(verifLocale())
     if (verifLocale()){
-        for (cartemain of document.getElementById("deck").children){
-            if (cartemain.classList.contains(`carteM`)){
-                carteEnMainFin.push(cartemain.innerText);
+        for (carteMain of document.getElementById("deck").children){
+            if (carteMain.classList.contains(`carteM`)){
+                carteEnMainFin.push(carteMain.innerText);
             }
         }
-        let cartesdutour = [];
-        console.log(mescartes)
+        let cartesDuTour = [];
+        console.log(mesCartes)
         console.log(carteEnMainFin)
-        for (cartejouer of mescartes.valeurs){
-            if (!carteEnMainFin.includes(cartejouer)){
-                cartesdutour.push(cartejouer);                
+        for (carteJouer of mesCartes.valeurs){
+            if (!carteEnMainFin.includes(carteJouer)){
+                cartesDuTour.push(carteJouer);                
             } else {
-                carteEnMainFin.splice(carteEnMainFin.indexOf(cartejouer), 1);
+                carteEnMainFin.splice(carteEnMainFin.indexOf(carteJouer), 1);
             }
         }
         console.log("plateau:", plateau);
-        sio.emit("jouerLettres", {cartes : cartesdutour, plateauModifie : plateau, lignesASupprimer : indexsupp});
+        sio.emit("jouerLettres", {cartes : cartesDuTour,
+                                plateauModifie : plateau,
+                                lignesASupprimer : indexSupp});
     } else {
         alert("Coups non valide rejouer!");
-        formaterPlateau(etatplateau);
+        formaterPlateau(etatPlateau);
     }
 }
 
 function expand(button){
     let carte = button.parentNode;
     carte.removeChild(carte.children[0]);
-    const carteclass = carte.classList+" order-first carteIni";
-    const carteval = carte.innerText;
-    const newcarte = document.createElement("div");
-    newcarte.classList = carteclass;
-    newcarte.innerText = carteval;
+    const carteClass = carte.classList+" order-first carteIni";
+    const carteVal = carte.innerText;
+    const newCarte = document.createElement("div");
+    newCarte.classList = carteClass;
+    newCarte.innerText = carteVal;
     carte.innerHTML = "";
     carte.classList = `h-[calc(85vw/${Math.floor(nbLettres/2)+1})] conteneur max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-[calc((85vw/${nbLettres})*2)] mb-3 gap-2 p-2 border border-gray-300 rounded-lg`;
-    carte.appendChild(newcarte);
+    carte.appendChild(newCarte);
     Sortable.create(carte,{
         group:{
             name:"shared",
@@ -202,7 +204,7 @@ function templateCarteA(s){
 }
 
 
-sio.on("initialisationPlateau", (data) => {// data est une liste de string qui represente l'état initiale du plateau
+sio.on("initialisationPlateau", (data) => {// data est une liste de strings qui represente l'état initiale du plateau
     console.log("init",data)
 
     // on disable tout les boutons
@@ -235,8 +237,8 @@ sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de stri
     // }
 
     if (data.remplace) {
-        mescartes.action=[];
-        mescartes.valeurs=[];
+        mesCartes.action=[];
+        mesCartes.valeurs=[];
         let deckDiv = document.getElementById("deck");
         //console.log(deckDiv.children)
         while (deckDiv.children.length != 0) {
@@ -245,9 +247,9 @@ sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de stri
     }
     for (carte of data.cartes) {
         if (carte.length > 1) {// On verifie si la carte est une carte action les lettres ont une longueur de 1
-            mescartes.action.push(carte);
+            mesCartes.action.push(carte);
         } else {
-            mescartes.valeurs.push(carte);
+            mesCartes.valeurs.push(carte);
         }
         deck.innerHTML += templateCarteM(carte)
     }
