@@ -1,25 +1,69 @@
 sio = io()
-let mescartes = {valeurs : [], action :[]};
-let mescartesvaleurs = [];
+let mesCartes = {valeurs : [], action :[]};
+let cartesEnMainFin = {valeurs : [], action :[]};
 let nbLettres = 0;
 const boutonsControle = ["jouer", "piocher", "jouerAction", "jeter"]
-let etatplateau = [];
-
-//! implementater une verification du fait qu'on peut pas changer l'ordre des lettres
-// comment? en parsant le plateau, on donne a chaque carte une classe avec
-// so ligne et une autre avec sa position dans le mot.
-// pendant la verif cote client, on initialise un compteur a -1. si on trouve
-// que un lettre est dans sa ligne de depart, on compare son indice avec le
-// compteur. si c'est plus grande, on replace le compteur avec l'indice et
-// on continue. sinon on break - lettres pas dans le bon ordre.
+let etatPlateau = [];
 
 
+// fonctions d'affichage 
+function expand(button){
+    let carte = button.parentNode;
+    carte.removeChild(carte.children[0]);
+    const carteClass = carte.classList+" order-first carteIni";
+    const carteVal = carte.innerText;
+    const newCarte = document.createElement("div");
+    newCarte.classList = carteClass;
+    newCarte.innerText = carteVal;
+    carte.innerHTML = "";
+    carte.classList = `h-[calc(85vw/${Math.floor(nbLettres/2)+1})] conteneur max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-[calc((85vw/${nbLettres})*2)] mb-3 gap-2 p-2 border border-gray-300 rounded-lg`;
+    carte.appendChild(newCarte);
+    Sortable.create(carte,{
+        group:{
+            name:"shared",
+            pull: true,
+            put: (to, from, draggedElement) => {
+                // Prevent .carteP elements from being dropped into #cartes
+                return (carte.children.length <2 && (!draggedElement.classList.contains('conteneur')) && (!draggedElement.classList.contains('carteA')) && (!draggedElement.classList.contains('carteIni')));
+            },   
+        },
+        animation: 150,
+        sort: false,
+        filter: `.carteIni`,
+        });
+    }
+
+function templateCarteP(valeur,ligne, position){
+    return `<div class="item carteP ${ligne} pos${position} flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
+    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${valeur}<button class="w-fit buttonExpand m-[-3px] px-1 rounded bg-orange-400 text-white relative top-[-60px] right-[-30px] font-medium text-[12px]" onclick="expand(this)" >+</button></div>`
+}
+
+// param:
+//  s : string - valeur de la carte
+function templateCarteM(s){
+    return `<div class="item carteM flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
+    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${s}</div>`
+}
+
+// param:
+//  s : string - valeur de la carte
+function templateCarteA(s){
+    return `<div class="item carteA flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
+    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
+    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${s}</div>`
+}
+
+// fin fonctions d'affichage
+
+// TODO check for position changes in replaced letters
 function verifLocale() {
     let cmptMesLettres = 0;
     lignes = document.getElementById("board").children
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 6; i++) { // pour chaque ligne
         let mesLettres = false;
-        let cmpt = -1; // pour verifier le bon order des cartes ... bon on se comprend
+        let cmpt = -1; // pour verifier le bon ordre des cartes ... bon on se comprend
         let lettres = lignes[i].children
         for (let l of lettres) {
             // carte viens du main joueur
@@ -56,19 +100,51 @@ function verifLocale() {
     return true; // tout bon!
 }
 
-sio.on("nouvPlateau",data => {
-    etatplateau = data;
+function formaterPlateau(p){
+    nbLettres = 0;
+    let kids = document.getElementById("board").children;
+    for (let ligne of kids) { // on enleve les cartes dans le plateau
+        while (ligne.hasChildNodes()){
+            ligne.removeChild(ligne.firstChild)
+        }
+    };
+    for (let lettres of p){
+        nbLettres = nbLettres < lettres.length ? lettres.length : nbLettres;
+    }
+    for (let i = 0; i < p.length; i++){
+        for (lettre of p[i]){
+            const idligne = `l${i}`
+            document.getElementById(idligne).innerHTML += templateCarteP(lettre,idligne, "pos"+i);
+        }
+    }
+}
 
-    boutonsControle.forEach((b) => document.getElementById(b).setAttribute("disabled", "disabled"));
+function formaterMain(nouvCartes, remplace) {
+    if (remplace) {
+        deck.innerHTML = ""; // on enleve toutes le cartes dans la main
+        mesCartes.action = [];
+        mesCartes.valeurs = [];
+    }
 
-    formaterPlateau(etatplateau)
-})
+    echanges.innerHTML = ""; //! refaire plus tard pour enleve que des cartes lettres
+
+    for (let carte of nouvCartes) {
+        // on verifie si la carte est une carte action
+        if (carte.length > 1) {
+            mesCartes.action.push(carte);
+            deck.innerHTML += templateCarteA(carte);
+        } else {
+            mesCartes.valeurs.push(carte);
+            deck.innerHTML += templateCarteM(carte);
+        }
+    }
+    //console.log(mescartes)
+}
 
 function jouer() { 
-    carteEnMainFin = [];
     // a definir
     let plateau =[];
-    let indexsupp = [];
+    let indexSupp = [];
     let index = 0;
     for (ligne of document.getElementById("board").children){
         console.log(ligne)
@@ -81,8 +157,8 @@ function jouer() {
                 l += lettre.innerText;
                 console.log(lettre.innerText)
             } else if (lettre.children.length > 1){
-                if (!indexsupp.includes(index)){
-                    indexsupp.push(index);
+                if (!indexSupp.includes(index)){
+                    indexSupp.push(index);
                 }
                 l += lettre.children[1].innerText;
             } else if (lettre.children[0].classList.contains("carteIni")){
@@ -96,56 +172,44 @@ function jouer() {
         plateau.push(l);
         index++;
     }
+
+    // plateau doit toujours avoir 6 lignes
+    while (plateau.length < 6) {
+        plateau.push("");
+    }
+
     console.log(verifLocale())
     if (verifLocale()){
-        for (cartemain of document.getElementById("deck").children){
-            if (cartemain.classList.contains(`carteM`)){
-                carteEnMainFin.push(cartemain.innerText);
+        for (carteMain of document.getElementById("deck").children){
+            if (carteMain.classList.contains(`carteM`)){
+                cartesEnMainFin.valeurs.push(carteMain.innerText);
+            } else {
+                cartesEnMainFin.action.push(carteMain.innerText);
             }
         }
-        let cartesdutour = [];
-        console.log(mescartes)
-        console.log(carteEnMainFin)
-        for (cartejouer of mescartes.valeurs){
-            if (!carteEnMainFin.includes(cartejouer)){
-                cartesdutour.push(cartejouer);                
+        let cartesDuTour = [];
+        console.log(mesCartes)
+        console.log(cartesEnMainFin)
+        for (carteJouer of mesCartes.valeurs){
+            if (!cartesEnMainFin.valeurs.includes(carteJouer)){
+                cartesDuTour.push(carteJouer);                
             } else {
-                carteEnMainFin.splice(carteEnMainFin.indexOf(cartejouer), 1);
+                cartesEnMainFin.valeurs.splice(cartesEnMainFin.valeurs.indexOf(carteJouer), 1);
             }
         }
         console.log("plateau:", plateau);
-        sio.emit("jouerLettres", {cartes : cartesdutour, plateauModifie : plateau, lignesASupprimer : indexsupp});
+        sio.emit("jouerLettres", {cartes : cartesDuTour,
+                                plateauModifie : plateau,
+                                lignesASupprimer : indexSupp});
     } else {
-        alert("Coups non valide rejouer!");
-        formaterPlateau(etatplateau);
+        alert("Coups non valide. Rejouer!");
+        formaterPlateau(etatPlateau);
+        let cartesListe = []
+        for (let CV of mesCartes.valeurs) cartesListe.push(CV)
+        for (let CA of mesCartes.action) cartesListe.push(CA)
+        formaterMain(cartesListe, true);
     }
 }
-
-function expand(button){
-    let carte = button.parentNode;
-    carte.removeChild(carte.children[0]);
-    const carteclass = carte.classList+" order-first carteIni";
-    const carteval = carte.innerText;
-    const newcarte = document.createElement("div");
-    newcarte.classList = carteclass;
-    newcarte.innerText = carteval;
-    carte.innerHTML = "";
-    carte.classList = `h-[calc(85vw/${Math.floor(nbLettres/2)+1})] conteneur max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-[calc((85vw/${nbLettres})*2)] mb-3 gap-2 p-2 border border-gray-300 rounded-lg`;
-    carte.appendChild(newcarte);
-    Sortable.create(carte,{
-        group:{
-            name:"shared",
-            pull: true,
-            put: (to, from, draggedElement) => {
-                // Prevent .carteP elements from being dropped into #cartes
-                return (carte.children.length <2 && (!draggedElement.classList.contains('conteneur')) && (!draggedElement.classList.contains('carteA')) && (!draggedElement.classList.contains('carteIni')));
-            },   
-        },
-        animation: 150,
-        sort: false,
-        filter: `.carteIni`,
-        });
-    }
 
 function piocher(){
     sio.emit("piocher");
@@ -163,95 +227,31 @@ function jeter(){
     sio.emit("jeter",cartes);
 }
 
-function formaterPlateau(p){
-    nbLettres = 0;
-    let kids = document.getElementById("board").children;
-    for (let ligne of kids) { // on enleve les cartes dans le plateau
-        while (ligne.hasChildNodes()){
-            ligne.removeChild(ligne.firstChild)
-        }
-    };
-    for (let lettres of p){
-        nbLettres = nbLettres < lettres.length ? lettres.length : nbLettres;
-    }
-    for (let i = 0; i < p.length; i++){
-        for (lettre of p[i]){
-            const idligne = `l${i}`
-            document.getElementById(idligne).innerHTML += templateCarteP(lettre,idligne);
-        }
-    }
-}
+// evenements socket
 
-
-function templateCarteP(v,l){
-    return `<div class="item carteP ${l} flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
-    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${v}<button class="w-fit buttonExpand m-[-3px] px-1 rounded bg-orange-400 text-white relative top-[-60px] right-[-30px] font-medium text-[12px]" onclick="expand(this)" >+</button></div>`
-}
-
-function templateCarteM(s){
-    return `<div class="item carteM flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
-    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${s}</div>`
-}
-
-function templateCarteA(s){
-    return `<div class="item carteA flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
-    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${s}</div>`
-}
-
-
-sio.on("initialisationPlateau", (data) => {// data est une liste de string qui represente l'état initiale du plateau
-    console.log("init",data)
-
-    // on disable tout les boutons
-    boutonsControle.forEach((b) => document.getElementById(b).setAttribute("disabled","disabled"));
-
-    let kids = document.getElementById("board").children;
-    for (let ligne of kids) { // on enleve les cartes dans le plateau
-        while (ligne.hasChildNodes()){
-            ligne.removeChild(ligne.firstChild)
-        }
-    };
-    for (let lettres of data){
-        nbLettres = nbLettres < lettres.length ? lettres.length : nbLettres;
-    }
-    for (let i = 0; i < data.length; i++){
-        if (data[i] != "")
-            document.getElementById(`l${i}`).innerHTML += templateCarteP(data[i], "l"+i.toString());
-    }
-    nbLettres = 0;
+sio.on("coupImpossible", () => {
+    alert("coup impossible ! veuillez retanter");
 });
+
+sio.on("nouvPlateau",data => {
+    etatPlateau = data;
+
+    boutonsControle.forEach((b) => document.getElementById(b).setAttribute("disabled", "disabled"));
+
+    formaterPlateau(etatPlateau)
+})
+
 
 sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de string qui represente des cartes, et remplace: un boolean qui me dit si les cartes remplace ma main ou s'y ajoute
     // console.log("modif", data)
     // console.log(document.getElementById("echanges").children);
-    document.getElementById("echanges").innerHTML = "";
     // for (let i = 0; i < document.getElementById("echanges").children.length; i++) {
     //     if (document.getElementById("echanges").children[i].classList.contains("carteM")) {
     //         document.getElementById("echanges").removeChild(document.getElementById("echanges").children[i]);
     //     }
     // }
 
-    if (data.remplace) {
-        mescartes.action=[];
-        mescartes.valeurs=[];
-        let deckDiv = document.getElementById("deck");
-        //console.log(deckDiv.children)
-        while (deckDiv.children.length != 0) {
-            deckDiv.removeChild(deckDiv.firstChild)
-        }
-    }
-    for (carte of data.cartes) {
-        if (carte.length > 1) {// On verifie si la carte est une carte action les lettres ont une longueur de 1
-            mescartes.action.push(carte);
-        } else {
-            mescartes.valeurs.push(carte);
-        }
-        deck.innerHTML += templateCarteM(carte)
-    }
-    //console.log(mescartes)
+    formaterMain(data.cartes, data.remplace)
 });
 
 // dit au client que c'est leur tour, et enable tout les bouttons. 
@@ -261,6 +261,15 @@ sio.on("aToi", () => {
     boutonsControle.forEach((b) => document.getElementById(b).removeAttribute("disabled"))
 });
 
-
+// evaluation d'un coup cote serveur
+sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrectes
+    if (data.length == 0) {
+        mesCartes.valeurs = cartesEnMainFin.valeurs.slice()
+        mesCartes.action = cartesEnMainFin.action.slice()
+    } else {
+        alert("Lignes incorrectes: ", data.join(", "))
+        formaterPlateau(etatPlateau)
+    }
+});
 
 sio.emit("inscriptionClient", {"pseudo": (Math.random()*100).toString(), "typeJeu":"OptiMot"});
