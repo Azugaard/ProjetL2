@@ -106,10 +106,10 @@ def onInscriptionClient(data: dict):
     elif OJ.estPlein(): # cas de OptiMot
         OJ.distribuerCartes()
         plateau = OJ.getPlateau()
-        socketio.emit("initialisationPlateau", plateau)
+        socketio.emit("nouvPlateau", plateau)
+        flio.emit("aToi", to=OJ.getJoueurN(0).getSocketId())
         for j in OJ.getJoueurs():
             flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
-            flio.emit("aToi", to=OJ.getJoueurN(0).getSocketId())
 
 #*############################
 #*###### PARTIE MPL ##########
@@ -279,9 +279,10 @@ def onJouerLettres(data):
     print(lignesIncorrectes)
     if lignesIncorrectes == None:
         flio.emit("coupImpossible")
-    elif len(lignesIncorrectes) != 0:
-        flio.emit("lignesIncorrects", lignesIncorrectes)
     else:
+        flio.emit("lignesIncorrectes", lignesIncorrectes)
+    if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
+        flio.emit("lignesI")
         socketio.emit("nouvPlateau", OJ.getPlateau()) # envoie le plateau modifie a tout le monde
         envoieTourProchain()
 

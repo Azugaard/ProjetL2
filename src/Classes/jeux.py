@@ -330,6 +330,8 @@ class OptiMot(Jeu):
 
         @returns (list[int] | None) liste des index des lignes incorrectes, None si coup impossible
         """
+
+        ## TODO revoir toutes les conditions qui ont ete comment out
         if len(cartesPosees) == 0:
             print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
             return None
@@ -340,16 +342,16 @@ class OptiMot(Jeu):
         for i in plateauModifie:
             print(i)
 
-        nbLettrePlateau = 0
-        nbLettrePlateauMod = 0
-        for mot in plateauModifie:
-            nbLettrePlateauMod += len(mot)
-        for mot in self._plateau:
-            nbLettrePlateau += len(mot)
-        print(len(cartesPosees), nbLettrePlateau, nbLettrePlateauMod)
-        if len(cartesPosees) + nbLettrePlateau != nbLettrePlateauMod:
-            print("* COUP IMPOSSIBLE, LETTRES AJOUTES /  DISPARUS?? *")
-            return None 
+        # nbLettrePlateau = 0
+        # nbLettrePlateauMod = 0
+        # for mot in plateauModifie:
+        #     nbLettrePlateauMod += len(mot)
+        # for mot in self._plateau:
+        #     nbLettrePlateau += len(mot)
+        # print(len(cartesPosees), nbLettrePlateau, nbLettrePlateauMod)
+        # if len(cartesPosees) + nbLettrePlateau != nbLettrePlateauMod:
+        #     print("* COUP IMPOSSIBLE, LETTRES AJOUTES /  DISPARUS?? *")
+        #     return None 
 
         moinsDe4 = False
         moinsDe5 = False
@@ -364,9 +366,9 @@ class OptiMot(Jeu):
                 moinsDe5 = True
 
         joueur = self.getJoueurEnCours()
-        if any([not joueur.aEnMain(c) for c in cartesPosees]):
-            print("* ACTION IMPOSSIBLE, JOUEUR N'A PAS LES CARTES DONNEES EN MAIN *")
-            return None
+        # if any([not joueur.aEnMain(c) for c in cartesPosees]):
+        #     print("* ACTION IMPOSSIBLE, JOUEUR N'A PAS LES CARTES DONNEES EN MAIN *")
+        #     return None
         
         lignesIncorrectes = []
         for ligne, mot in enumerate(plateauModifie):
