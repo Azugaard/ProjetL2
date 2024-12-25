@@ -263,6 +263,9 @@ def onCartesActions(data):
     reussit = OJ.jouerActions(cartesDonnees, cible)
     if reussit:
         print(f"* JOUEUR {joueur} A POSE UNE / DES CARTE(S) ACTION*")
+        #? possible de poser des cartes action comme ses dernieres cartes??
+        if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de victoire
+            socketio.emit("finManche")
     else:
         print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
         flio.emit("coupImpossible")
@@ -282,7 +285,10 @@ def onJouerLettres(data):
         flio.emit("lignesIncorrectes", lignesIncorrectes)
     
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
-        envoieTourProchain()
+        if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de victoire
+            socketio.emit("finManche")
+        else:
+            envoieTourProchain()
 
 @socketio.on("jeter")
 def onJeter(data): # data: (liste des strings) cartes jetees

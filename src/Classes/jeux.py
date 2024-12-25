@@ -444,7 +444,7 @@ class OptiMot(Jeu):
                     # la main du dernier joueur devient celui du premier joueur
                     joueurs[-1].setMain(premierMain) 
                 
-                joueur.enleveCarte(carte)
+                self.jeteDansDefausse(joueur.enleveCarte(carte))
                 # ajoute la carte action au liste de actions en cours
                 self._actionsEnCours.append((carte, self._numTour))
         return True

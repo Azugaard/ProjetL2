@@ -1,6 +1,6 @@
 sio = io()
-let mesCartes = {"valeurs" : [], "action" :[]};
-let cartesEnMainFin = {"valeurs" : [], "action" :[]};
+let mesCartes = {"valeurs" : [], "action" : []};
+let cartesEnMainFin = {"valeurs" : [], "action" : []};
 let nbLettres = 0;
 const boutonsControle = ["jouer", "piocher", "jouerAction", "jeter"]
 let etatPlateau = [];
@@ -57,13 +57,34 @@ function templateCarteA(s){
 
 // fin fonctions d'affichage
 
+/** 
+ * @description 
+ * fonction pour verifie si une carte n'a pas ete deplace
+ * devant une carte qui a ete deriere celle ci 
+ * 
+ * @param {HTMLDivElement} element: carte a verifie
+ * @param {int} cmpt: indice de la carte precedente (0 au debut)  
+*/
+function checkChangementPosition(element, cmpt) {
+    for (let c of element.classList) {
+        if (c.match("pos\d")) {
+            let pos = Number(c[4]); //? Number(c[4:])
+            if ((cmpt == 0 && pos >= cmpt) || (pos > cmpt)) {
+                return pos;
+            } else {
+                return -1; // changement d'ordre des lettres
+            }
+        }
+    }
+}
+
 // TODO check for position changes in replaced letters
 function verifLocale() {
     let cmptMesLettres = 0;
     lignes = document.getElementById("board").children
     for (let i = 0; i < 6; i++) { // pour chaque ligne
         let mesLettres = false;
-        let cmpt = -1; // pour verifier le bon ordre des cartes ... bon on se comprend
+        let cmpt = 0; // pour verifier le bon ordre des cartes ... bon on se comprend
         let lettres = lignes[i].children
         for (let l of lettres) {
             // carte viens du main joueur
@@ -71,25 +92,34 @@ function verifLocale() {
 
             // carte est originaire de cette ligne
             if (l.classList.contains("l"+i)) {
-                for (let c of l.classList) {
-                    if (c.match("pos\d")) {
-                        let pos = Number(c[4])
-                        if (pos > cmpt) {
-                            cmpt = pos;
-                        } else {
-                            return false; // changement d'ordre de lettres
-                        }
-                    }
-                }
+                cmpt = checkChangementPosition(l, cmpt);
+            }
+
+            // si carte est un conteneur, on verifie sa position. 
+            // un conteneur est tjs dans sa ligne d'origin.
+            if (l.classList.contains("conteneur")) {
+                cmpt = checkChangementPosition(l.children[0], cmpt);
             }
 
             // l est une lettre qui a ete recouverte
             if (l.children.length > 1) {
                 let cartesDedans = l.children;
+                
                 // si les deux lettres dans le div de decouvrement sont les memes
                 if (cartesDedans[0].innerText == cartesDedans[1].innerText) {
                     return false;
                 }
+
+                // carte viens du main joueur
+                if (cartesDedans[1].classList.contains("carteM")) mesLettres = true;
+
+                // carte est originaire de cette ligne
+                if (cartesDedans[1].classList.contains("l"+i)) {
+                    cmpt = checkChangementPosition(cartesDedans[1], cmpt);
+                }
+            
+            if (cmpt == -1) return false; // changement d'ordre des lettres
+
             }
         }
         if (mesLettres) cmptMesLettres++
@@ -126,6 +156,13 @@ function formaterMain(nouvCartes, remplace) {
         mesCartes["valeurs"] = [];
     }
 
+    // console.log("modif", data)
+    // console.log(document.getElementById("echanges").children);
+    // for (let i = 0; i < document.getElementById("echanges").children.length; i++) {
+    //     if (document.getElementById("echanges").children[i].classList.contains("carteM")) {
+    //         document.getElementById("echanges").removeChild(document.getElementById("echanges").children[i]);
+    //     }
+    // }
     echanges.innerHTML = ""; //! refaire plus tard pour enleve que des cartes lettres
 
     for (let carte of nouvCartes) {
@@ -236,6 +273,10 @@ function jeter(){
     sio.emit("jeter",cartes);
 }
 
+function jouerAction() {
+    //! a implementer
+}
+
 // evenements socket
 
 sio.on("echecJette", () => {
@@ -263,14 +304,6 @@ sio.on("nouvPlateau",data => {
 
 
 sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de string qui represente des cartes, et remplace: un boolean qui me dit si les cartes remplace ma main ou s'y ajoute
-    // console.log("modif", data)
-    // console.log(document.getElementById("echanges").children);
-    // for (let i = 0; i < document.getElementById("echanges").children.length; i++) {
-    //     if (document.getElementById("echanges").children[i].classList.contains("carteM")) {
-    //         document.getElementById("echanges").removeChild(document.getElementById("echanges").children[i]);
-    //     }
-    // }
-
     formaterMain(data.cartes, data.remplace)
 });
 
@@ -291,6 +324,10 @@ sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrec
         alert("Lignes incorrectes: ", data.join(", "))
         formaterPlateau(etatPlateau)
     }
+});
+
+sio.on("finManche", () => {
+    alert("Un joueur n'a plus de cartes dans sa main. Manche finie!");
 });
 
 sio.emit("inscriptionClient", {"pseudo": (Math.random()*100).toString(), "typeJeu":"OptiMot"});

@@ -25,6 +25,8 @@ Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i 
     Kill ces processus (kill -9 numduprocessus)
 # TODO
 
+- [ ] Graphique pour visualiser les evenements socket
+
 ## Serveur
 
 - [x] Mise en place de Flask et Flask-SocketIO qui fonctionne (Thor)
@@ -83,6 +85,8 @@ Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i 
 - [x] Ajout deplacement de lettres (Khalil)
 - [ ] Ajout Cartes Action
 - [ ] Ajout Mot
+- [ ] Rendre l'affichage plus responsive
+- [ ] Montre les mots avec des lettres recouvertes a tout le monde avant de les enlever
 
 
 ## Classes Python
