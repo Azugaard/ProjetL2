@@ -264,7 +264,7 @@ def onCartesActions(data):
     if reussit:
         print(f"* JOUEUR {joueur} A POSE UNE / DES CARTE(S) ACTION*")
         #? possible de poser des cartes action comme ses dernieres cartes??
-        if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de victoire
+        if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
             socketio.emit("finManche")
     else:
         print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
@@ -285,7 +285,7 @@ def onJouerLettres(data):
         flio.emit("lignesIncorrectes", lignesIncorrectes)
     
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
-        if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de victoire
+        if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
             socketio.emit("finManche")
         else:
             envoieTourProchain()
