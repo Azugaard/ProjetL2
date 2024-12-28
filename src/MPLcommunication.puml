@@ -1,0 +1,89 @@
+@startuml MPL 
+|c| client
+|s| serveur
+|c|
+start
+:connexion initialle;
+|s|
+:reception connexion,
+demande de pseudo;
+|c|
+:saisie de pseudo;
+|s|
+'? add log in failure?
+'! label inscr
+:inscription; 
+if (premier joueur?) is (oui) then
+    '? not sure abt this format, maybe keep it server side? 
+    |c|
+    :peut demarrer le jeu quand il veut;
+else (non)
+endif
+|c|
+:attente du demarrage du jeu;
+detach
+
+#Pink:premier joueur demarre le jeu;
+|s|
+repeat :demande choix de voyelle / consonne;
+|c|
+:choix de lettre;
+|s|
+:reception choix;
+|s|
+backward: on passe au joueur suivant;
+repeat while (assez de lettres?) is (non)
+->oui;
+
+:envoyer des lettres tirees a chaque 
+client avec un temps limite;
+|c|
+:reception lettres;
+
+if (tentative soumise dans le temps limite?) is (oui) then
+:tentative recouperee;
+else (non)
+:tentative non valide;
+endif
+
+:tentative envoyee au serveur;
+|s|
+:reception tentative;
+:evalutation + stockage de la tentative;
+|c|
+:reception evaluation;
+detach
+
+|s|
+repeat :attente (passive) de tentatives;
+repeat while (toutes les tentatives reçues?) is (non)
+->oui;
+:recherche des gagnants;
+:envoie du/des gagnant(s) + mot optimal
+a chaque joueur;
+|c|
+:reception gagnant(s) + mot optimal;
+detach
+
+|s|
+#Pink:reset de jeu (enlevement des jouers);
+detach
+
+|c|
+if (rejouer?) is (non) then
+    if (cliente?) is (texte) then
+        :fin du script;
+    else (web)
+        :rien;
+    endif
+else (oui)
+    '! retry labels + goto
+    ' goto inscr
+    'spacing
+    label temp
+    :inscription a nouveau
+    nouveau jeu;
+endif
+stop
+
+@enduml

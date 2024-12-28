@@ -56,6 +56,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [x] Timer limite pour donner mot reponse (Maxime, Khalil, Ema)
 - [x] Possibilite de rejouer apres la fin d'un tour (Ema)
 - [x] Envoyer a chaque client quel type de lettre (connsonne, voyelle) a ete choisit par chaque joueur (pendant que les choix sont en cours) (Ema)
+- [ ] Informer le joueur qui peut demarrer le jeu de nombre de joueurs connectes
 
 #### Web
 
@@ -75,6 +76,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [x] Bon fonctionnement du jeu entre client et serveur
 - [x] Coloration des messages (si possible) (Maxime)
 - [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
+- [ ] Flush stdin avant chaque input pour eviter des input bizarres
 
 (phase 3)
 - [x] Chaque lettre rapporte des points differents (Thor)
