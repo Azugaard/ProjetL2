@@ -50,7 +50,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [ ] Une fois fonctionnel, changer les styles WEB pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
 
 ### Hub (web)
-- [ ] Le rendre fonctionnel (renvoyer le pseudo au joueur avec socket juste apres avoir envoye le html du jeu choisi?)
+- [ ] Le rendre fonctionnel (stocker en locale dans le navigateur?)
 
 ### Plus Long Mot
 
@@ -79,7 +79,8 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [x] Bon fonctionnement du jeu entre client et serveur
 - [x] Coloration des messages (si possible) (Maxime)
 - [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
-- [ ] Flush stdin avant chaque input pour eviter des input bizarres
+- [x] Flush stdin avant chaque input pour eviter des input bizarres (Ema)
+- [ ] ^ Tester sur les ordis de la fac
 
 (phase 3)
 - [x] Chaque lettre rapporte des points differents (Thor)
