@@ -17,7 +17,7 @@ pip install -r requirements.txt
     - `-scrb` Seulement pour MotLePlusLong, met le jeu en mode Scrabble
     - `-cdic path` Change le dictionnaire pour MotPlusLong (1. il faut un dictionnaire locale que vous specifiez, 2. pas pu BIEN tester pour voire si il marche)
     - vous pouvez executer `python server.py --help` pour le help complet
-- Ensuite lancer `textClient.py` pour la version client terminal (se connecte automatiquement a localhost:5000)
+- Ensuite lancer `/src/textClient.py` pour la version client terminal (se connecte automatiquement a localhost:5000)
 - ou aller à cette adresse "http://localhost:5000/" pour le client web (vue des problems avec notre hub et la limite de temps, allez a http://localhost:5000/MotPlusLong ou OptiMot directement. Les pseudos sont randomise dans PlusLongMot)
 - Jouez!
 
@@ -48,6 +48,9 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 ## Client
 
 - [ ] Une fois fonctionnel, changer les styles WEB pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
+
+### Hub (web)
+- [ ] Le rendre fonctionnel (renvoyer le pseudo au joueur avec socket juste apres avoir envoye le html du jeu choisi?)
 
 ### Plus Long Mot
 
@@ -93,6 +96,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [ ] Rendre l'affichage plus responsive
 - [ ] Montre les mots avec des lettres recouvertes a tout le monde avant de les enlever
 - [ ] Traiter fin de la manche (comptage des points, recouperation + redistribution des cartes, reinitialisation du plateau)
+    - "Si vous posez une carte action et que vous posez vos dernieres cartes lors de ce meme tour, vous prenez 10 points de penalites" (livret des regles du jeu)
 - [ ] Si le dernier joueur se deconnecte, le plateau se reset  
 
 ## Classes Python

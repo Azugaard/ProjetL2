@@ -1,0 +1,47 @@
+@startuml
+|c| cliente
+|s| serveur
+
+
+|c|
+start
+:connexion;
+|s|
+:reception connexion;
+detach
+
+repeat :attente de plus de joueur;
+repeat while (nombre max de joeurs atteint?) is (non)
+->oui;
+:distribuer + envoyer les cartes
+et le plateau initial a chaque jouer;
+|c|
+:reception cartes et plateau;
+|s|
+repeat :tour passe au premier joueur;
+repeat :permettre le joueur a jouer;
+|c|
+:joeur joue carte(s) action (CA);
+|s|
+:traitement des CAs;
+|c|
+:jouer place des cartes / pioche
+/ jete des cartes;
+|s|
+repeat :traitement d'action effectuee par joueur;
+' figure out the weird positioning
+|c|
+backward :joueur doit effectuer une autre action;
+|s|
+repeat while (action valide?) is (non)
+-> oui;
+backward :tour passe au joueur suivant;
+repeat while (joueur n'a plus des cartes lettres en main?) is (non)
+->oui;
+:comptage et mise a jour des points;
+backward :recouperation et redistribution des cartes + plateau;
+repeat while (un joueur a 50+ points) is (non);
+->oui;
+:jeu fini;
+stop
+@enduml

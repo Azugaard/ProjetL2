@@ -43,7 +43,7 @@ def serveScriptOptiMot(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "opm/script/"), filepath)
 
 def commenceJeu(liste):
-    gDict["objJeu"].genererLettres(liste) # on choisi la longueur max des mots
+    gDict["objJeu"].genererLettres(liste)
     socketio.emit("lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
 
 @socketio.on("connect")
@@ -264,6 +264,7 @@ def onCartesActions(data):
     if reussit:
         print(f"* JOUEUR {joueur} A POSE UNE / DES CARTE(S) ACTION*")
         #? possible de poser des cartes action comme ses dernieres cartes??
+        #! non, jeu se fini quand un joueur pose tout ses lettres
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
             socketio.emit("finManche")
     else:

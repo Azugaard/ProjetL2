@@ -1,34 +1,43 @@
 @startuml MPL 
-|c| client
+|c| cliente
 |s| serveur
 |c|
 start
-:connexion initialle;
+#Pink:connexion initialle;
 |s|
+-> "connect";
 :reception connexion,
 demande de pseudo;
 |c|
+-> "connected", {typeJeu: str, 
+modeScrabble: bool, scrabbleValeurs: dict};
 :saisie de pseudo;
 |s|
 '? add log in failure?
-'! label inscr
-:inscription; 
+-> "inscriptionClient", {pseudo: str, typeJeu: str};
+repeat :inscription;
 if (premier joueur?) is (oui) then
-    '? not sure abt this format, maybe keep it server side? 
     |c|
+    -> "waitingRoomMain";
     :peut demarrer le jeu quand il veut;
+    detach
 else (non)
 endif
 |c|
+-> "waitingRoomAnnexe";
 :attente du demarrage du jeu;
 detach
 
 #Pink:premier joueur demarre le jeu;
+-> "demarrerPartie";
 |s|
 repeat :demande choix de voyelle / consonne;
 |c|
+->"choisirTypeLettre", 
+{voyelles: int, consonnes: int};
 :choix de lettre;
 |s|
+-> "receptionTypeLettre", str;
 :reception choix;
 |s|
 backward: on passe au joueur suivant;
@@ -38,6 +47,8 @@ repeat while (assez de lettres?) is (non)
 :envoyer des lettres tirees a chaque 
 client avec un temps limite;
 |c|
+-> "lettresTirage", 
+{timer: int, lettres: str};
 :reception lettres;
 
 if (tentative soumise dans le temps limite?) is (oui) then
@@ -48,9 +59,12 @@ endif
 
 :tentative envoyee au serveur;
 |s|
+-> "motTentativeMPL", 
+{tentative: str, user: str};
 :reception tentative;
 :evalutation + stockage de la tentative;
 |c|
+-> "resultatTentativeMPL", {message: str};
 :reception evaluation;
 detach
 
@@ -62,27 +76,19 @@ repeat while (toutes les tentatives reçues?) is (non)
 :envoie du/des gagnant(s) + mot optimal
 a chaque joueur;
 |c|
+-> "gagnantsFinJeu", 
+{gagnants: str, motOpt: str, 
+ptsMotOpt: int, toutesTentatives: dict};
 :reception gagnant(s) + mot optimal;
-detach
-
-|s|
-#Pink:reset de jeu (enlevement des jouers);
-detach
 
 |c|
-if (rejouer?) is (non) then
-    if (cliente?) is (texte) then
-        :fin du script;
-    else (web)
-        :rien;
-    endif
-else (oui)
-    '! retry labels + goto
-    ' goto inscr
-    'spacing
-    label temp
-    :inscription a nouveau
-    nouveau jeu;
+'* the formating of oui hilarious. change maybe?
+repeat while (rejouer?) is (oui  ->  "rejouerMPL", str)
+->non;
+if (cliente?) is (texte) then
+    :fin du script;
+else (web)
+    :rien;
 endif
 stop
 
