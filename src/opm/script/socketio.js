@@ -1,6 +1,6 @@
 sio = io()
-let mesCartes = {valeurs : [], action :[]};
-let cartesEnMainFin = {valeurs : [], action :[]};
+let mesCartes = {"valeurs" : [], "action" : []};
+let cartesEnMainFin = {"valeurs" : [], "action" : []};
 let nbLettres = 0;
 const boutonsControle = ["jouer", "piocher", "jouerAction", "jeter"]
 let etatPlateau = [];
@@ -57,13 +57,34 @@ function templateCarteA(s){
 
 // fin fonctions d'affichage
 
+/** 
+ * @description 
+ * fonction pour verifie si une carte n'a pas ete deplace
+ * devant une carte qui a ete deriere celle ci 
+ * 
+ * @param {HTMLDivElement} element: carte a verifie
+ * @param {int} cmpt: indice de la carte precedente (0 au debut)  
+*/
+function checkChangementPosition(element, cmpt) {
+    for (let c of element.classList) {
+        if (c.match("pos\d")) {
+            let pos = Number(c[4]); //? Number(c[4:])
+            if ((cmpt == 0 && pos >= cmpt) || (pos > cmpt)) {
+                return pos;
+            } else {
+                return -1; // changement d'ordre des lettres
+            }
+        }
+    }
+}
+
 // TODO check for position changes in replaced letters
 function verifLocale() {
     let cmptMesLettres = 0;
     lignes = document.getElementById("board").children
     for (let i = 0; i < 6; i++) { // pour chaque ligne
         let mesLettres = false;
-        let cmpt = -1; // pour verifier le bon ordre des cartes ... bon on se comprend
+        let cmpt = 0; // pour verifier le bon ordre des cartes ... bon on se comprend
         let lettres = lignes[i].children
         for (let l of lettres) {
             // carte viens du main joueur
@@ -71,25 +92,34 @@ function verifLocale() {
 
             // carte est originaire de cette ligne
             if (l.classList.contains("l"+i)) {
-                for (let c of l.classList) {
-                    if (c.match("pos\d")) {
-                        let pos = Number(c[4])
-                        if (pos > cmpt) {
-                            cmpt = pos;
-                        } else {
-                            return false; // changement d'ordre de lettres
-                        }
-                    }
-                }
+                cmpt = checkChangementPosition(l, cmpt);
+            }
+
+            // si carte est un conteneur, on verifie sa position. 
+            // un conteneur est tjs dans sa ligne d'origin.
+            if (l.classList.contains("conteneur")) {
+                cmpt = checkChangementPosition(l.children[0], cmpt);
             }
 
             // l est une lettre qui a ete recouverte
             if (l.children.length > 1) {
                 let cartesDedans = l.children;
+                
                 // si les deux lettres dans le div de decouvrement sont les memes
                 if (cartesDedans[0].innerText == cartesDedans[1].innerText) {
                     return false;
                 }
+
+                // carte viens du main joueur
+                if (cartesDedans[1].classList.contains("carteM")) mesLettres = true;
+
+                // carte est originaire de cette ligne
+                if (cartesDedans[1].classList.contains("l"+i)) {
+                    cmpt = checkChangementPosition(cartesDedans[1], cmpt);
+                }
+            
+            if (cmpt == -1) return false; // changement d'ordre des lettres
+
             }
         }
         if (mesLettres) cmptMesLettres++
@@ -122,19 +152,26 @@ function formaterPlateau(p){
 function formaterMain(nouvCartes, remplace) {
     if (remplace) {
         deck.innerHTML = ""; // on enleve toutes le cartes dans la main
-        mesCartes.action = [];
-        mesCartes.valeurs = [];
+        mesCartes["action"] = [];
+        mesCartes["valeurs"] = [];
     }
 
+    // console.log("modif", data)
+    // console.log(document.getElementById("echanges").children);
+    // for (let i = 0; i < document.getElementById("echanges").children.length; i++) {
+    //     if (document.getElementById("echanges").children[i].classList.contains("carteM")) {
+    //         document.getElementById("echanges").removeChild(document.getElementById("echanges").children[i]);
+    //     }
+    // }
     echanges.innerHTML = ""; //! refaire plus tard pour enleve que des cartes lettres
 
     for (let carte of nouvCartes) {
         // on verifie si la carte est une carte action
         if (carte.length > 1) {
-            mesCartes.action.push(carte);
+            mesCartes["action"].push(carte);
             deck.innerHTML += templateCarteA(carte);
         } else {
-            mesCartes.valeurs.push(carte);
+            mesCartes["valeurs"].push(carte);
             deck.innerHTML += templateCarteM(carte);
         }
     }
@@ -142,12 +179,11 @@ function formaterMain(nouvCartes, remplace) {
 }
 
 function jouer() { 
-    // a definir
-    let plateau =[];
+    let plateau = [];
     let indexSupp = [];
     let index = 0;
     for (ligne of document.getElementById("board").children){
-        console.log(ligne)
+        // console.log(ligne)
         if (ligne.children.length == 0){
             break;
         }
@@ -155,8 +191,8 @@ function jouer() {
         for (lettre of ligne.children){
             if (lettre.classList.contains("carteM")) {
                 l += lettre.innerText;
-                console.log(lettre.innerText)
-            } else if (lettre.children.length > 1){
+                // console.log(lettre.innerText)
+            } else if (lettre.children.length > 1){ // une carte a ete decouverte
                 if (!indexSupp.includes(index)){
                     indexSupp.push(index);
                 }
@@ -164,11 +200,11 @@ function jouer() {
             } else if (lettre.children[0].classList.contains("carteIni")){
                 l += lettre.children[0].innerText;
             } else {
-                console.log(lettre.innerText[0]);
+                // console.log(lettre.innerText[0]);
                 l += lettre.innerText[0];
             }
         }
-        console.log(l);
+        // console.log(l);
         plateau.push(l);
         index++;
     }
@@ -178,26 +214,35 @@ function jouer() {
         plateau.push("");
     }
 
-    console.log(verifLocale())
+    // console.log(verifLocale())
     if (verifLocale()){
+        cartesEnMainFin["action"] = [];
+        cartesEnMainFin["valeurs"] = [];
         for (carteMain of document.getElementById("deck").children){
             if (carteMain.classList.contains(`carteM`)){
-                cartesEnMainFin.valeurs.push(carteMain.innerText);
+                cartesEnMainFin["valeurs"].push(carteMain.innerText);
             } else {
-                cartesEnMainFin.action.push(carteMain.innerText);
+                cartesEnMainFin["action"].push(carteMain.innerText);
             }
         }
+
+        // console.log("mesCartes: ", mesCartes)
+        // console.log("cartesEnMainFin: ", cartesEnMainFin)
+        
+        // pour ne pas manipuler carteEnMainFin car on l'utilise plus tard
+        let cartesEnMainBis = {};
+        cartesEnMainBis["action"] = cartesEnMainFin["action"].slice();
+        cartesEnMainBis["valeurs"] = cartesEnMainFin["valeurs"].slice();
+
         let cartesDuTour = [];
-        console.log(mesCartes)
-        console.log(cartesEnMainFin)
-        for (carteJouer of mesCartes.valeurs){
-            if (!cartesEnMainFin.valeurs.includes(carteJouer)){
+        for (carteJouer of mesCartes["valeurs"]){
+            if (!cartesEnMainBis["valeurs"].includes(carteJouer)){
                 cartesDuTour.push(carteJouer);                
             } else {
-                cartesEnMainFin.valeurs.splice(cartesEnMainFin.valeurs.indexOf(carteJouer), 1);
+                cartesEnMainBis["valeurs"].splice(cartesEnMainBis["valeurs"].indexOf(carteJouer), 1);
             }
         }
-        console.log("plateau:", plateau);
+        // console.log("plateau:", plateau);
         sio.emit("jouerLettres", {cartes : cartesDuTour,
                                 plateauModifie : plateau,
                                 lignesASupprimer : indexSupp});
@@ -205,11 +250,12 @@ function jouer() {
         alert("Coups non valide. Rejouer!");
         formaterPlateau(etatPlateau);
         let cartesListe = []
-        for (let CV of mesCartes.valeurs) cartesListe.push(CV)
-        for (let CA of mesCartes.action) cartesListe.push(CA)
+        for (let CV of mesCartes["valeurs"]) cartesListe.push(CV)
+        for (let CA of mesCartes["action"]) cartesListe.push(CA)
         formaterMain(cartesListe, true);
     }
 }
+
 
 function piocher(){
     sio.emit("piocher");
@@ -223,14 +269,22 @@ function jeter(){
             cartes.push(k.innerText)
         }
     }
-    console.log(cartes)
+    // console.log(cartes)
     sio.emit("jeter",cartes);
+}
+
+function jouerAction() {
+    //! a implementer
 }
 
 // evenements socket
 
+sio.on("echecJette", () => {
+    alert("jette des cartes impossible ! veuillez faire une autre action")
+})
+
 sio.on("coupImpossible", () => {
-    alert("coup impossible ! veuillez retanter");
+    alert("coup impossible ! veuillez retenter");
 });
 
 sio.on("nouvPlateau",data => {
@@ -239,37 +293,41 @@ sio.on("nouvPlateau",data => {
     boutonsControle.forEach((b) => document.getElementById(b).setAttribute("disabled", "disabled"));
 
     formaterPlateau(etatPlateau)
+
+    // pour assurer que si un joueur a pose des cartes dans le plateau
+    // pas pendant son tour, les cartes sont pas perdues
+    let cartesListe = []
+    for (let CV of mesCartes["valeurs"]) cartesListe.push(CV)
+    for (let CA of mesCartes["action"]) cartesListe.push(CA)
+    formaterMain(cartesListe, true);
 })
 
 
 sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de string qui represente des cartes, et remplace: un boolean qui me dit si les cartes remplace ma main ou s'y ajoute
-    // console.log("modif", data)
-    // console.log(document.getElementById("echanges").children);
-    // for (let i = 0; i < document.getElementById("echanges").children.length; i++) {
-    //     if (document.getElementById("echanges").children[i].classList.contains("carteM")) {
-    //         document.getElementById("echanges").removeChild(document.getElementById("echanges").children[i]);
-    //     }
-    // }
-
     formaterMain(data.cartes, data.remplace)
 });
 
 // dit au client que c'est leur tour, et enable tout les bouttons. 
 // car si c'est pas leur tour, on veut pas qu'ils appuient sur des bouttons de jeu
 sio.on("aToi", () => {
-    // joueur peut appuyer sur tout
     boutonsControle.forEach((b) => document.getElementById(b).removeAttribute("disabled"))
 });
 
 // evaluation d'un coup cote serveur
 sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrectes
     if (data.length == 0) {
-        mesCartes.valeurs = cartesEnMainFin.valeurs.slice()
-        mesCartes.action = cartesEnMainFin.action.slice()
+        mesCartes["valeurs"] = cartesEnMainFin["valeurs"].slice();
+        mesCartes["action"] = cartesEnMainFin["action"].slice();
+        // console.log("carteEnMainFin in lignesIncorrectes: ", cartesEnMainFin);
+        // console.log("mesCartes dans lignesIncorrectes: ", mesCartes);
     } else {
         alert("Lignes incorrectes: ", data.join(", "))
         formaterPlateau(etatPlateau)
     }
+});
+
+sio.on("finManche", () => {
+    alert("Un joueur n'a plus de cartes dans sa main. Manche finie!");
 });
 
 sio.emit("inscriptionClient", {"pseudo": (Math.random()*100).toString(), "typeJeu":"OptiMot"});

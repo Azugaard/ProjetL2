@@ -1,0 +1,95 @@
+@startuml MPL 
+|c| cliente
+|s| serveur
+|c|
+start
+#Pink:connexion initialle;
+|s|
+-> "connect";
+:reception connexion,
+demande de pseudo;
+|c|
+-> "connected", {typeJeu: str, 
+modeScrabble: bool, scrabbleValeurs: dict};
+:saisie de pseudo;
+|s|
+'? add log in failure?
+-> "inscriptionClient", {pseudo: str, typeJeu: str};
+repeat :inscription;
+if (premier joueur?) is (oui) then
+    |c|
+    -> "waitingRoomMain";
+    :peut demarrer le jeu quand il veut;
+    detach
+else (non)
+endif
+|c|
+-> "waitingRoomAnnexe";
+:attente du demarrage du jeu;
+detach
+
+#Pink:premier joueur demarre le jeu;
+-> "demarrerPartie";
+|s|
+repeat :demande choix de voyelle / consonne;
+|c|
+->"choisirTypeLettre", 
+{voyelles: int, consonnes: int};
+:choix de lettre;
+|s|
+-> "receptionTypeLettre", str;
+:reception choix;
+|s|
+backward: on passe au joueur suivant;
+repeat while (assez de lettres?) is (non)
+->oui;
+
+:envoyer des lettres tirees a chaque 
+client avec un temps limite;
+|c|
+-> "lettresTirage", 
+{timer: int, lettres: str};
+:reception lettres;
+
+if (tentative soumise dans le temps limite?) is (oui) then
+:tentative recouperee;
+else (non)
+:tentative non valide;
+endif
+
+:tentative envoyee au serveur;
+|s|
+-> "motTentativeMPL", 
+{tentative: str, user: str};
+:reception tentative;
+:evalutation + stockage de la tentative;
+|c|
+-> "resultatTentativeMPL", {message: str};
+:reception evaluation;
+detach
+
+|s|
+repeat :attente (passive) de tentatives;
+repeat while (toutes les tentatives reçues?) is (non)
+->oui;
+:recherche des gagnants;
+:envoie du/des gagnant(s) + mot optimal
+a chaque joueur;
+|c|
+-> "gagnantsFinJeu", 
+{gagnants: str, motOpt: str, 
+ptsMotOpt: int, toutesTentatives: dict};
+:reception gagnant(s) + mot optimal;
+
+|c|
+'* the formating of oui hilarious. change maybe?
+repeat while (rejouer?) is (oui  ->  "rejouerMPL", str)
+->non;
+if (cliente?) is (texte) then
+    :fin du script;
+else (web)
+    :rien;
+endif
+stop
+
+@enduml

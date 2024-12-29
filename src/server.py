@@ -44,7 +44,7 @@ def serveScriptOptiMot(filepath: str):
 
 def commenceJeu(liste):
     global gDict
-    gDict["objJeu"].genererLettres(liste) # on choisi la longueur max des mots
+    gDict["objJeu"].genererLettres(liste)
     socketio.emit("lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
 
 @socketio.on("connect")
@@ -223,9 +223,8 @@ def onRejouerMPL(pseudo: str):
 
 def envoieTourProchain():
     global gDict
-    print("imhere")
     nbTour = gDict["objJeu"].prochainTour()
-    socketio.emit("nouvPlateau", gDict["objJeu"]._plateau)
+    socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau())
     flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId())
 
 @socketio.on("cartesAction")
@@ -265,6 +264,10 @@ def onCartesActions(data):
     reussit = OJ.jouerActions(cartesDonnees, cible)
     if reussit:
         print(f"* JOUEUR {joueur} A POSE UNE / DES CARTE(S) ACTION*")
+        #? possible de poser des cartes action comme ses dernieres cartes??
+        #! non, jeu se fini quand un joueur pose tout ses lettres
+        if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
+            socketio.emit("finManche")
     else:
         print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
         flio.emit("coupImpossible")
@@ -274,21 +277,23 @@ def onCartesActions(data):
 def onJouerLettres(data):
     global gDict
     OJ = gDict["objJeu"]
-    print(data["cartes"])
+    print("cartes placees par joeur:", data["cartes"])
     cartes = [CarteLettre(c) for c in data["cartes"]]
     lignesIncorrectes = OJ.jouerLettres(cartes, data["plateauModifie"], data["lignesASupprimer"])
-    print(lignesIncorrectes)
+    print("lignes incorrectes: ", lignesIncorrectes)
     if lignesIncorrectes == None:
         flio.emit("coupImpossible")
     else:
         flio.emit("lignesIncorrectes", lignesIncorrectes)
+    
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
-        flio.emit("lignesI")
-        socketio.emit("nouvPlateau", OJ.getPlateau()) # envoie le plateau modifie a tout le monde
-        envoieTourProchain()
+        if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
+            socketio.emit("finManche")
+        else:
+            envoieTourProchain()
 
 @socketio.on("jeter")
-def onJeter(data): # data: int nombre de cartes jetees
+def onJeter(data): # data: (liste des strings) cartes jetees
     global gDict
     cartes = [CarteLettre(c) for c in data]
     listNouvCartes, reussit = gDict["objJeu"].jeterCartes(cartes)

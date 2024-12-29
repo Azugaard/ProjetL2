@@ -335,12 +335,11 @@ class OptiMot(Jeu):
             print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
             return None
 
-        for i in self._plateau:
-            print(i)
-
+        print("plateau modifie:")
         for i in plateauModifie:
             print(i)
 
+    ## pas vrai pour remplacement
         # nbLettrePlateau = 0
         # nbLettrePlateauMod = 0
         # for mot in plateauModifie:
@@ -374,8 +373,8 @@ class OptiMot(Jeu):
             if plateauModifie[ligne] == self._plateau[ligne] or mot == "":
                 continue # ligne pas modifie par joueur ou ligne vide
             else:
-                # si la carte n'est pas valide, ou si elle est plus long
-                # que la taille authorisé par un carte action
+                # si le mot n'est pas valide, ou s'il est plus long
+                # que la taille authorisee par une carte action
                 if (not self.estValide(mot) or (moinsDe4 and len(mot) > 4) 
                     or (moinsDe5 and len(mot) > 5)):
                     lignesIncorrectes.append(ligne)
@@ -394,6 +393,15 @@ class OptiMot(Jeu):
                 plateauModifie.pop(i)
             
             self._plateau = plateauModifie
+
+            # plateau a toujours 6 lignes
+            while len(self._plateau) != 6:
+                self._plateau.append("")
+
+            print("cartes du joeur en cours: ", end = "")
+            for c in self.getJoueurEnCours().getMain():
+                print(c, end="")
+            print("") # formatage
 
         return lignesIncorrectes
 
@@ -436,7 +444,7 @@ class OptiMot(Jeu):
                     # la main du dernier joueur devient celui du premier joueur
                     joueurs[-1].setMain(premierMain) 
                 
-                joueur.enleveCarte(carte)
+                self.jeteDansDefausse(joueur.enleveCarte(carte))
                 # ajoute la carte action au liste de actions en cours
                 self._actionsEnCours.append((carte, self._numTour))
         return True
@@ -444,11 +452,7 @@ class OptiMot(Jeu):
     def piocherCarte(self, init: bool = False) -> Carte:
         """Pioche un carte pour le joueur et le met dans leur main"""
 
-        # condition pour piocher des cartes pour les joueurs au debut
-        # et mettre sur le plateau a l'initiation du jeu
-
         if len(self._pioche) == 0:
-
             # tant que la defausse n'est pas vide
             # deplace tout les cartes de defausse a pioche
             while len(self._defausse) != 0:
@@ -458,15 +462,19 @@ class OptiMot(Jeu):
         
         # prend la carte du haut et met la dans la main du joueur
         carte = self._pioche.pop()
+
+        # si c'est pas la distribution au debut du jeu, on donne
+        # la carte piochee au joueur courant
         if init == False:
             self.getJoueurN(self._numTour).ajouteCarte(carte)
+        
         return carte
     
     def jeterCartes(self, aJeter: list[CarteLettre]) -> tuple[list[Carte], bool]:
         """
         - Jete des cartes de la main du joueur dans defausse.
         - Pioche le nombre de cartes jetees + 1
-        - Renvoi une liste des nouvelles cartes + boolean de si c'est les nouelles cartes ou non (succees de jet)
+        - Renvoie une liste des nouvelles cartes + boolean de si c'est les nouelles cartes ou non (succees de jet)
 
         @param (list[CarteLettre) aJeter: liste de cartes a jeter/enlever de la main du joueur
         @returns liste des nouvelles cartes qu'a pioché le joueur si tout 
@@ -483,14 +491,13 @@ class OptiMot(Jeu):
         #     print("* JET DE CARTE IMPOSSIBLE, CARTE PAS PRESENT DANS MAIN DU JOUEUR *")
         #     return (aJeter, False)
 
-    ## pas vrai pour remplacement
-        # if len(aJeter) >= len(self._pioche) + len(self._defausse):
-        #     print("* ECHANGE CARTES IMPOSSIBLE, PAS ASSEZ DE CARTES DANS LA PIOCHE *")
-        #     return (aJeter, False)
+        if len(aJeter) >= len(self._pioche) + len(self._defausse):
+            print("* ECHANGE CARTES IMPOSSIBLE, PAS ASSEZ DE CARTES DANS LA PIOCHE *")
+            return (aJeter, False)
         
         nouvCartes = []
         for carte in aJeter:
-            self._defausse.append(joueur.enleveCarte(carte))
+            self.jeteDansDefausse(joueur.enleveCarte(carte))
         for _ in range(len(aJeter)+1):
             nouvCartes.append(self.piocherCarte())
         return (nouvCartes, True)

@@ -14,16 +14,20 @@ pip install -r requirements.txt
 - 4 arguments sont passables dans la ligne de commande pour lancer le serveur :
     - `-nt n` Définit le int `n` comme la taille du tirage des lettres
     - `-nj n` Définit le int `n` comme le nombre max de joueurs de la partie
-    - `-scrb` Seulement pour MotLePlusLong, met le jeu en mode Scrabble (pas encore d'affichage des points de lettres sur client web)
-    - `-cdict path` Change le dictionnaire pour MotPlusLong (1. il faut un dictionnaire local que vou specefiez, 2. pas pue BIEN tester pour voire si il marche)
+    - `-scrb` Seulement pour MotLePlusLong, met le jeu en mode Scrabble
+    - `-cdict path` Change le dictionnaire pour MotPlusLong (1. il faut un dictionnaire locale que vous specifiez, 2. pas pu BIEN tester pour voire si il marche)
     - vous pouvez executer `python server.py --help` pour le help complet
-- Ensuite lancer `textClient.py` pour la version client terminal (se connecte automatiquement a localhost:5000)
+- Ensuite lancer `/src/textClient.py` pour la version client terminal (se connecte automatiquement a localhost:5000)
 - ou aller à cette adresse "http://localhost:5000/" pour le client web (vue des problems avec notre hub et la limite de temps, allez a http://localhost:5000/MotPlusLong ou OptiMot directement. Les pseudos sont randomise dans PlusLongMot)
 - Jouez!
 
-Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i :5000 (voir les processus ecoutant sur lh:5000)
-    Kill ces processus (kill -9 numduprocessus)
+S'il y'a un probleme lors de lancement du serveur (trop de processus):
+- pour voir les processus ecoutant sur lh:5000: lsof -i :5000 
+- kill ce(s) processus: kill -9 numduprocessus
+
 # TODO
+
+- [ ] Graphique pour visualiser les evenements socket
 
 ## Serveur
 
@@ -45,6 +49,9 @@ Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i 
 
 - [ ] Une fois fonctionnel, changer les styles WEB pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
 
+### Hub (web)
+- [ ] Le rendre fonctionnel (renvoyer le pseudo au joueur avec socket juste apres avoir envoye le html du jeu choisi?)
+
 ### Plus Long Mot
 
 - [x] Un joueur (n'importe lequel) peut commencer une partie (Max)
@@ -52,8 +59,10 @@ Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i 
 - [x] Timer limite pour donner mot reponse (Maxime, Khalil, Ema)
 - [x] Possibilite de rejouer apres la fin d'un tour (Ema)
 - [x] Envoyer a chaque client quel type de lettre (connsonne, voyelle) a ete choisit par chaque joueur (pendant que les choix sont en cours) (Ema)
+- [ ] Informer le joueur qui peut demarrer le jeu de nombre de joueurs connectes
 
 #### Web
+
 - [x] Creation du squelette html (Khalil)
 - [x] Habillage avec Tailwind du site et creation des containeurs (Khalil)
 - [x] Creation du modele basique d'affichage des cartes (Khalil)
@@ -70,6 +79,7 @@ Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i 
 - [x] Bon fonctionnement du jeu entre client et serveur
 - [x] Coloration des messages (si possible) (Maxime)
 - [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
+- [ ] Flush stdin avant chaque input pour eviter des input bizarres
 
 (phase 3)
 - [x] Chaque lettre rapporte des points differents (Thor)
@@ -83,7 +93,11 @@ Si problème il y'a quand faut lancer un serveur et trop de processus : lsof -i 
 - [x] Ajout deplacement de lettres (Khalil)
 - [ ] Ajout Cartes Action
 - [ ] Ajout Mot
-
+- [ ] Rendre l'affichage plus responsive
+- [ ] Montre les mots avec des lettres recouvertes a tout le monde avant de les enlever
+- [ ] Traiter fin de la manche (comptage des points, recouperation + redistribution des cartes, reinitialisation du plateau)
+    - "Si vous posez une carte action et que vous posez vos dernieres cartes lors de ce meme tour, vous prenez 10 points de penalites" (livret des regles du jeu)
+- [ ] Si le dernier joueur se deconnecte, le plateau se reset  
 
 ## Classes Python
 
