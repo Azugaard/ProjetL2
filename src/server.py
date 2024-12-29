@@ -7,7 +7,7 @@ from Classes import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
-#! should set a session variable that keeps track of which game we are currently playing
+
 global gDict
 gDict = {
     "objJeu": None, "typesLettres":[],
@@ -43,6 +43,7 @@ def serveScriptOptiMot(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "opm/script/"), filepath)
 
 def commenceJeu(liste):
+    global gDict
     gDict["objJeu"].genererLettres(liste) # on choisi la longueur max des mots
     socketio.emit("lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
 
@@ -354,35 +355,32 @@ client -> on "sortieJouer": str (son pseudo)
 
 
 if __name__ == "__main__":
-    # if len(sys.argv) != 2: # nombreMax de joueurs pas specifie / trop d'arguments
-    #     print("Format inattendu de commande de lancement du serveur")
-    #     print(f"Format attendu: python {sys.argv[0]} <nombre max de joueurs>")
-    #     sys.exit()
+
+    # Definition des arguments passable au lancement du serveur
     parser = argp.ArgumentParser(
                     prog="Serveur Project Programmation",
                     description="Permet de commencer le serveur flask et servir des donnes aux clients web et textuel")
 
     parser.add_argument("-nt", "--taille_tirage", type=int, 
-                        metavar="taille",
+                        metavar="NUM",
                         help="Definie combien de lettres vont etre disponibles aux joueurs",
                         default=10)
     parser.add_argument("-nj", "--n_joueurs", type=int,
-                        metavar="n_max",
+                        metavar="NUM",
                         help="Nombre maximum de joueurs qui peuvent joindre le jeu",
                         default=2)
     parser.add_argument("-scrb", "--mode_scrabble", type=bool,
                         help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
                         action=argp.BooleanOptionalAction)
-    parser.add_argument("-cdic", "--custom_dictionary", type=str,
-                        metavar = "path_au_dict",
-                        help="Change le dictionnaire pour MotPlusLong au fichier donnee",
+    parser.add_argument("-cdict", "--custom_dictionary", type=str,
+                        metavar = "PATH",
+                        help="Change le dictionnaire pour MotPlusLong au fichier donnée",
                         default="")
     args = parser.parse_args()
     gDict["joueursMax"] = args.n_joueurs
     gDict["tailleTirage"] = args.taille_tirage
     gDict["modeScrabble"] = args.mode_scrabble
 
-    #! je ne sais pas si ça marche correctement car il faut plus tester. Mais le client web NE MARCHE PAS!
     if args.custom_dictionary != "":
         # list le fichier entier, met tout en upper, enleve les lignes vides (nouvelles lignes a la fin), separe par mot et met dans un ensemble
         # apres cela, remplace notre dictionnaire dans la classe PlusLongMot
