@@ -323,6 +323,10 @@ sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrec
     } else {
         alert("Lignes incorrectes: ", data.join(", "))
         formaterPlateau(etatPlateau)
+        let cartesListe = []
+        for (let CV of mesCartes["valeurs"]) cartesListe.push(CV)
+        for (let CA of mesCartes["action"]) cartesListe.push(CA)
+        formaterMain(cartesListe, true);
     }
 });
 

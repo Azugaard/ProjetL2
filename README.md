@@ -50,7 +50,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [ ] Une fois fonctionnel, changer les styles WEB pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
 
 ### Hub (web)
-- [ ] Le rendre fonctionnel (renvoyer le pseudo au joueur avec socket juste apres avoir envoye le html du jeu choisi?)
+- [ ] Le rendre fonctionnel (stocker pseudo en locale dans le navigateur?)
 
 ### Plus Long Mot
 
@@ -79,7 +79,8 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [x] Bon fonctionnement du jeu entre client et serveur
 - [x] Coloration des messages (si possible) (Maxime)
 - [x] Chaque joueur peut choisir un après l'autre un consonne ou un voyelle jusqu'a la taille du tirage max
-- [ ] Flush stdin avant chaque input pour eviter des input bizarres
+- [x] Flush stdin avant chaque input pour eviter des input bizarres (Ema)
+- [ ] ^ Tester sur les ordis de la fac
 
 (phase 3)
 - [x] Chaque lettre rapporte des points differents (Thor)
@@ -97,7 +98,8 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [ ] Montre les mots avec des lettres recouvertes a tout le monde avant de les enlever
 - [ ] Traiter fin de la manche (comptage des points, recouperation + redistribution des cartes, reinitialisation du plateau)
     - "Si vous posez une carte action et que vous posez vos dernieres cartes lors de ce meme tour, vous prenez 10 points de penalites" (livret des regles du jeu)
-- [ ] Si le dernier joueur se deconnecte, le plateau se reset  
+- [x] Si pendant un jeu un joueur se deconnecte, le jeu reste bloque et se reset quand il y a de nouveau assez de joueurs (Ema)
+
 
 ## Classes Python
 

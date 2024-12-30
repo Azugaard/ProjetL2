@@ -202,6 +202,7 @@ class OptiMot extends Jeu {
     + <<create>> OptiMot(joueursMax: int = 2,
     \t\t                ptsMax: int = 50)
     + distribuerCartes()
+    + recoupererCartes()
     + jouerLettres(cartesPosees: list[CarteLettre],
     \t            plateauModifie: list[str],
     \t            lignesAEnlever: list[int]): (list[int]|None)

@@ -2,14 +2,24 @@ import socketio
 import sys, os, time
 import multiprocessing as mp
 from pystyle import Colors, Colorate
-sio = socketio.Client()
 
+sio = socketio.Client()
 host = "http://localhost:5000"
+
 global username, modeScrabble, scrabbleValeurs
 modeScrabble = False
 scrabbleValeurs = {}
-# global estSpectateur, exitQueue
-# estSpectateur = True
+
+# vient de https://stackoverflow.com/a/38993222 / https://rosettacode.org/wiki/Keyboard_input/Flush_the_keyboard_buffer#Python
+def flush_input():
+    try:
+        import msvcrt
+        while msvcrt.kbhit(): # tant que input buffer pas vide
+            msvcrt.getch() # lit le prochain char
+    except ImportError:
+        import termios    #pour linux/unix
+        termios.tcflush(sys.stdin, termios.TCIFLUSH) 
+
 
 def clear():
     os.system("cls" if os.name == "nt" else "clear")
@@ -41,6 +51,7 @@ def onConnected(data):
     modeScrabble = data["modeScrabble"] # determine si on est en mode scrabble
     scrabbleValeurs = data["scrabbleValeurs"] # recupere les valeurs que represente chaque lettre
     username = ""
+    flush_input()
     while len(username) == 0:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
 
@@ -48,6 +59,7 @@ def onConnected(data):
 
 @sio.on("waitingRoomMain")#ici sera le premier joueur qui pourra lancer la partie
 def onWaitingRoomMain():
+    flush_input()
     commande=""
     while commande!="start":
         commande = input("\nSi vous le souhaitez, tapez \"start\" pour démarrer la partie : ").lower().strip()
@@ -72,6 +84,7 @@ def onEchecInscription(data):
 def onChoisirTypeLettre(data):
     # l'utilisateur doit choisire si 
     print(f"Les joueurs avant vous ont choisi: {data['voyelles']} voyelle(s), {data['consonnes']} consonne(s).")
+    flush_input()
     entree=""
     while entree not in ("c", "v"):
         entree=input("Choisissez soit (c)onsonne ou (v)oyelle : ").lower()
@@ -116,6 +129,7 @@ def onLettresTirage(data):
 
     print(f"Vous avez \033[38;5;196m{TIME_LIMIT}\033[0m secondes pour trouver une réponse.")
     print("Veuillez entrer votre tentative: ", end="", flush=1)
+    flush_input()
     procInput.start() # on appele le processus    
 
     limit = TIME_LIMIT
@@ -173,6 +187,7 @@ def onGagnantsFinjeu(data):
     # if estSpectateur == True: 
     #     return None
 
+    flush_input()
     # demander si le jouer veut rejouer
     encore = input("Voulez-vous rejouer? (O)ui / (N)on: ").upper()
     while encore not in ("O", "N"):

@@ -320,9 +320,16 @@ def onPiocher():
 def onSortie(sid):
     global gDict
     OJ = gDict["objJeu"]
+    if OJ is None: # pas d'objet jeu => pas de joueurs inscrits
+        return None
     OJ.enleveJoueur(sid)
     if OJ.getNumJoueurs() == 0:
         gDict["typesLettres"] = []
+    if (OJ.getNomDuJeu() == "OptiMot" 
+        and OJ.getNumJoueurs() == OJ.getJoueursMax()-1 ):
+        socketio.emit("nouvPlateau", OJ.getPlateau()) # pour bloquer les autres joueurs
+        print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")
+        OJ.recoupererCartes()
 
 @socketio.on("sortieJoueur")
 def onSortieJoueur():
@@ -332,31 +339,6 @@ def onSortieJoueur():
 def onDisconnect():
     onSortie(fl.request.sid)
 
-""" socket events guide
-# Confirmation de connection d'un client
-emit -> client "connected": str (socketId du client)
-
-# Client s'incrit (dit son pseudo au serveur)
-client -> on "inscriptionClient": {SID: str, pseudo: str}
-
-# Renvoi des lettres aleatoires des joueurs. Ils doivent faire un mot avec ces lettres
-emit -> client "lettres": {lettres: [str...]}
-
-# Mot tentative du joueur
-client -> on "tentative": {username: str, tentative: str}
-
-# Reponse a un utilisateur qui a fait un tentative de mot
-emit -> client "resultat": {message:str}
-
-# Pour annoncer a tout le monde le gagnant + mot optimale
-emit -> tous "gagnantsFinJeu": {"gagnants" : list de str, "motOpt" : str}
-
-# Pour dire a serveur qu'un jouer veut rejouer
-client -> on "encore"
-
-# Quand un jouer veut plus jouer
-client -> on "sortieJouer": str (son pseudo)
-"""
 
 
 if __name__ == "__main__":
