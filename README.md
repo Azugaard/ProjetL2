@@ -98,7 +98,8 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [ ] Montre les mots avec des lettres recouvertes a tout le monde avant de les enlever
 - [ ] Traiter fin de la manche (comptage des points, recouperation + redistribution des cartes, reinitialisation du plateau)
     - "Si vous posez une carte action et que vous posez vos dernieres cartes lors de ce meme tour, vous prenez 10 points de penalites" (livret des regles du jeu)
-- [ ] Si le dernier joueur se deconnecte, le plateau se reset  
+- [ ] Si pendant un jeu un joueur se deconnecte, le jeu reste bloque et se reset quand il y a de nouveau assez de joueurs
+- [ ] (Probleme) Cartes posees disparaissent si un joueur joue un coup invalide
 
 ## Classes Python
 

@@ -47,7 +47,7 @@ class Jeu(ABC):
     motLenMax = len(max(dictionnaire, key=lambda w: len(w))) #? I never use this?????
     
     def __init__(self, nomDuJeu: str, joueursMax: int = 1):
-        self._nomDuJeu = nomDuJeu
+        self._nomDuJeu = nomDuJeu # "MPL" | "OptiMot"
         self._joueursMax = joueursMax
 
         self._joueurs = []
@@ -300,6 +300,13 @@ class OptiMot(Jeu):
         # Quand _pioche vide, shuffle _defausse et mettre dans _pioche
         self._defausse = []
         self._plateau = []
+        self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
+        self._numTour = 0 # indice du joueur a qui c'est leur tour 
+        self._scoresJoueurs = {} # forme: {socketId: points}
+
+    def distribuerCartes(self):
+        """Distribue 10 cartes a chaque joueur qui est dans le jeu
+        et met des cartes initialles sur le plateau"""
         while len(self._plateau) < 5:
             nouvCart = self.piocherCarte(init=True)
             if nouvCart.estCarteAction():
@@ -307,16 +314,22 @@ class OptiMot(Jeu):
             else:
                 self._plateau.append(str(nouvCart))
         self._plateau.append("")
-        self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
-        self._numTour = 0 # indice du joueur a qui c'est leur tour 
-        self._scoresJoueurs = {} # forme: {socketId: points}
 
-    def distribuerCartes(self):
-        """Distribue 10 cartes a chaque joueur qui est dans le jeu"""
         for j in self._joueurs:
             for _ in range(10):
                 j.ajouteCarte(self.piocherCarte(init=True))
 
+    def recoupererCartes(self):
+        """Recoupere les cartes du plateau et de chaque joueur
+        et les met dans la defausse"""
+        for ligne in self._plateau:
+            for lettre in ligne:
+                self.jeteDansDefausse(CarteLettre(lettre))
+        self._plateau = []
+        for j in self.getJoueurs():
+            for c in j.getMain():
+                j.enleveCarte(c)
+                self.jeteDansDefausse(c)
 
     def jouerLettres(self, cartesPosees: list[CarteLettre],
                     plateauModifie: list[str],

@@ -324,6 +324,11 @@ def onSortie(sid):
     OJ.enleveJoueur(sid)
     if OJ.getNumJoueurs() == 0:
         gDict["typesLettres"] = []
+    if (OJ.getNomDuJeu() == "OptiMot" 
+        and OJ.getNumJoueurs() == OJ.getJoueursMax()-1 ):
+        socketio.emit("nouvPlateau", OJ.getPlateau()) # pour bloquer les autres joueurs
+        print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")
+        OJ.recoupererCartes()
 
 @socketio.on("sortieJoueur")
 def onSortieJoueur():

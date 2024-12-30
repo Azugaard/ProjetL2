@@ -14,11 +14,12 @@ scrabbleValeurs = {}
 def flush_input():
     try:
         import msvcrt
-        while msvcrt.kbhit():
-            msvcrt.getch()
+        while msvcrt.kbhit(): # tant que input buffer pas vide
+            msvcrt.getch() # lit le prochain char
     except ImportError:
-        import sys, termios    #for linux/unix
-        termios.tcflush(sys.stdin, termios.TCIOFLUSH)
+        import termios    #pour linux/unix
+        termios.tcflush(sys.stdin, termios.TCIFLUSH) 
+
 
 def clear():
     os.system("cls" if os.name == "nt" else "clear")
