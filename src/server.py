@@ -328,7 +328,7 @@ def onSortie(sid):
         and OJ.getNumJoueurs() == OJ.getJoueursMax()-1 ):
         socketio.emit("nouvPlateau", OJ.getPlateau()) # pour bloquer les autres joueurs
         print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")
-        OJ.recoupererCartes()
+        OJ.resetJeu()
 
 @socketio.on("sortieJoueur")
 def onSortieJoueur():
