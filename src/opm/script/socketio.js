@@ -30,6 +30,13 @@ function expand(button){
         animation: 150,
         sort: false,
         filter: `.carteIni`,
+        onAdd: function(ajout) {
+            const carte = ajout.item;
+            // cache le bouton `expand`quand une carte est dans un conteneur
+            if (carte.classList.contains("carteP")) {
+                carte.children[0].style.visibility = "hidden";
+            }
+        }
         });
     }
 
