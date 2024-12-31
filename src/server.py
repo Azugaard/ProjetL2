@@ -81,6 +81,7 @@ def onInscriptionClient(data: dict):
                 "autreJeu": True})
         return None        
 
+    #TODO change this to be a flask route request
     pseudoDejaPresent = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
     if (OJ.estPlein() and OJ.getNomDuJeu() != "MPL") or pseudoDejaPresent: 
         # traitement de soit la jeu est plein, soit le joueur a choisit un pseudo qui exite deja

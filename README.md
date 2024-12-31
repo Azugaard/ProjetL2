@@ -50,7 +50,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [ ] Une fois fonctionnel, changer les styles WEB pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
 
 ### Hub (web)
-- [ ] Le rendre fonctionnel (stocker pseudo en locale dans le navigateur?)
+- [x] Le rendre fonctionnel (transferer les pseudo depuis le hub au page jeu avec query string) (pourais etre amelioré)
 
 ### Plus Long Mot
 
@@ -99,7 +99,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [ ] Traiter fin de la manche (comptage des points, recouperation + redistribution des cartes, reinitialisation du plateau)
     - "Si vous posez une carte action et que vous posez vos dernieres cartes lors de ce meme tour, vous prenez 10 points de penalites" (livret des regles du jeu)
 - [x] Si pendant un jeu un joueur se deconnecte, le jeu reste bloque et se reset quand il y a de nouveau assez de joueurs (Ema)
-
+- [ ] Traiter pouvoir rejouer
 
 ## Classes Python
 

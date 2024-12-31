@@ -1,5 +1,14 @@
 let sio = io();
-pseudo = ""
+
+let pseudo = ""
+
+// check le query string pour le pseudo qui a ete donné dans le hub
+let urlQueryString = new URLSearchParams(window.location.search);
+if (!urlQueryString.has("pseudo") || urlQueryString.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
+    pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
+} else {
+    pseudo = urlQueryString.get("pseudo");
+}
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
@@ -76,9 +85,9 @@ sio.on("connected", (data) => {
     modeScrabble = data["modeScrabble"];
     scrabbleValeurs = data["scrabbleValeurs"]
     document.getElementById("lancerPartie").style.visibility = "visible";
-    if (pseudo == ""){
-        pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
-    }
+    // if (pseudo == ""){
+    //     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
+    // }
     sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "MPL"});
 });
 

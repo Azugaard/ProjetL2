@@ -1,10 +1,21 @@
-sio = io()
+let sio = io()
+
+let pseudo = ""
+
+// check le query string pour le pseudo qui a ete donné dans le hub
+let urlQueryString = new URLSearchParams(window.location.search);
+if (!urlQueryString.has("pseudo") || urlQueryString.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
+    pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
+} else {
+    pseudo = urlQueryString.get("pseudo");
+}
+
+
 let mesCartes = {"valeurs" : [], "action" : []};
 let cartesEnMainFin = {"valeurs" : [], "action" : []};
 let nbLettres = 0;
 const boutonsControle = ["jouer", "piocher", "jouerAction", "jeter"]
 let etatPlateau = [];
-
 
 // fonctions d'affichage 
 function expand(button){
@@ -279,9 +290,14 @@ function jouerAction() {
 
 // evenements socket
 
+sio.on("connected", (data) => {
+    // traite la connection du joueur
+    sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "OptiMot"});
+});
+
 sio.on("echecJette", () => {
     alert("jette des cartes impossible ! veuillez faire une autre action")
-})
+});
 
 sio.on("coupImpossible", () => {
     alert("coup impossible ! veuillez retenter");
@@ -334,4 +350,3 @@ sio.on("finManche", () => {
     alert("Un joueur n'a plus de cartes dans sa main. Manche finie!");
 });
 
-sio.emit("inscriptionClient", {"pseudo": (Math.random()*100).toString(), "typeJeu":"OptiMot"});
