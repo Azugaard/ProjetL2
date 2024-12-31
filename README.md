@@ -22,8 +22,8 @@ pip install -r requirements.txt
 - Jouez!
 
 S'il y'a un probleme lors de lancement du serveur (trop de processus):
-- pour voir les processus ecoutant sur lh:5000: lsof -i :5000 
-- kill ce(s) processus: kill -9 numduprocessus
+- pour voir les processus ecoutant sur localhost:5000: lsof -i :5000 
+- kill ce(s) processus: kill -9 PID
 
 # TODO
 
