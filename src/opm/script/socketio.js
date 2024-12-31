@@ -41,6 +41,13 @@ function expand(button){
         animation: 150,
         sort: false,
         filter: `.carteIni`,
+        onAdd: function(ajout) {
+            const carte = ajout.item;
+            // cache le bouton `expand`quand une carte est dans un conteneur
+            if (carte.classList.contains("carteP")) {
+                carte.children[0].style.visibility = "hidden";
+            }
+        }
         });
     }
 
@@ -165,6 +172,9 @@ function formaterMain(nouvCartes, remplace) {
         deck.innerHTML = ""; // on enleve toutes le cartes dans la main
         mesCartes["action"] = [];
         mesCartes["valeurs"] = [];
+    } else { // met a jour des cartes dans la main apres un jete
+        mesCartes["action"] = cartesEnMainFin["action"].slice();
+        mesCartes["valeurs"] = cartesEnMainFin["valeurs"].slice();
     }
 
     // console.log("modif", data)
@@ -196,7 +206,8 @@ function jouer() {
     for (ligne of document.getElementById("board").children){
         // console.log(ligne)
         if (ligne.children.length == 0){
-            break;
+            plateau.push("");
+            continue;
         }
         let l = "";
         for (lettre of ligne.children){
@@ -280,6 +291,18 @@ function jeter(){
             cartes.push(k.innerText)
         }
     }
+
+    // se souvenir des cartes non jetees
+    cartesEnMainFin["action"] = [];
+    cartesEnMainFin["valeurs"] = [];
+    for (carteMain of document.getElementById("deck").children){
+        if (carteMain.classList.contains(`carteM`)){
+            cartesEnMainFin["valeurs"].push(carteMain.innerText);
+        } else {
+            cartesEnMainFin["action"].push(carteMain.innerText);
+        }
+    }
+
     // console.log(cartes)
     sio.emit("jeter",cartes);
 }

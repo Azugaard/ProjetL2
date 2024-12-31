@@ -60,6 +60,7 @@ plateaux.forEach((plateau) => {
         onAdd: function(ajout) {
             const carte = ajout.item;
             const cible = ajout.to;
+            // cache le bouton `expand` quand une carte est placee hors de sa ligne d'origin
             if (carte.classList.contains("carteP") && cible.classList.contains("plateau")){
                 if (cible && cible.id){
                     if (carte.classList.contains(cible.id)){

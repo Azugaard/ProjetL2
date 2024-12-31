@@ -319,17 +319,21 @@ class OptiMot(Jeu):
             for _ in range(10):
                 j.ajouteCarte(self.piocherCarte(init=True))
 
-    def recoupererCartes(self):
-        """Recoupere les cartes du plateau et de chaque joueur
-        et les met dans la defausse"""
+    def resetJeu(self):
+        """Fait tout necessaire pour un nouveau jeu"""
+        # recoupere des cartes de plateau
         for ligne in self._plateau:
             for lettre in ligne:
                 self.jeteDansDefausse(CarteLettre(lettre))
         self._plateau = []
+        # recoupere les cartes des joueurs
         for j in self.getJoueurs():
             for c in j.getMain():
                 j.enleveCarte(c)
                 self.jeteDansDefausse(c)
+        
+        self._numTour = 0
+        self._actionsEnCours = []
 
     def jouerLettres(self, cartesPosees: list[CarteLettre],
                     plateauModifie: list[str],
