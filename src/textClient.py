@@ -9,6 +9,7 @@ host = "http://localhost:5000"
 global username, modeScrabble, scrabbleValeurs
 modeScrabble = False
 scrabbleValeurs = {}
+username = ""
 
 # vient de https://stackoverflow.com/a/38993222 / https://rosettacode.org/wiki/Keyboard_input/Flush_the_keyboard_buffer#Python
 def flush_input():
@@ -50,7 +51,6 @@ def onConnected(data):
     #* ceci serais ideale a mettre dans "reussitInscription". Mais nous avons plus cette event. Donc je l'ai mis la
     modeScrabble = data["modeScrabble"] # determine si on est en mode scrabble
     scrabbleValeurs = data["scrabbleValeurs"] # recupere les valeurs que represente chaque lettre
-    username = ""
     flush_input()
     while len(username) == 0:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
@@ -62,9 +62,15 @@ def onWaitingRoomMain():
     flush_input()
     commande=""
     while commande!="start":
-        commande = input("\nSi vous le souhaitez, tapez \"start\" pour démarrer la partie : ").lower().strip()
+        commande = input("\nIl y a \033[38;5;14m1\033[0m joueur, tapez \"start\" pour commencer la partie: ").lower().strip()
 
     sio.emit("demarrerPartie")
+
+# met a jour au leadeur du jeu combien de joueurs il y a
+@sio.on("updateNumJoueurs")
+def onUpdateNumJoueur(nJoueurs):
+    print(f"\033[2K\rIl y a \033[38;5;14m{nJoueurs}\033[0m joueurs, tapez \"start\" pour commencer la partie: ", end="")
+
 
 @sio.on("waitingRoomAnnexe")
 def onWaitingRoomAnnexe():
@@ -94,16 +100,8 @@ def onChoisirTypeLettre(data):
 # quand le serveur envoie des lettres choisis aleatoirement
 @sio.on("lettresTirage")
 def onLettresTirage(data):
+    global modeScrabble, scrabbleValeurs
     clear()
-
-    # affiche les valeurs pour chaque lettre du tirage si en mode scrabble
-    # if modeScrabble:
-    #     i = 0
-    #     for lettre in data["lettres"]:
-    #         print(f"{lettre}:{scrabbleValeurs[lettre]}", end="\t")
-    #         if i%5 == 0:
-    #             print("")
-    #         i += 1
 
     TIME_LIMIT = data["timer"]
     # TIME_LIMIT = 5

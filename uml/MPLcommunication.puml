@@ -24,7 +24,8 @@ if (premier joueur?) is (oui) then
 else (non)
 endif
 |c|
--> "waitingRoomAnnexe";
+-> "waitingRoomAnnexe"
+"updateNumJoueurs": int (affiché au joueur de waitingRoomMain);
 :attente du demarrage du jeu;
 detach
 

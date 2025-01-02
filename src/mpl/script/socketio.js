@@ -51,6 +51,7 @@ function rejouer(){
     document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
     document.getElementById("rejouerJeu").style.visibility = "hidden";
     document.getElementById("lancerPartie").style.visibility = "hidden";
+    document.getElementById("displayNumJoueurs").style.visibility = "hidden";
 }
 
 function tempsEcoule(){
@@ -61,6 +62,7 @@ function clickDemarre(){
     console.log(droit);
     if(droit){
         document.getElementById("lancerPartie").style.visibility = "hidden";
+        document.getElementById("displayNumJoueurs").style.visibility = "hidden";
         document.getElementById("envoyermot").style.visibility = "visible";
         document.getElementById("rejouerJeu").style.visibility = "hidden";
         droit=false;
@@ -85,6 +87,7 @@ sio.on("connected", (data) => {
     modeScrabble = data["modeScrabble"];
     scrabbleValeurs = data["scrabbleValeurs"]
     document.getElementById("lancerPartie").style.visibility = "visible";
+    document.getElementById("displayNumJoueurs").style.visibility = "visible";
     // if (pseudo == ""){
     //     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
     // }
@@ -95,10 +98,17 @@ sio.on("waitingRoomMain",()=> {
     droit=true;
     console.log(droit);
     document.getElementById("lancerPartie").style.visibility = "visible";
+    document.getElementById("displayNumJoueurs").style.visibility = "visible";
 });
+
+sio.on("updateNumJoueurs", (nJoueurs) => {
+    // met a jour pour le leader du jeu le nombre de joueurs qui sont connecté au jeux
+    document.getElementById("numJoueurs").textContent = nJoueurs;
+})
 
 sio.on("waitingRoomAnnexe",()=> {
     document.getElementById("lancerPartie").style.visibility = "hidden";
+    document.getElementById("displayNumJoueurs").style.visibility = "hidden";
     document.getElementById("envoyermot").style.visibility = "hidden";
     document.getElementById("rejouerJeu").style.visibility = "hidden";
 });

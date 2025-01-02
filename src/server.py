@@ -13,7 +13,8 @@ gDict = {
     "objJeu": None, "typesLettres":[],
     "posJoueur":0, "timerPartie": 40,
     "joueursMax": 2, "tailleTirage":10,
-    "modeScrabble": False
+    "modeScrabble": False, 
+    "leaderJeu": "" # SocketID d'un joueur
 }
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
@@ -97,13 +98,17 @@ def onInscriptionClient(data: dict):
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT *")
 
     if OJ.getNomDuJeu() == "MPL":
-        idMain = OJ.getJoueurN(0).getSocketId()
-        if fl.request.sid==idMain:
+        # recuper le socketID du joueur qui demarera la partie
+        leaderJeu = OJ.getJoueurN(0).getSocketId()
+        #* on utilise just le mot "room" dans ces titres d'evenements, mais on n'utilise pas vraiement les rooms de socket
+        if fl.request.sid == leaderJeu:
+            gDict["leaderJeu"] = leaderJeu # on a just besoin de le set dans le dico une fois
             print("* UN JOUEUR EST L'HÔTE! *")
             flio.emit("waitingRoomMain")
         else :
             print("* UN JOUEUR À REJOINT LA WAITING ROOM! *")
             flio.emit("waitingRoomAnnexe")
+            socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=gDict["leaderJeu"])
     
     elif OJ.estPlein(): # cas de OptiMot
         OJ.distribuerCartes()
@@ -326,11 +331,16 @@ def onSortie(sid):
     OJ.enleveJoueur(sid)
     if OJ.getNumJoueurs() == 0:
         gDict["typesLettres"] = []
-    if (OJ.getNomDuJeu() == "OptiMot" 
-        and OJ.getNumJoueurs() == OJ.getJoueursMax()-1 ):
-        socketio.emit("nouvPlateau", OJ.getPlateau()) # pour bloquer les autres joueurs
-        print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")
-        OJ.resetJeu()
+    if OJ.getNomDuJeu() == "MPL":
+        # si la partie n'a pas encore commencé
+        if gDict["posJoueur"] == 0: # met a jour ne nombre de joueurs en attente pour le leader
+            socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=gDict["leaderJeu"])
+
+    else: #* OptiMot
+        if OJ.getNumJoueurs() == OJ.getJoueursMax()-1:
+            socketio.emit("nouvPlateau", OJ.getPlateau()) # pour bloquer les autres joueurs
+            print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")
+            OJ.resetJeu()
 
 @socketio.on("sortieJoueur")
 def onSortieJoueur():

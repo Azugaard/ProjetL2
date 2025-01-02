@@ -41,7 +41,8 @@
                 Rejouer </button>
             <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" style="visibility: hidden;" id="envoyermot" onclick="jouer()">
                 Envoyer </button>
-            <button class="w-auto px-1 rounded bg-green-400 text-white font-medium" style="visibility: visible;" id="lancerPartie" onclick="clickDemarre()">
+            <div id="displayNumJoueurs"><span id="numJoueurs">1</span> joueurs connecté</div>
+            <button class="w-auto px-1 rounded bg-green-400 text-white font-medium" id="lancerPartie" onclick="clickDemarre()">
                 Lancer la partie </button>
         </div>
         <div id="mots"
