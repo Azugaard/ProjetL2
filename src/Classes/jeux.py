@@ -585,6 +585,10 @@ class OptiMot(Jeu):
         """Renvoie une copie de plateau"""
         return self._plateau.copy()
     
+    def getScoresJoueurs(self) -> dict:
+        """Renvoie une copie du dictionnaire des points"""
+        return self._scoresJoueurs.copy()
+
     #!!!!!!!! que pour les testes
     def setPlateau(self, liste: list[str]):
         self._plateau = liste.copy()

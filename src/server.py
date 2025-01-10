@@ -233,6 +233,29 @@ def envoieTourProchain():
     socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau())
     flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId())
 
+def partieFini(nbCartesAction = 0):
+    scores = gDict['objJeu'].getScoresJoueurs()
+    premierFini = gDict['objJeu'].getJoueurEnCours()
+    premierFiniId = premierFini.getSocketId()
+    gDict['objJeu'].setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
+    finPartie = False
+    scoresJoueurs = {}
+    scoresJoueurs[premierFini.getNom()] = gDict['objJeu'].getScoreJoueur(premierFiniId)
+    for sockJoueur,v in scores.items():
+        points = 0
+        if sockJoueur != premierFiniId:
+            cartesJoueur = gDict['objJeu'].getJoueurFromSockID(sockJoueur).getMain()
+            for carte in cartesJoueur:
+                if carte.estCarteAction():
+                    points += 10
+                else:
+                    points += 1
+            gDict['objJeu'].setScoreJoueur(sockJoueur, points + v)
+            scoresJoueurs[gDict['objJeu'].getJoueurFromSockID(sockJoueur).getNom()] = gDict['objJeu'].getScoreJoueur(sockJoueur)
+        if gDict['objJeu'].getScoreJoueur(sockJoueur) >= 50:
+            finPartie = True
+    return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
+
 @socketio.on("cartesAction")
 def onCartesActions(data):
     global gDict
@@ -240,7 +263,9 @@ def onCartesActions(data):
     OJ = gDict["objJeu"]
     joueur = OJ.getJoueurEnCours()
 
+
     cartesPosees = data["cartes"]
+    nbCartes = len(cartesPosees)
     if len(cartesPosees) == 0: # si le joueur n'a pas pose de carte action
         print(f"* JOUEUR {joueur} N'A PAS POSE DES CARTES ACTIONS*")
         return None
@@ -273,7 +298,11 @@ def onCartesActions(data):
         #? possible de poser des cartes action comme ses dernieres cartes??
         #! non, jeu se fini quand un joueur pose tout ses lettres
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
-            socketio.emit("finManche")
+            infoFin = partieFini(nbCartes)
+            if (not infoFin['partieFini']):
+                socketio.emit("finManche",infoFin['scores'])
+            else:
+                socketio.emit("finPartie",infoFin['scores'])
     else:
         print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
         flio.emit("coupImpossible")
@@ -294,7 +323,11 @@ def onJouerLettres(data):
     
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
-            socketio.emit("finManche")
+            infoFin = partieFini()
+            if (not infoFin['partieFini']):
+                socketio.emit("finManche",infoFin['scores'])
+            else:
+                socketio.emit("finPartie",infoFin['scores'])
         else:
             envoieTourProchain()
 
