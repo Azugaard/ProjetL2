@@ -304,7 +304,11 @@ function jeter(){
     }
 
     // console.log(cartes)
-    sio.emit("jeter",cartes);
+    if (cartes.length > 0) {
+        sio.emit("jeter",cartes);
+    } else {
+        alert("Aucun cartes choisis pour jeter");
+    }
 }
 
 function jouerAction() {

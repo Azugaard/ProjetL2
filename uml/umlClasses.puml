@@ -208,12 +208,12 @@ class OptiMot extends Jeu {
     \t            lignesAEnlever: list[int]): (list[int]|None)
     + jouerActions(cartes: list[CarteAction],
     \t          cible: int = None): bool
-    + piocherCarte(init: bool = False) : Carte
+    + piocherCarte(mettreEnMain: bool = True) : Carte
     + jeterCartes(aJeter: list[CarteLettre]) : tuple[list[Carte], bool]
     + estValide(mostConstruit: str) : bool
     + prochainTour() : int
-    + enleveJoueur(socketId: str)
-    + jeteDansDefausse(carte: Carte)
+    + enleveJoueur(socketId: str) : bool {redefines Jeu::enleveJoueur()}
+    + jeterDansDefausse(*cartes: Carte)
     ..Setters..
     + setPtsMax(nouvPts: int)
     ..Getters..

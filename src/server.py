@@ -230,8 +230,8 @@ def onRejouerMPL(pseudo: str):
 def envoieTourProchain():
     global gDict
     nbTour = gDict["objJeu"].prochainTour()
-    socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau())
-    flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId())
+    socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau()) # envoi le nouveau etat du plateau a tout les joueurs
+    flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId()) # dit au joueur que c'est a lui de jouer
 
 @socketio.on("cartesAction")
 def onCartesActions(data):
