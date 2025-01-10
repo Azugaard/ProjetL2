@@ -245,7 +245,7 @@ def onCartesActions(data):
         print(f"* JOUEUR {joueur} N'A PAS POSE DES CARTES ACTIONS*")
         return None
 
-    dicoActions = {
+    dicoActions = { #todo see if way to transform sting straight into the enum type by adding method in enum
         "MOINS4" : TypeAction.MOINS4,
         "MOINS5": TypeAction.MOINS5,
         "ECHANGER": TypeAction.ECHANGER,

@@ -193,7 +193,7 @@ class OptiMot extends Jeu {
     - ptsMax: int = 50
     - pioche: list[Carte]
     - defausse: list[Carte]
-    - plateau: list[list[CarteLettre]]
+    - plateau: list[str]
     - actionsEnCours: list[tuple[CarteAction, int]]
     - numTour: int
     - scoresJoueurs: dict[str, int]
@@ -205,7 +205,7 @@ class OptiMot extends Jeu {
     + resetJeu()
     + jouerLettres(cartesPosees: list[CarteLettre],
     \t            plateauModifie: list[str],
-    \t            lignesAEnlever: list[int]): (list[int]|None)
+    \t            lignesAvecCouvrant: list[int]): (list[int]|None)
     + jouerActions(cartes: list[CarteAction],
     \t          cible: int = None): bool
     + piocherCarte(mettreEnMain: bool = True) : Carte

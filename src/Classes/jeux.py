@@ -291,13 +291,12 @@ class OptiMot(Jeu):
         super().__init__("OptiMot", joueursMax)
         self._ptsMax = ptsMax
         # initialize la pioche avec tout les lettres avec les bonnes frequences
-        self._pioche = [CarteLettre(l) for l in OptiMot.LISTE_LETTRES] ## liste de Cartes
+        self._pioche: list[Carte] = [CarteLettre(l) for l in OptiMot.LISTE_LETTRES] ## liste de Cartes
         random.shuffle(self._pioche)
+        self._defausse: list[Carte] = [] # contient les cartes jetes des mains.
         #! ajouter cartes action
-        # Quand _pioche vide, shuffle _defausse et mettre dans _pioche
-        self._defausse = [] # contient les cartes jetes des mains.
-        self._plateau = []
-        self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
+        self._plateau: list[str] = []
+        self._actionsEnCours: list[tuple[CarteAction, int]] = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
         self._scoresJoueurs = {} # forme: {socketId: points}
 
@@ -343,12 +342,13 @@ class OptiMot(Jeu):
 
     def jouerLettres(self, cartesPosees: list[CarteLettre],
                     plateauModifie: list[str],
-                    lignesAEnlever: list[int]) -> "(list[int]|None)": 
+                    lignesAvecCouvrant: list[int]) -> "(list[int]|None)": 
         """
         Fonction qui traite les lettres (de)places par un joueur pendant son tour
 
         @param (list[str]) cartesPosees: liste de cartes que le joueur a pose
-        @param (list[int]) plateauModifie: liste de mots a chaque ligne de plateau apres modifications 
+        @param (list[str]) plateauModifie: liste de mots du plateau fournis par le joueur courant
+        @param (list[int]) lignesAvecCouvrant: les lignes du plateau où on a fait un recouvrement de carte dans plateauModifie
 
         @returns (list[int] | None) liste des index des lignes incorrectes, None si coup impossible
         """
@@ -358,9 +358,9 @@ class OptiMot(Jeu):
             print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
             return None
 
-        print("plateau modifie:")
-        for i in plateauModifie:
-            print(i)
+        # print("plateau modifie:")
+        # for i in plateauModifie:
+        #     print(i)
 
     ## pas vrai pour remplacement
         # nbLettrePlateau = 0
@@ -376,30 +376,32 @@ class OptiMot(Jeu):
 
         moinsDe4 = False
         moinsDe5 = False
-        lettresInterdits = ""
+        lettresInterdits = set()
         # regarde quelles cartes actions sont en cours (qui affecterons ce tour)
-        for c, _ in self._actionsEnCours:
-            if c == TypeAction.INTERDIT:
-                lettresInterdits += "".join(*c.getInterdits())
-            elif c == TypeAction.MOINS4:
+        for carte, _ in self._actionsEnCours:
+            if carte == TypeAction.INTERDIT:
+                lettresInterdits.union(c.getInterdits())
+            elif carte == TypeAction.MOINS4:
                 moinsDe4 = True
-            elif c == TypeAction.MOINS5:
+            elif carte == TypeAction.MOINS5:
                 moinsDe5 = True
 
         joueur = self.getJoueurEnCours()
-        # if any([not joueur.aEnMain(c) for c in cartesPosees]):
-        #     print("* ACTION IMPOSSIBLE, JOUEUR N'A PAS LES CARTES DONNEES EN MAIN *")
-        #     return None
-        
+        if any(not joueur.aEnMain(c) for c in cartesPosees):
+            print("* ACTION IMPOSSIBLE, JOUEUR N'A PAS LES CARTES DONNEES EN MAIN *")
+            return None
+
+        if any(carte.val() in lettresInterdits for carte in cartesPosees):
+            print("* IL EST INTERDIT DE POSER UN CARTE DE CETTE LETTRE *")
+            return None
+
         lignesIncorrectes = []
         for ligne, mot in enumerate(plateauModifie):
-            if plateauModifie[ligne] == self._plateau[ligne] or mot == "":
-                continue # ligne pas modifie par joueur ou ligne vide
-            else:
-                # si le mot n'est pas valide, ou s'il est plus long
-                # que la taille authorisee par une carte action
-                if (not self.estValide(mot) or (moinsDe4 and len(mot) > 4) 
-                    or (moinsDe5 and len(mot) > 5)):
+            # si la ligne n'est pas vide ET le nouveau mot n'est pas egal au mot precedent
+            if mot != "" and mot != self._plateau[ligne]:
+
+                # si le mot n'est pas valide OU est plus long qu'un des restreints d'un carte action
+                if (not self.estValide(mot)) or (moinsDe4 and len(mot) > 4) or (moinsDe5 and len(mot) > 5):
                     lignesIncorrectes.append(ligne)
 
         if len(lignesIncorrectes) == 0:
@@ -407,8 +409,9 @@ class OptiMot(Jeu):
             for c in cartesPosees:
                 joueur.enleveCarte(c)
 
-            lignesAEnlever = sorted(lignesAEnlever, reverse=True)
-            for i in lignesAEnlever:
+            
+            lignesAvecCouvrant.sort(reverse=True) # car nous allons pop les lignes apres, donc on part du plus grand indice pour eviter index erreur
+            for i in lignesAvecCouvrant:
                 ligne = plateauModifie[i]
                 for c in ligne: # on met des cartes qui etait dans le mots enleves dans la defausee
                     carte = CarteLettre(c)
@@ -418,7 +421,7 @@ class OptiMot(Jeu):
             self._plateau = plateauModifie
 
             # plateau a toujours 6 lignes
-            while len(self._plateau) != 6:
+            while len(self._plateau) < 6:
                 self._plateau.append("")
 
             print("cartes du joeur en cours: ", end = "")
@@ -435,8 +438,8 @@ class OptiMot(Jeu):
 
         @param (list[CarteAction]) cartes: liste des cartes actions qu'a pose le joueur
         @param (int) cible: si il y a un action ECHANGER qui echange avec un joueur specifique,
-                            cette cible designe qui est le joueur avec qui echanger le main
-        @returns: (bool) False si il existe un carte pas dans la main du joueur, sinon True 
+                            cette cible designe qui est le joueur avec qui echanger la main
+        @returns: (bool) False si il existe un carte qui n'est pas dans la main du joueur, sinon True 
         """
         
         joueur = self.getJoueurEnCours()
@@ -448,28 +451,29 @@ class OptiMot(Jeu):
         
         #? ordre d'execution si pose ECHANGER et ECHANGER_T en meme temps
         for carte in cartesPosees:
-            if joueur.aEnMain(carte):
-                if carte == TypeAction.ECHANGER and cible not in (None, self._numTour) and cible < self.getNumJoueurs():
-                    autreJoueur = self.getJoueurN(cible)
-                    # recuper la main de l'autre joueur
-                    mainAutreJoueur = autreJoueur.getMain()
+            # si carte Echanger ET la cible est present et n'est pas soit meme ET la cible est un joueur existant
+            if carte.val() == TypeAction.ECHANGER and cible not in (None, self._numTour) and 0 <= cible < self.getNumJoueurs():
+                autreJoueur = self.getJoueurN(cible)
+                mainAutreJoueur = autreJoueur.getMain()
 
-                    # echange la main de l'autre joueur avec la main de cette joueur
-                    autreJoueur.setMain(joueur.getMain())
-                    joueur.setMain(mainAutreJoueur)
-                elif carte == TypeAction.ECHANGER_T:
-                    joueurs = self.getJoueurs()
-                    # prend la premier main
-                    premierMain = joueurs[0].getMain()
-                    # passe chaque main au joueur d'avant
-                    for i in range(1, len(joueurs)):
-                        joueurs[i-1].setMain(joueurs[i].getMain())
-                    # la main du dernier joueur devient celui du premier joueur
-                    joueurs[-1].setMain(premierMain) 
-                
-                self.jeterDansDefausse(joueur.enleveCarte(carte))
-                # ajoute la carte action au liste de actions en cours
-                self._actionsEnCours.append((carte, self._numTour))
+                # echange la main de l'autre joueur avec la main de cette joueur
+                autreJoueur.setMain(joueur.getMain())
+                joueur.setMain(mainAutreJoueur)
+
+            elif carte == TypeAction.ECHANGER_T:
+                joueurs = self.getJoueurs()
+                # retient la premier main
+                premierMain = joueurs[0].getMain()
+                # la main de chaque joueur a celui avant eux
+                for i in range(1, len(joueurs)):
+                    joueurs[i-1].setMain(joueurs[i].getMain())
+                # la main du dernier joueur devient celui du premier joueur
+                joueurs[-1].setMain(premierMain) 
+            
+            self.jeterDansDefausse(joueur.enleveCarte(carte))
+            # ajoute la carte action au liste de actions en cours
+            self._actionsEnCours.append((carte, self._numTour))
+
         return True
 
     def piocherCarte(self, mettreEnMain: bool = True) -> Carte:
@@ -638,32 +642,10 @@ if __name__ == "__main__":
     print("LI",LI)
     print("main j1: ", *list(map(str, j1.getMain())))
     print(OM.getPlateau())
-
-    def toFreq(charIterable) -> dict[str, int]: # O(len(charIterable))
-        frequencies = {}
-        for char in charIterable:
-            if char not in frequencies:
-                frequencies[char] = 0
-            frequencies[char] += 1
-        return frequencies
-    
-    def longestFromLetters(wordList: set[str], letters) -> str: #* O(len(lettres) + 4*(num chars dans wordList))
-        baseFreqs = toFreq(letters) # O(len(lettres))
-
-        longestWord = ""
-        # for each word in our word list
-        for word in wordList: #* O(4*(somme de len(word) pour word dans wordList))
-            # calculate the frequencies of all the letters of the word
-            wordFreqs = toFreq(word)
-            # if all the word's letters appear max the amount of times they are present in letters
-            if all(c in baseFreqs and wordFreqs[c] <= baseFreqs[c] for c in word):
-                if len(word) > len(longestWord): # if the current word is longer
-                    longestWord = word
-        
-        return longestWord
-
-        
                          
+
+    print("ASSERTION UNIT TESTING")
+
     plm = PlusLongMot()
     testWords = set(("hi", "there", "my", "theater", "the", "man"))
     # import time
@@ -674,8 +656,6 @@ if __name__ == "__main__":
     #* note: pour les testes de estValide() avec un check dans JDIC, je sais que cette
     #*       check JDIC est aussi present dans estValide() mais je le reteste ici pour
     #*       montrer que c'est bien correcte
-
-    print("ASSERTION UNIT TESTING")
 
     print("TESTING: Plus Long Mot")
     assert plm.estValide("EURO") # euro avec LETTRES
@@ -701,11 +681,28 @@ if __name__ == "__main__":
     plm.motMax()
 
 
-    #* prend 10 ans lol
-    # start = time.time()
-    # res = plm.motMax()
-    # end = time.time()
-    # print(res, end-start)
+    print("TESTING: Opti'Mot")
 
+    opm = OptiMot()
+    p1 = Joueur("fish", "123")
+    p2 = Joueur("shark", "456")
+    opm.ajouteJoueur(p1)
+    opm.ajouteJoueur(p2)
 
+    # verification que joueurs present
+    assert p1 in opm.getJoueurs()
+    assert p2 in opm.getJoueurs()
+
+    # verifie qu'on pioche bien les cartes
+    carteTop = opm._pioche[-1]
+    assert carteTop == opm.piocherCarte(mettreEnMain=False)
+
+    # verifie qu'on a toujours les memes cartes apres le switch entre defausse et pioche quand pioche vide
+    piochetmp = opm._pioche
+    opm._defausse = opm._pioche
+    opm._pioche = []
+    piochetmp.append(opm.piocherCarte(mettreEnMain=False))
+    assert all(opm._pioche.count(carte) == piochetmp.count(carte) for carte in piochetmp)
+
+    
 
