@@ -196,6 +196,11 @@ function formaterMain(nouvCartes, remplace) {
             deck.innerHTML += templateCarteM(carte);
         }
     }
+    if (remplace) {
+        cartesEnMainFin["valeurs"] = mesCartes["valeurs"].slice()
+        cartesEnMainFin["action"] = mesCartes["action"].slice()
+
+    }
     //console.log(mescartes)
 }
 
@@ -280,6 +285,8 @@ function jouer() {
 
 
 function piocher(){
+    cartesEnMainFin["valeurs"] = mesCartes["valeurs"].slice()
+    cartesEnMainFin["action"] = mesCartes["action"].slice()
     sio.emit("piocher");
 }
 
@@ -308,7 +315,7 @@ function jeter(){
 }
 
 function jouerAction() {
-    //! a implementer
+    //! a implementer renvoyer la liste des cartes
 }
 
 // evenements socket
@@ -370,6 +377,8 @@ sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrec
 });
 
 sio.on("finManche", () => {
+
     alert("Un joueur n'a plus de cartes dans sa main. Manche finie!");
+
 });
 
