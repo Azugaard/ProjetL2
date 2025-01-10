@@ -284,65 +284,71 @@ class PlusLongMot(Jeu):
 
 class OptiMot(Jeu):
 
-    # de la forme: {stringLettre: combien dans le deck}
     LISTE_LETTRES = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
     strLettresInterdits = ["DJFOQ", "AWHCL","SNZUD", "MCSEP", "TRGIX", "SCFDT", "GEYDS", "DBCOH"]
-    # j'avais pas la determination de tout ecrire a la main
 
     def __init__(self, joueursMax: int = 2, ptsMax: int = 50):
         super().__init__("OptiMot", joueursMax)
         self._ptsMax = ptsMax
         # initialize la pioche avec tout les lettres avec les bonnes frequences
-        self._pioche = [CarteLettre(l) for l in OptiMot.LISTE_LETTRES] ## liste de Cartes
+        self._pioche: list[Carte] = [CarteLettre(l) for l in OptiMot.LISTE_LETTRES] ## liste de Cartes
         random.shuffle(self._pioche)
+        self._defausse: list[Carte] = [] # contient les cartes jetes des mains.
         #! ajouter cartes action
-        # contient les cartes jetes des mains.
-        # Quand _pioche vide, shuffle _defausse et mettre dans _pioche
-        self._defausse = []
-        self._plateau = []
-        self._actionsEnCours = [] # form: [(CarteAction, tourDebut),...]
+        self._plateau: list[str] = []
+        self._actionsEnCours: list[tuple[CarteAction, int]] = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
         self._scoresJoueurs = {} # forme: {socketId: points}
 
     def distribuerCartes(self):
         """Distribue 10 cartes a chaque joueur qui est dans le jeu
         et met des cartes initialles sur le plateau"""
-        while len(self._plateau) < 5:
-            nouvCart = self.piocherCarte(init=True)
-            if nouvCart.estCarteAction():
+        while len(self._plateau) < 5: # initiation du plateau
+            nouvCart = self.piocherCarte(mettreEnMain=False)
+            if nouvCart.estCarteAction(): # on peut pas placer un carte action sur le plateau
                 self._defausse.append(nouvCart)
             else:
-                self._plateau.append(str(nouvCart))
-        self._plateau.append("")
+                self._plateau.append(nouvCart.val())
+        self._plateau.append("") #? car la dernier ligne est vide a l'initiation?
 
-        for j in self._joueurs:
+        for joueur in self.getJoueurs(): # distribution des cartes au joueurs
             for _ in range(10):
-                j.ajouteCarte(self.piocherCarte(init=True))
+                joueur.ajouteCarte(self.piocherCarte(mettreEnMain=False))
 
     def resetJeu(self):
-        """Fait tout necessaire pour un nouveau jeu"""
+        """
+        Remet le jeu a son etat initial:
+            - Vider et remettre tout les cartes du plateau dans la defausse
+            - Prendre tout les cartes des mains des joueurs et les mettre dans la defausse
+            - Reinitialiser le tour en cours et les carte actions en cours
+        """
+
         # recoupere des cartes de plateau
         for ligne in self._plateau:
             for lettre in ligne:
-                self.jeteDansDefausse(CarteLettre(lettre))
+                self.jeterDansDefausse(CarteLettre(lettre))
         self._plateau = []
         # recoupere les cartes des joueurs
-        for j in self.getJoueurs():
-            for c in j.getMain():
-                j.enleveCarte(c)
-                self.jeteDansDefausse(c)
+        for joueur in self.getJoueurs():
+            for carte in joueur.getMain():
+                joueur.enleveCarte(carte)
+                self.jeterDansDefausse(carte)
         
         self._numTour = 0
-        self._actionsEnCours = []
+        while self._actionsEnCours:
+            self.jeterDansDefausse(self._actionsEnCours.pop()[0])
+        
+
 
     def jouerLettres(self, cartesPosees: list[CarteLettre],
                     plateauModifie: list[str],
-                    lignesAEnlever: list[int]) -> "(list[int]|None)": 
+                    lignesAvecCouvrant: list[int]) -> "(list[int]|None)": 
         """
         Fonction qui traite les lettres (de)places par un joueur pendant son tour
 
         @param (list[str]) cartesPosees: liste de cartes que le joueur a pose
-        @param (list[int]) plateauModifie: liste de mots a chaque ligne de plateau apres modifications 
+        @param (list[str]) plateauModifie: liste de mots du plateau fournis par le joueur courant
+        @param (list[int]) lignesAvecCouvrant: les lignes du plateau où on a fait un recouvrement de carte dans plateauModifie
 
         @returns (list[int] | None) liste des index des lignes incorrectes, None si coup impossible
         """
@@ -352,9 +358,9 @@ class OptiMot(Jeu):
             print("* COUP IMPOSSIBLE, FAUT POSER AU MOINS UNE CARTE *")
             return None
 
-        print("plateau modifie:")
-        for i in plateauModifie:
-            print(i)
+        # print("plateau modifie:")
+        # for i in plateauModifie:
+        #     print(i)
 
     ## pas vrai pour remplacement
         # nbLettrePlateau = 0
@@ -370,30 +376,32 @@ class OptiMot(Jeu):
 
         moinsDe4 = False
         moinsDe5 = False
-        lettresInterdits = ""
+        lettresInterdits = set()
         # regarde quelles cartes actions sont en cours (qui affecterons ce tour)
-        for c, _ in self._actionsEnCours:
-            if c == TypeAction.INTERDIT:
-                lettresInterdits += "".join(*c.getInterdits())
-            elif c == TypeAction.MOINS4:
+        for carte, _ in self._actionsEnCours:
+            if carte == TypeAction.INTERDIT:
+                lettresInterdits.union(c.getInterdits())
+            elif carte == TypeAction.MOINS4:
                 moinsDe4 = True
-            elif c == TypeAction.MOINS5:
+            elif carte == TypeAction.MOINS5:
                 moinsDe5 = True
 
         joueur = self.getJoueurEnCours()
-        # if any([not joueur.aEnMain(c) for c in cartesPosees]):
-        #     print("* ACTION IMPOSSIBLE, JOUEUR N'A PAS LES CARTES DONNEES EN MAIN *")
-        #     return None
-        
+        if any(not joueur.aEnMain(c) for c in cartesPosees):
+            print("* ACTION IMPOSSIBLE, JOUEUR N'A PAS LES CARTES DONNEES EN MAIN *")
+            return None
+
+        if any(carte.val() in lettresInterdits for carte in cartesPosees):
+            print("* IL EST INTERDIT DE POSER UN CARTE DE CETTE LETTRE *")
+            return None
+
         lignesIncorrectes = []
         for ligne, mot in enumerate(plateauModifie):
-            if plateauModifie[ligne] == self._plateau[ligne] or mot == "":
-                continue # ligne pas modifie par joueur ou ligne vide
-            else:
-                # si le mot n'est pas valide, ou s'il est plus long
-                # que la taille authorisee par une carte action
-                if (not self.estValide(mot) or (moinsDe4 and len(mot) > 4) 
-                    or (moinsDe5 and len(mot) > 5)):
+            # si la ligne n'est pas vide ET le nouveau mot n'est pas egal au mot precedent
+            if mot != "" and mot != self._plateau[ligne]:
+
+                # si le mot n'est pas valide OU est plus long qu'un des restreints d'un carte action
+                if (not self.estValide(mot)) or (moinsDe4 and len(mot) > 4) or (moinsDe5 and len(mot) > 5):
                     lignesIncorrectes.append(ligne)
 
         if len(lignesIncorrectes) == 0:
@@ -401,18 +409,19 @@ class OptiMot(Jeu):
             for c in cartesPosees:
                 joueur.enleveCarte(c)
 
-            lignesAEnlever = sorted(lignesAEnlever, reverse=True)
-            for i in lignesAEnlever:
+            
+            lignesAvecCouvrant.sort(reverse=True) # car nous allons pop les lignes apres, donc on part du plus grand indice pour eviter index erreur
+            for i in lignesAvecCouvrant:
                 ligne = plateauModifie[i]
                 for c in ligne: # on met des cartes qui etait dans le mots enleves dans la defausee
                     carte = CarteLettre(c)
-                    self.jeteDansDefausse(carte)
+                    self.jeterDansDefausse(carte)
                 plateauModifie.pop(i)
             
             self._plateau = plateauModifie
 
             # plateau a toujours 6 lignes
-            while len(self._plateau) != 6:
+            while len(self._plateau) < 6:
                 self._plateau.append("")
 
             print("cartes du joeur en cours: ", end = "")
@@ -429,8 +438,8 @@ class OptiMot(Jeu):
 
         @param (list[CarteAction]) cartes: liste des cartes actions qu'a pose le joueur
         @param (int) cible: si il y a un action ECHANGER qui echange avec un joueur specifique,
-                            cette cible designe qui est le joueur avec qui echanger le main
-        @returns: (bool) False si il existe un carte pas dans la main du joueur, sinon True 
+                            cette cible designe qui est le joueur avec qui echanger la main
+        @returns: (bool) False si il existe un carte qui n'est pas dans la main du joueur, sinon True 
         """
         
         joueur = self.getJoueurEnCours()
@@ -442,47 +451,57 @@ class OptiMot(Jeu):
         
         #? ordre d'execution si pose ECHANGER et ECHANGER_T en meme temps
         for carte in cartesPosees:
-            if joueur.aEnMain(carte):
-                if carte == TypeAction.ECHANGER and cible not in (None, self._numTour) and cible < self.getNumJoueurs():
-                    autreJoueur = self.getJoueurN(cible)
-                    # recuper la main de l'autre joueur
-                    mainAutreJoueur = autreJoueur.getMain()
+            # si carte Echanger ET la cible est present et n'est pas soit meme ET la cible est un joueur existant
+            if carte.val() == TypeAction.ECHANGER and cible not in (None, self._numTour) and 0 <= cible < self.getNumJoueurs():
+                autreJoueur = self.getJoueurN(cible)
+                mainAutreJoueur = autreJoueur.getMain()
 
-                    # echange la main de l'autre joueur avec la main de cette joueur
-                    autreJoueur.setMain(joueur.getMain())
-                    joueur.setMain(mainAutreJoueur)
-                elif carte == TypeAction.ECHANGER_T:
-                    joueurs = self.getJoueurs()
-                    # prend la premier main
-                    premierMain = joueurs[0].getMain()
-                    # passe chaque main au joueur d'avant
-                    for i in range(1, len(joueurs)):
-                        joueurs[i-1].setMain(joueurs[i].getMain())
-                    # la main du dernier joueur devient celui du premier joueur
-                    joueurs[-1].setMain(premierMain) 
-                
-                self.jeteDansDefausse(joueur.enleveCarte(carte))
-                # ajoute la carte action au liste de actions en cours
-                self._actionsEnCours.append((carte, self._numTour))
+                # echange la main de l'autre joueur avec la main de cette joueur
+                autreJoueur.setMain(joueur.getMain())
+                joueur.setMain(mainAutreJoueur)
+
+            elif carte == TypeAction.ECHANGER_T:
+                joueurs = self.getJoueurs()
+                # retient la premier main
+                premierMain = joueurs[0].getMain()
+                # la main de chaque joueur a celui avant eux
+                for i in range(1, len(joueurs)):
+                    joueurs[i-1].setMain(joueurs[i].getMain())
+                # la main du dernier joueur devient celui du premier joueur
+                joueurs[-1].setMain(premierMain) 
+            
+            self.jeterDansDefausse(joueur.enleveCarte(carte))
+            # ajoute la carte action au liste de actions en cours
+            self._actionsEnCours.append((carte, self._numTour))
+
         return True
 
-    def piocherCarte(self, init: bool = False) -> Carte:
-        """Pioche un carte pour le joueur et le met dans leur main"""
+    def piocherCarte(self, mettreEnMain: bool = True) -> Carte:
+        """
+        Pioche la carte qui est sur le haut du deck pioche courant.
+        Si la pioche est vide, on le remplace par la defausse shufflé.
+        
+        @param (bool) mettreEnMain: modifie le fonctionnement interne du pioche
+                            `True`: renvoi la carte pioché et met la aussi dans la main du joueur en cours
+                            `False`: renvoi juste la carte pioché (**ATTENTION**: carte sera plus present dans main/pioche/defausse et donc pourrais etre perdu)
+        
+        @returns (Carte) l'objet carte pioché
+        """
 
-        if len(self._pioche) == 0:
-            # tant que la defausse n'est pas vide
-            # deplace tout les cartes de defausse a pioche
-            while len(self._defausse) != 0:
-                self._pioche.append(self._defausse.pop())
-            # melange les cartes vue qu'il y a l'ordre du deck de pioche precedent
+        if not self._pioche: # si la pioche est vide
+
+            # deplace tout les cartes dans la defausse a la pioche
+            self._pioche = self._defausse
+            self._defausse = []
+
+            # melange les cartes vue qu'il y a encore l'ordre du deck de pioche precedent
             random.shuffle(self._pioche)
         
         # prend la carte du haut et met la dans la main du joueur
         carte = self._pioche.pop()
 
-        # si c'est pas la distribution au debut du jeu, on donne
-        # la carte piochee au joueur courant
-        if init == False:
+        # la carte pioché est placé dans la main du joueur
+        if mettreEnMain:
             self.getJoueurN(self._numTour).ajouteCarte(carte)
         
         return carte
@@ -496,7 +515,7 @@ class OptiMot(Jeu):
         @param (list[CarteLettre) aJeter: liste de cartes a jeter/enlever de la main du joueur
         @returns liste des nouvelles cartes qu'a pioché le joueur si tout 
             c'est bien passe, aJeter s'il y avait un probleme
-        @returns bool si le jette + pioche ont ete possibles
+        @returns (liste[carte], bool) liste des nouvelles cartes pioché + si le jette ET la pioche ont ete possibles
         """
         joueur = self.getJoueurEnCours()
 
@@ -508,15 +527,18 @@ class OptiMot(Jeu):
         #     print("* JET DE CARTE IMPOSSIBLE, CARTE PAS PRESENT DANS MAIN DU JOUEUR *")
         #     return (aJeter, False)
 
-        if len(aJeter) >= len(self._pioche) + len(self._defausse):
+        if len(aJeter) >= (len(self._pioche) + len(self._defausse)):
             print("* ECHANGE CARTES IMPOSSIBLE, PAS ASSEZ DE CARTES DANS LA PIOCHE *")
             return (aJeter, False)
         
         nouvCartes = []
         for carte in aJeter:
-            self.jeteDansDefausse(joueur.enleveCarte(carte))
-        for _ in range(len(aJeter)+1):
+            self.jeterDansDefausse(joueur.enleveCarte(carte))
             nouvCartes.append(self.piocherCarte())
+        nouvCartes.append(self.piocherCarte())
+
+        # for _ in range(len(aJeter)+1):
+        #     nouvCartes.append(self.piocherCarte())
         return (nouvCartes, True)
 
 
@@ -533,36 +555,42 @@ class OptiMot(Jeu):
 
 
     def prochainTour(self) -> int:
-        """Passe le tour au prochain joueur"""
+        """
+        Passe le tour a celui du prochain joueur (modifie l'attribute direcetement)
+        Enleve les cartes actions actives dont leur fin et a celui du nouveau tour
+        
+        @returns (int) renvoi la valeur du nouveau tour
+        """
         self._numTour = (self._numTour+1) % self.getNumJoueurs()
 
         # enleve les cartes actions de cette tour
-        cartesActionDuTour = []
         i = len(self._actionsEnCours)-1
-        while i >= 0:
+        while i >= 0: # on iter a l'envere pour eviter des incoherences d'indice quand on pop
             # si cette action se termine a ce tour
             if self._actionsEnCours[i][1] == self._numTour:
-                # enleve la des cartes en cours
-                cartesActionDuTour.append(self._actionsEnCours.pop(i))
+                # enleve la cartes actions terminé et met la dans la defausse
+                self.jeterDansDefausse(self._actionsEnCours.pop(i)[0])
             i -= 1
         
-        # remet les cartes actions termine a la disposition du pioche
-        for carte,_ in cartesActionDuTour:
-            self.jeteDansDefausse(carte)
-
         return self._numTour
     
-    def enleveJoueur(self, socketId: str):
+    def enleveJoueur(self, socketId: str) -> bool:
         quiPart = self.getJoueurFromSockID(socketId)
-        if quiPart == None:
-            return
-        for c in quiPart.getMain():
-            self.jeteDansDefausse(c)
+        if quiPart is None: # si le joueur n'existe pas
+            return False
+        # jete tout les cartes du joueur partant dans la defausse
+        self.jeterDansDefausse(*quiPart.getMain())
+
         return super().enleveJoueur(socketId)
 
-    def jeteDansDefausse(self, carte: Carte):
-        """Ajout une carte donnee dans la defausse"""
-        self._defausse.append(carte)
+    def jeterDansDefausse(self, *cartes: Carte):
+        """
+        Ajout des cartes donnee dans la defausse
+
+        @param (Carte) *cartes: ensemble de n arguments de Cartes a mettre dans la defausse
+        """
+        for carte in cartes:
+            self._defausse.append(carte)
 
     def setPtsMax(self, nouvPts: int):
         self._ptsMax = nouvPts
@@ -590,7 +618,7 @@ class OptiMot(Jeu):
         return self._scoresJoueurs.copy()
 
     #!!!!!!!! que pour les testes
-    def setPlateau(self, liste: list[str]):
+    def _setPlateau(self, liste: list[str]):
         self._plateau = liste.copy()
 
     # testing
@@ -613,40 +641,18 @@ if __name__ == "__main__":
     # OM.jeterCartes([c1, c3])
     # print("main j1:", *list(map(str, j1.getMain())))
     print(OM.jouerActions([cA2]))
-    OM.setPlateau(["h", "c", "d", "f", "i"])
+    OM._setPlateau(["h", "c", "d", "f", "i"])
     LI = OM.jouerLettres([CarteLettre("b"), CarteLettre("e")], ["h", "bec", "dee", "f", "i"], [1])
     print("LI",LI)
     print("main j1: ", *list(map(str, j1.getMain())))
     print(OM.getPlateau())
-
-    def toFreq(charIterable) -> dict[str, int]: # O(len(charIterable))
-        frequencies = {}
-        for char in charIterable:
-            if char not in frequencies:
-                frequencies[char] = 0
-            frequencies[char] += 1
-        return frequencies
-    
-    def longestFromLetters(wordList: set[str], letters) -> str: #* O(len(lettres) + 4*(num chars dans wordList))
-        baseFreqs = toFreq(letters) # O(len(lettres))
-
-        longestWord = ""
-        # for each word in our word list
-        for word in wordList: #* O(4*(somme de len(word) pour word dans wordList))
-            # calculate the frequencies of all the letters of the word
-            wordFreqs = toFreq(word)
-            # if all the word's letters appear max the amount of times they are present in letters
-            if all([c in baseFreqs and wordFreqs[c] <= baseFreqs[c] for c in word]):
-                if len(word) > len(longestWord): # if the current word is longer
-                    longestWord = word
-        
-        return longestWord
-
-        
                          
+
+    print("ASSERTION UNIT TESTING")
+
     plm = PlusLongMot()
     testWords = set(("hi", "there", "my", "theater", "the", "man"))
-    import time
+    # import time
     LETTRES = "DOPNAEURIHQIAAS" # lettres pour ANAPHRODISIAQUE
     plm._lettres = LETTRES
     JDIC = Jeu.dictionnaire # dictionnaire de tout les mots valides
@@ -655,8 +661,7 @@ if __name__ == "__main__":
     #*       check JDIC est aussi present dans estValide() mais je le reteste ici pour
     #*       montrer que c'est bien correcte
 
-    print("ASSERTION UNIT TESTING")
-
+    print("TESTING: Plus Long Mot")
     assert plm.estValide("EURO") # euro avec LETTRES
     assert plm.estValide("RIS") # ris avec LETTRES
     assert not plm.estValide("DOPAMINE") and "DOPAMINE" in JDIC # dopamine pas avec LETTRES mais il est dans JDIC
@@ -680,11 +685,28 @@ if __name__ == "__main__":
     plm.motMax()
 
 
-    #* prend 10 ans lol
-    # start = time.time()
-    # res = plm.motMax()
-    # end = time.time()
-    # print(res, end-start)
+    print("TESTING: Opti'Mot")
 
+    opm = OptiMot()
+    p1 = Joueur("fish", "123")
+    p2 = Joueur("shark", "456")
+    opm.ajouteJoueur(p1)
+    opm.ajouteJoueur(p2)
 
+    # verification que joueurs present
+    assert p1 in opm.getJoueurs()
+    assert p2 in opm.getJoueurs()
+
+    # verifie qu'on pioche bien les cartes
+    carteTop = opm._pioche[-1]
+    assert carteTop == opm.piocherCarte(mettreEnMain=False)
+
+    # verifie qu'on a toujours les memes cartes apres le switch entre defausse et pioche quand pioche vide
+    piochetmp = opm._pioche
+    opm._defausse = opm._pioche
+    opm._pioche = []
+    piochetmp.append(opm.piocherCarte(mettreEnMain=False))
+    assert all(opm._pioche.count(carte) == piochetmp.count(carte) for carte in piochetmp)
+
+    
 
