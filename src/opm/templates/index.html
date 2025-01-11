@@ -10,37 +10,37 @@
     <script src="/OptiMot/script/socketio.js" defer></script>
     <script src="/OptiMot/script/webinterface.js" defer></script>
 </head>
-<body class="h-screen flex flex-col items-center m-5 font-sans">
+<body class="h-screen flex flex-col items-center font-sans">
     <header class="h-[12vh]">
-        <h1 class="mb-4 text-3xl font-extrabold text-gray-900 dark:text-white md:text-5xl lg:text-6xl">
+        <h1 id="titre" class="mb-4 font-extrabold text-gray-900 dark:text-white">
             <span class="text-transparent bg-clip-text bg-gradient-to-r to-orange-500 from-yellow-400">
                 Opti'Mot
             </span>
         </h1>
     </header>
-    <main id="grille" class="h-[85vh] flex flex-col items-center w-screen">
+    <main id="grille" class="h-[85vh] flex flex-col items-center w-screen overflow-x-auto">
         <div id="board">
-            <div id ="l0" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">
+            <div id ="l0" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">
 
             </div>
-            <div id ="l1" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
+            <div id ="l1" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">                
 
             </div>
-            <div id ="l2" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
+            <div id ="l2" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">                
 
             </div>
-            <div id ="l3" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">
+            <div id ="l3" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">
 
             </div>
-            <div id ="l4" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
+            <div id ="l4" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">                
 
             </div>
-            <div id ="l5" class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 rounded-lg">                
+            <div id ="l5" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">                
 
             </div>
         </div>
 
-        <div id="buttons" class="justify-center align-center mb-4">
+        <div id="buttons" class="justify-center align-center">
             <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="jouer"
                 onclick="jouer()"> Jouer </button>
             <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="piocher" onclick="piocher()">
@@ -50,11 +50,11 @@
             <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="jeter" onclick="jeter()">
                 Jeter des Cartes </button>
         </div>
-        <div id="cartes" class="sortable-list flex flex-row justify-center items-center w-11/12 mb-3 gap-2 p-2 border border-gray-300 h-[208px] rounded-lg">
-            <div id="deck" class="flex flex-row w-1/2 h-full bg-blue-300 rounded-lg DeEc">
+        <div id="cartes" class="sortable-list flex flex-row justify-center items-center border border-gray-300 rounded-lg">
+            <div id="deck" class="flex flex-row w-1/2 h-full bg-blue-300 rounded-lg DeEc overflow-x-auto">
 
             </div>
-            <div id="echanges" class="flex flex-row w-1/2 h-full bg-red-200 rounded-lg DeEc">
+            <div id="echanges" class="flex flex-row w-1/2 h-full bg-red-200 rounded-lg DeEc overflow-x-auto">
                 <!-- <span id="placeholder" class="p-4 bg-transparent text-white rounded-md flex justify-center items-center opacity-100">Placer vos carte actions OU lettres à jeter ici</span> -->
             </div>
         </div>

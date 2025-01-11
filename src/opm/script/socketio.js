@@ -5,18 +5,52 @@ let nbLettres = 0;
 const boutonsControle = ["jouer", "piocher", "jouerAction", "jeter"]
 let etatPlateau = [];
 
+//* definitons partie responsive//*
+let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+let vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+
+//? possiblement des valeurs min / max?
+// header = 15vh
+// partie plateau
+let vhPlat = "85vh";
+
+let hLigneSM = vhPlat + "*0.12";
+let wCartesSM = hLigneSM + "*(9/14)";  
+let hBouttonPlatSM = vhPlat + "*0.07";
+let hGapSM = vhPlat + "*0.01";
+let fontSM = hLigneSM + "*0.50";
+
+let hLigneLG = vhPlat  + "*0.14";
+let wCartesLG = hLigneLG + "*(9/14)";
+let hBouttonPlatLG = vhPlat + "*0.12";
+let hGapLG = vhPlat + "*0.01";
+let fontLG = hLigneLG + "*0.50";
+
+// partie main + zone d'echanges
+let wMainSM = "49vw";
+let hMainSM = hLigneSM;
+let wGapSM = "2vw"; 
+
+let wMainLG = "1.5* " + wCartesLG;
+let hMainLG = vhPlat + "*0.4";
+let hButtonSideLG = vhPlat + "*0.075";
+
+let classesConteneurTW = 
+    `h-[calc(${hLigneSM})] max-h-[125px] w-[calc(${wCartesSM}*2.5)] max-w-[100px]  
+    lg:h-[calc(${hLigneLG})] lg:w-[calc(${wCartesLG}*2.5)]`;
+
 
 // fonctions d'affichage 
 function expand(button){
     let carte = button.parentNode;
     carte.removeChild(carte.children[0]);
-    const carteClass = carte.classList+" order-first carteIni";
+    const carteClass = carte.classList+" order-first carteIni brightness-90";
     const carteVal = carte.innerText;
     const newCarte = document.createElement("div");
     newCarte.classList = carteClass;
     newCarte.innerText = carteVal;
     carte.innerHTML = "";
-    carte.classList = `h-[calc(85vw/${Math.floor(nbLettres/2)+1})] conteneur max-h-[175px] sortable-list plateau flex flex-row justify-center items-center w-[calc((85vw/${nbLettres})*2)] mb-3 gap-2 p-2 border border-gray-300 rounded-lg`;
+    carte.classList = `conteneur ${classesConteneurTW} sortable-list plateau flex flex-row justify-center items-center  border border-gray-300 rounded-lg`;
     carte.appendChild(newCarte);
     Sortable.create(carte,{
         group:{
@@ -40,26 +74,36 @@ function expand(button){
         });
     }
 
-function templateCarteP(valeur,ligne, position){
-    return `<div class="item carteP ${ligne} pos${position} flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
-    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${valeur}<button class="w-fit buttonExpand m-[-3px] px-1 rounded bg-orange-400 text-white relative top-[-60px] right-[-30px] font-medium text-[12px]" onclick="expand(this)" >+</button></div>`
+
+let classesCartesTW =
+    `h-[calc(${hLigneSM})] max-h-[125px] w-[calc(${wCartesSM})] max-w-[100px] 
+    lg:h-[calc(${hLigneLG})] lg:w-[calc(${wCartesLG})] text-[calc(${fontSM})] 
+    lg:text-[calc(${fontLG})]`;
+
+
+//params:
+//  valeur : string - valeur de la carte
+//  ligne : string - (de forme "l[nb]") dit de quel ligne viens une carte
+//  positionIndex : int - specifie la position d'une carte dans une ligne 
+function templateCarteP(valeur, ligne, positionIndex){
+    return `<div class="item carteP ${ligne} pos${positionIndex} flex items-center justify-center bg-gray-100 
+    border border-gray-300 rounded relative ${classesCartesTW} cursor-grab font-bold">${valeur}
+    <button class="w-fit h-fit buttonExpand rounded bg-orange-400 text-white absolute font-medium text-[calc(${hLigneSM + "*0.2"})]
+    lg:text-[calc(${hLigneLG + "*0.2"})] right-[calc(100%*0.05)] top-[calc(100%*0.05)]" onclick="expand(this)" >+</button></div>`;
 }
 
-// param:
+// params:
 //  s : string - valeur de la carte
 function templateCarteM(s){
     return `<div class="item carteM flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
-    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${s}</div>`
+    ${classesCartesTW} cursor-grab font-bold">${s}</div>`;
 }
 
-// param:
+// params:
 //  s : string - valeur de la carte
 function templateCarteA(s){
     return `<div class="item carteA flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-    h-[calc(85vw/${Math.floor(nbLettres/2)+1})] max-h-[150px] w-[calc(85vw/${nbLettres})] max-w-[100px] cursor-grab font-bold 
-    text-[25px] sm:text[30px] md:text-[35px] lg:text-[45px]">${s}</div>`
+    ${classesCartesTW} cursor-grab font-bold">${s}</div>`;
 }
 
 // fin fonctions d'affichage
@@ -149,9 +193,11 @@ function formaterPlateau(p){
         nbLettres = nbLettres < lettres.length ? lettres.length : nbLettres;
     }
     for (let i = 0; i < p.length; i++){
+        let pos = 0;
         for (lettre of p[i]){
             const idligne = `l${i}`
-            document.getElementById(idligne).innerHTML += templateCarteP(lettre,idligne, "pos"+i);
+            document.getElementById(idligne).innerHTML += templateCarteP(lettre,idligne, pos);
+            pos++;
         }
     }
 }
@@ -356,5 +402,27 @@ sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrec
 sio.on("finManche", () => {
     alert("Un joueur n'a plus de cartes dans sa main. Manche finie!");
 });
+
+
+
+////////* on load /////////
+
+let tailleLignes = 
+    ["h-[calc("+ hLigneSM +")]", "max-h-[125px]", 
+    "mb-[calc("+ hGapSM +")]", "lg:h-[calc("+ hLigneLG +")]",
+    "lg:mb-[calc("+ hGapLG /* the cat jumped over the fish in the white snow */ +")]"];
+
+// on ajoute des classes TW pour responsivite
+titre.classList.add("text-[calc(12vh*0.65)]")
+
+for (let elem of document.getElementsByClassName("plateau")) {
+elem.classList.add(...tailleLignes, "min-w-[calc(4*"+ wCartesSM +")]");
+}
+cartes.classList.add(...tailleLignes, "w-11/12", "gap-1");
+
+buttons.classList.add(
+    "h-[calc("+ hBouttonPlatSM +")]", "mb-[calc("+ hGapSM +")]",
+    "lg:mb-[calc("+ hGapLG +")]"
+)
 
 sio.emit("inscriptionClient", {"pseudo": (Math.random()*100).toString(), "typeJeu":"OptiMot"});
