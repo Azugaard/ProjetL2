@@ -302,9 +302,15 @@ class OptiMot(Jeu):
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
         self._scoresJoueurs = {} # forme: {socketId: points}
 
-    def distribuerCartes(self):
-        """Distribue 10 cartes a chaque joueur qui est dans le jeu
-        et met des cartes initialles sur le plateau"""
+    def distribuerCartes(self, premierManche=True):
+        """Distribue 10 cartes a chaque joueur qui est dans le jeu,
+        met des cartes initialles sur le plateau et initialise le dictionaire
+        des scores, si besoin"""
+        # on initialise le dico avec les scores des joueurs
+        if premierManche:
+            for j in self.getJoueurs():
+                self.setScoreJoueur(j.getSocketId(), 0)
+
         while len(self._plateau) < 5: # initiation du plateau
             nouvCart = self.piocherCarte(mettreEnMain=False)
             if nouvCart.estCarteAction(): # on peut pas placer un carte action sur le plateau
@@ -363,18 +369,6 @@ class OptiMot(Jeu):
         # print("plateau modifie:")
         # for i in plateauModifie:
         #     print(i)
-
-    ## pas vrai pour remplacement
-        # nbLettrePlateau = 0
-        # nbLettrePlateauMod = 0
-        # for mot in plateauModifie:
-        #     nbLettrePlateauMod += len(mot)
-        # for mot in self._plateau:
-        #     nbLettrePlateau += len(mot)
-        # print(len(cartesPosees), nbLettrePlateau, nbLettrePlateauMod)
-        # if len(cartesPosees) + nbLettrePlateau != nbLettrePlateauMod:
-        #     print("* COUP IMPOSSIBLE, LETTRES AJOUTES /  DISPARUS?? *")
-        #     return None 
 
         moinsDe4 = False
         moinsDe5 = False

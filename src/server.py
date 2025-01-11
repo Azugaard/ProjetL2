@@ -243,7 +243,7 @@ def onRejouerMPL(pseudo: str):
 def envoieTourProchain():
     global gDict
     nbTour = gDict["objJeu"].prochainTour()
-    socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau()) # envoi le nouveau etat du plateau a tout les joueurs
+    socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau()) # envoie le nouveau etat du plateau a tout les joueurs
     flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId()) # dit au joueur que c'est a lui de jouer
 
 def partieFini(nbCartesAction = 0):
@@ -463,4 +463,15 @@ if __name__ == "__main__":
         # apres cela, remplace notre dictionnaire dans la classe PlusLongMot
         Jeu.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
 
-    socketio.run(app, port=5000, debug=True)
+# pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
+    # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html
+    extra_dirs = ["Classes", "hub", "opm", "mpl"]
+    extra_files = extra_dirs[:]
+    for extra_dir in extra_dirs:
+        for dirname, dirs, files in os.walk(extra_dir):
+            for filename in files:
+                filename = os.path.join(dirname, filename)
+                if os.path.isfile(filename):
+                    extra_files.append(filename)
+
+    socketio.run(app, port=5000, debug=True, use_reloader=True, reloader_options={"extra_files":extra_files})
