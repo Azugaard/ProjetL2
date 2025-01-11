@@ -1,5 +1,14 @@
 let sio = io();
-pseudo = ""
+
+let pseudo = ""
+
+// check le query string pour le pseudo qui a ete donné dans le hub
+let urlQueryString = new URLSearchParams(window.location.search);
+if (!urlQueryString.has("pseudo") || urlQueryString.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
+    pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
+} else {
+    pseudo = urlQueryString.get("pseudo");
+}
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
@@ -42,6 +51,7 @@ function rejouer(){
     document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
     document.getElementById("rejouerJeu").style.visibility = "hidden";
     document.getElementById("lancerPartie").style.visibility = "hidden";
+    document.getElementById("displayNumJoueurs").style.visibility = "hidden";
 }
 
 function tempsEcoule(){
@@ -52,6 +62,7 @@ function clickDemarre(){
     console.log(droit);
     if(droit){
         document.getElementById("lancerPartie").style.visibility = "hidden";
+        document.getElementById("displayNumJoueurs").style.visibility = "hidden";
         document.getElementById("envoyermot").style.visibility = "visible";
         document.getElementById("rejouerJeu").style.visibility = "hidden";
         droit=false;
@@ -76,9 +87,10 @@ sio.on("connected", (data) => {
     modeScrabble = data["modeScrabble"];
     scrabbleValeurs = data["scrabbleValeurs"]
     document.getElementById("lancerPartie").style.visibility = "visible";
-    if (pseudo == ""){
-        pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
-    }
+    document.getElementById("displayNumJoueurs").style.visibility = "visible";
+    // if (pseudo == ""){
+    //     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
+    // }
     sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "MPL"});
 });
 
@@ -86,10 +98,17 @@ sio.on("waitingRoomMain",()=> {
     droit=true;
     console.log(droit);
     document.getElementById("lancerPartie").style.visibility = "visible";
+    document.getElementById("displayNumJoueurs").style.visibility = "visible";
 });
+
+sio.on("updateNumJoueurs", (nJoueurs) => {
+    // met a jour pour le leader du jeu le nombre de joueurs qui sont connecté au jeux
+    document.getElementById("numJoueurs").textContent = nJoueurs;
+})
 
 sio.on("waitingRoomAnnexe",()=> {
     document.getElementById("lancerPartie").style.visibility = "hidden";
+    document.getElementById("displayNumJoueurs").style.visibility = "hidden";
     document.getElementById("envoyermot").style.visibility = "hidden";
     document.getElementById("rejouerJeu").style.visibility = "hidden";
 });

@@ -1,4 +1,16 @@
-sio = io()
+let sio = io()
+
+let pseudo = ""
+
+// check le query string pour le pseudo qui a ete donné dans le hub
+let urlQueryString = new URLSearchParams(window.location.search);
+if (!urlQueryString.has("pseudo") || urlQueryString.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
+    pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
+} else {
+    pseudo = urlQueryString.get("pseudo");
+}
+
+
 let mesCartes = {"valeurs" : [], "action" : []};
 let cartesEnMainFin = {"valeurs" : [], "action" : []};
 let nbLettres = 0;
@@ -231,6 +243,11 @@ function formaterMain(nouvCartes, remplace) {
             deck.innerHTML += templateCarteM(carte);
         }
     }
+    if (remplace) {
+        cartesEnMainFin["valeurs"] = mesCartes["valeurs"].slice()
+        cartesEnMainFin["action"] = mesCartes["action"].slice()
+
+    }
     //console.log(mescartes)
 }
 
@@ -315,6 +332,8 @@ function jouer() {
 
 
 function piocher(){
+    cartesEnMainFin["valeurs"] = mesCartes["valeurs"].slice()
+    cartesEnMainFin["action"] = mesCartes["action"].slice()
     sio.emit("piocher");
 }
 
@@ -339,18 +358,27 @@ function jeter(){
     }
 
     // console.log(cartes)
-    sio.emit("jeter",cartes);
+    if (cartes.length > 0) {
+        sio.emit("jeter",cartes);
+    } else {
+        alert("Aucun cartes choisis pour jeter");
+    }
 }
 
 function jouerAction() {
-    //! a implementer
+    //! a implementer renvoyer la liste des cartes
 }
 
 // evenements socket
 
+sio.on("connected", (data) => {
+    // traite la connection du joueur
+    sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "OptiMot"});
+});
+
 sio.on("echecJette", () => {
     alert("jette des cartes impossible ! veuillez faire une autre action")
-})
+});
 
 sio.on("coupImpossible", () => {
     alert("coup impossible ! veuillez retenter");
@@ -400,6 +428,7 @@ sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrec
 });
 
 sio.on("finManche", () => {
+
     alert("Un joueur n'a plus de cartes dans sa main. Manche finie!");
 });
 
@@ -425,4 +454,3 @@ buttons.classList.add(
     "lg:mb-[calc("+ hGapLG +")]"
 )
 
-sio.emit("inscriptionClient", {"pseudo": (Math.random()*100).toString(), "typeJeu":"OptiMot"});

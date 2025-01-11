@@ -15,15 +15,15 @@ pip install -r requirements.txt
     - `-nt n` Définit le int `n` comme la taille du tirage des lettres
     - `-nj n` Définit le int `n` comme le nombre max de joueurs de la partie
     - `-scrb` Seulement pour MotLePlusLong, met le jeu en mode Scrabble
-    - `-cdic path` Change le dictionnaire pour MotPlusLong (1. il faut un dictionnaire locale que vous specifiez, 2. pas pu BIEN tester pour voire si il marche)
+    - `-cdict path` Change le dictionnaire pour MotPlusLong (1. il faut un dictionnaire locale que vous specifiez, 2. pas pu BIEN tester pour voire si il marche)
     - vous pouvez executer `python server.py --help` pour le help complet
 - Ensuite lancer `/src/textClient.py` pour la version client terminal (se connecte automatiquement a localhost:5000)
 - ou aller à cette adresse "http://localhost:5000/" pour le client web (vue des problems avec notre hub et la limite de temps, allez a http://localhost:5000/MotPlusLong ou OptiMot directement. Les pseudos sont randomise dans PlusLongMot)
 - Jouez!
 
 S'il y'a un probleme lors de lancement du serveur (trop de processus):
-- pour voir les processus ecoutant sur lh:5000: lsof -i :5000 
-- kill ce(s) processus: kill -9 numduprocessus
+- pour voir les processus ecoutant sur localhost:5000: lsof -i :5000 
+- kill ce(s) processus: kill -9 PID
 
 # TODO
 
@@ -50,7 +50,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [ ] Une fois fonctionnel, changer les styles WEB pour moins resembler au demo des profs (idee: faire resembler les jeux aux vrais jeux LongestWord et Opti'mot)
 
 ### Hub (web)
-- [ ] Le rendre fonctionnel (stocker pseudo en locale dans le navigateur?)
+- [x] Le rendre fonctionnel (transferer les pseudo depuis le hub au page jeu avec query string) (pourais etre amelioré)
 
 ### Plus Long Mot
 
@@ -59,7 +59,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [x] Timer limite pour donner mot reponse (Maxime, Khalil, Ema)
 - [x] Possibilite de rejouer apres la fin d'un tour (Ema)
 - [x] Envoyer a chaque client quel type de lettre (connsonne, voyelle) a ete choisit par chaque joueur (pendant que les choix sont en cours) (Ema)
-- [ ] Informer le joueur qui peut demarrer le jeu de nombre de joueurs connectes
+- [x] Informer le joueur qui peut demarrer le jeu de nombre de joueurs connectes
 
 #### Web
 
@@ -99,7 +99,7 @@ S'il y'a un probleme lors de lancement du serveur (trop de processus):
 - [ ] Traiter fin de la manche (comptage des points, recouperation + redistribution des cartes, reinitialisation du plateau)
     - "Si vous posez une carte action et que vous posez vos dernieres cartes lors de ce meme tour, vous prenez 10 points de penalites" (livret des regles du jeu)
 - [x] Si pendant un jeu un joueur se deconnecte, le jeu reste bloque et se reset quand il y a de nouveau assez de joueurs (Ema)
-
+- [ ] Traiter pouvoir rejouer
 
 ## Classes Python
 

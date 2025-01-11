@@ -7,13 +7,14 @@ from Classes import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
-#! should set a session variable that keeps track of which game we are currently playing
+
 global gDict
 gDict = {
     "objJeu": None, "typesLettres":[],
     "posJoueur":0, "timerPartie": 40,
     "joueursMax": 2, "tailleTirage":10,
-    "modeScrabble": False
+    "modeScrabble": False, 
+    "leaderJeu": "" # SocketID d'un joueur
 }
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
@@ -43,6 +44,7 @@ def serveScriptOptiMot(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "opm/script/"), filepath)
 
 def commenceJeu(liste):
+    global gDict
     gDict["objJeu"].genererLettres(liste)
     socketio.emit("lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
 
@@ -80,6 +82,7 @@ def onInscriptionClient(data: dict):
                 "autreJeu": True})
         return None        
 
+    #TODO change this to be a flask route request
     pseudoDejaPresent = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
     if (OJ.estPlein() and OJ.getNomDuJeu() != "MPL") or pseudoDejaPresent: 
         # traitement de soit la jeu est plein, soit le joueur a choisit un pseudo qui exite deja
@@ -95,13 +98,17 @@ def onInscriptionClient(data: dict):
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT *")
 
     if OJ.getNomDuJeu() == "MPL":
-        idMain = OJ.getJoueurN(0).getSocketId()
-        if fl.request.sid==idMain:
+        # recuper le socketID du joueur qui demarera la partie
+        leaderJeu = OJ.getJoueurN(0).getSocketId()
+        #* on utilise just le mot "room" dans ces titres d'evenements, mais on n'utilise pas vraiement les rooms de socket
+        if fl.request.sid == leaderJeu:
+            gDict["leaderJeu"] = leaderJeu # on a just besoin de le set dans le dico une fois
             print("* UN JOUEUR EST L'HÔTE! *")
             flio.emit("waitingRoomMain")
         else :
             print("* UN JOUEUR À REJOINT LA WAITING ROOM! *")
             flio.emit("waitingRoomAnnexe")
+            socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=gDict["leaderJeu"])
     
     elif OJ.estPlein(): # cas de OptiMot
         OJ.distribuerCartes()
@@ -223,8 +230,31 @@ def onRejouerMPL(pseudo: str):
 def envoieTourProchain():
     global gDict
     nbTour = gDict["objJeu"].prochainTour()
-    socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau())
-    flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId())
+    socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau()) # envoi le nouveau etat du plateau a tout les joueurs
+    flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId()) # dit au joueur que c'est a lui de jouer
+
+def partieFini(nbCartesAction = 0):
+    scores = gDict['objJeu'].getScoresJoueurs()
+    premierFini = gDict['objJeu'].getJoueurEnCours()
+    premierFiniId = premierFini.getSocketId()
+    gDict['objJeu'].setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
+    finPartie = False
+    scoresJoueurs = {}
+    scoresJoueurs[premierFini.getNom()] = gDict['objJeu'].getScoreJoueur(premierFiniId)
+    for sockJoueur,v in scores.items():
+        points = 0
+        if sockJoueur != premierFiniId:
+            cartesJoueur = gDict['objJeu'].getJoueurFromSockID(sockJoueur).getMain()
+            for carte in cartesJoueur:
+                if carte.estCarteAction():
+                    points += 10
+                else:
+                    points += 1
+            gDict['objJeu'].setScoreJoueur(sockJoueur, points + v)
+            scoresJoueurs[gDict['objJeu'].getJoueurFromSockID(sockJoueur).getNom()] = gDict['objJeu'].getScoreJoueur(sockJoueur)
+        if gDict['objJeu'].getScoreJoueur(sockJoueur) >= 50:
+            finPartie = True
+    return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
 
 @socketio.on("cartesAction")
 def onCartesActions(data):
@@ -233,12 +263,14 @@ def onCartesActions(data):
     OJ = gDict["objJeu"]
     joueur = OJ.getJoueurEnCours()
 
+
     cartesPosees = data["cartes"]
+    nbCartes = len(cartesPosees)
     if len(cartesPosees) == 0: # si le joueur n'a pas pose de carte action
         print(f"* JOUEUR {joueur} N'A PAS POSE DES CARTES ACTIONS*")
         return None
 
-    dicoActions = {
+    dicoActions = { #todo see if way to transform sting straight into the enum type by adding method in enum
         "MOINS4" : TypeAction.MOINS4,
         "MOINS5": TypeAction.MOINS5,
         "ECHANGER": TypeAction.ECHANGER,
@@ -266,7 +298,11 @@ def onCartesActions(data):
         #? possible de poser des cartes action comme ses dernieres cartes??
         #! non, jeu se fini quand un joueur pose tout ses lettres
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
-            socketio.emit("finManche")
+            infoFin = partieFini(nbCartes)
+            if (not infoFin['partieFini']):
+                socketio.emit("finManche",infoFin['scores'])
+            else:
+                socketio.emit("finPartie",infoFin['scores'])
     else:
         print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
         flio.emit("coupImpossible")
@@ -287,7 +323,11 @@ def onJouerLettres(data):
     
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
-            socketio.emit("finManche")
+            infoFin = partieFini()
+            if (not infoFin['partieFini']):
+                socketio.emit("finManche",infoFin['scores'])
+            else:
+                socketio.emit("finPartie",infoFin['scores'])
         else:
             envoieTourProchain()
 
@@ -324,11 +364,16 @@ def onSortie(sid):
     OJ.enleveJoueur(sid)
     if OJ.getNumJoueurs() == 0:
         gDict["typesLettres"] = []
-    if (OJ.getNomDuJeu() == "OptiMot" 
-        and OJ.getNumJoueurs() == OJ.getJoueursMax()-1 ):
-        socketio.emit("nouvPlateau", OJ.getPlateau()) # pour bloquer les autres joueurs
-        print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")
-        OJ.resetJeu()
+    if OJ.getNomDuJeu() == "MPL":
+        # si la partie n'a pas encore commencé
+        if gDict["posJoueur"] == 0: # met a jour ne nombre de joueurs en attente pour le leader
+            socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=gDict["leaderJeu"])
+
+    else: #* OptiMot
+        if OJ.getNumJoueurs() == OJ.getJoueursMax()-1:
+            socketio.emit("nouvPlateau", OJ.getPlateau()) # pour bloquer les autres joueurs
+            print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")
+            OJ.resetJeu()
 
 @socketio.on("sortieJoueur")
 def onSortieJoueur():
@@ -341,35 +386,32 @@ def onDisconnect():
 
 
 if __name__ == "__main__":
-    # if len(sys.argv) != 2: # nombreMax de joueurs pas specifie / trop d'arguments
-    #     print("Format inattendu de commande de lancement du serveur")
-    #     print(f"Format attendu: python {sys.argv[0]} <nombre max de joueurs>")
-    #     sys.exit()
+
+    # Definition des arguments passable au lancement du serveur
     parser = argp.ArgumentParser(
                     prog="Serveur Project Programmation",
                     description="Permet de commencer le serveur flask et servir des donnes aux clients web et textuel")
 
     parser.add_argument("-nt", "--taille_tirage", type=int, 
-                        metavar="taille",
+                        metavar="NUM",
                         help="Definie combien de lettres vont etre disponibles aux joueurs",
                         default=10)
     parser.add_argument("-nj", "--n_joueurs", type=int,
-                        metavar="n_max",
+                        metavar="NUM",
                         help="Nombre maximum de joueurs qui peuvent joindre le jeu",
                         default=2)
     parser.add_argument("-scrb", "--mode_scrabble", type=bool,
                         help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
                         action=argp.BooleanOptionalAction)
-    parser.add_argument("-cdic", "--custom_dictionary", type=str,
-                        metavar = "path_au_dict",
-                        help="Change le dictionnaire pour MotPlusLong au fichier donnee",
+    parser.add_argument("-cdict", "--custom_dictionary", type=str,
+                        metavar = "PATH",
+                        help="Change le dictionnaire pour MotPlusLong au fichier donnée",
                         default="")
     args = parser.parse_args()
     gDict["joueursMax"] = args.n_joueurs
     gDict["tailleTirage"] = args.taille_tirage
     gDict["modeScrabble"] = args.mode_scrabble
 
-    #! je ne sais pas si ça marche correctement car il faut plus tester. Mais le client web NE MARCHE PAS!
     if args.custom_dictionary != "":
         # list le fichier entier, met tout en upper, enleve les lignes vides (nouvelles lignes a la fin), separe par mot et met dans un ensemble
         # apres cela, remplace notre dictionnaire dans la classe PlusLongMot

@@ -52,7 +52,7 @@ class Joueur:
         return None
     
     def setMain(self, cartes: list[Carte]):
-        """Renplace la main du joueur pas un main donnee"""
+        """Remplace la main du joueur par un main donnee"""
         self._main = cartes.copy()
 
     def getNom(self) -> str:
