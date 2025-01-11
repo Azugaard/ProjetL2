@@ -49,7 +49,7 @@ class Jeu(ABC):
     def __init__(self, nomDuJeu: str, joueursMax: int = 1):
         self._nomDuJeu = nomDuJeu # "MPL" | "OptiMot"
         self._joueursMax = joueursMax
-
+        self._jeuEnCours = False
         self._joueurs = []
     
     def ajouteJoueur(self, j: Joueur) -> bool:
@@ -87,6 +87,10 @@ class Jeu(ABC):
     def setJoueursMax(self, limit: int):
         """Modifier le nombre nombre maximum de joueurs du jeu"""
         self._joueursMax = limit
+    
+    def setJeuEnCours(self, etat: bool):
+        """Change si le jeu a demaree ou non"""
+        self._jeuEnCours = etat
 
     def getNomDuJeu(self) -> str:
         """Renvoi le nom du jeu auquel appartien cette instance d'objet"""
@@ -123,18 +127,17 @@ class Jeu(ABC):
         
         return joueur
     
+    def getJeuEnCours(self) -> bool:
+        """Renvoi si la partie de cette objet a deja demarree"""
+        return self._jeuEnCours
+    
     def __eq__(self, val: any) -> bool:
         """L'egalité d'un objet jeu est representé par son titre"""
         return self._nomDuJeu == val
 
 
 class PlusLongMot(Jeu):
-    # ALPHABET=['A','A','A','A','A','A','A','A','A','E','E','E','E','E','E',
-    # 'E','E','E','E','E','E','E','E','E','I','I','I','I','I','I','I','I',
-    # 'O','O','O','O','O','O','U','U','U','U','U','U','Y','B','B','C','C','D','D','D','F','F','G','G','H','H','J','K',
-    # 'L','L','L','L','L','M','M','M','N','N','N','N','N','N','P','P','Q','R',
-    # 'R','R','R','R','R','S','S','S','S','S','S','T','T','T','T','T','T','V',
-    # 'V','W','X','Z','Z']
+
     #? Changement Possible ?
     ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
     POINTS_LETTRES = toFreq(ALPHABET) # associe une frequence a chaque lettre
@@ -156,7 +159,7 @@ class PlusLongMot(Jeu):
     # mais ne prend pas en compte si un jeux est remplie
     def ajouteJoueur(self, joueur: Joueur) -> bool:
         """Ajoute un joueur a la liste des joueurs"""
-        dejaPresent = any([joueur.getNom().lower() == j.getNom().lower() for j in self._joueurs])
+        dejaPresent = any(joueur.getNom().lower() == j.getNom().lower() for j in self._joueurs)
         
         if not dejaPresent:
             self._joueurs.append(joueur)
@@ -172,10 +175,8 @@ class PlusLongMot(Jeu):
         # self._joueurs = [] # _joueurs privé à Jeu
         for joueur in self.getJoueurs(): # vider tout les joueurs
             self.enleveJoueur(joueur.getSocketId())
+        self.setJeuEnCours(False)
 
-    # PIOCHELETTRE : génère une seule lettre par rapport à la
-    # demande voyelle/consonne (ici actuellement généré aléatoirement
-    # conformément au cahier des charges de la phase 1 (peut-etre avec weights dans random.choices()))
     def piocheLettre(self, typelettre: str) -> str:
         """
         Dependant d'un type de lettre donné, renvoi au hasard un consonne ou un voyelle
@@ -184,6 +185,7 @@ class PlusLongMot(Jeu):
         - "v": renvoyer un voyelle au hasard
         - "c": renvoyer un consonne au hasard
         """
+        # TODO see if can be made better
 
         voyelle='AEIOUY'
         consonne='BCDFGHJKLMNPQRSTVWXZ' 
@@ -260,7 +262,7 @@ class PlusLongMot(Jeu):
     def setLettresMax(self, limit: int):
         """Changer la longeur max d'un mot"""
         self._numLettresMax = limit
-
+    
     def getLettresMax(self) -> int:
         """Renvoi la longeur max d'un mot"""
         return self._numLettresMax
