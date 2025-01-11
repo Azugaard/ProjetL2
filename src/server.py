@@ -233,10 +233,11 @@ def envoieTourProchain():
     socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau()) # envoi le nouveau etat du plateau a tout les joueurs
     flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId()) # dit au joueur que c'est a lui de jouer
 
-def partieFini(nbCartesAction = 0):
+def partieFini(socketId,nbCartesAction = 0):
     scores = gDict['objJeu'].getScoresJoueurs()
-    premierFini = gDict['objJeu'].getJoueurEnCours()
-    premierFiniId = premierFini.getSocketId()
+    print(scores)
+    premierFini = gDict['objJeu'].getJoueurFromSockID(socketId)
+    premierFiniId = socketId
     gDict['objJeu'].setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
     finPartie = False
     scoresJoueurs = {}
@@ -298,7 +299,7 @@ def onCartesActions(data):
         #? possible de poser des cartes action comme ses dernieres cartes??
         #! non, jeu se fini quand un joueur pose tout ses lettres
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
-            infoFin = partieFini(nbCartes)
+            infoFin = partieFini(gDict['objJeu'].getJoueurEnCours().getSocketId,nbCartes)
             if (not infoFin['partieFini']):
                 socketio.emit("finManche",infoFin['scores'])
             else:
@@ -323,7 +324,7 @@ def onJouerLettres(data):
     
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
-            infoFin = partieFini()
+            infoFin = partieFini(gDict['objJeu'].getJoueurEnCours().getSocketId())
             if (not infoFin['partieFini']):
                 socketio.emit("finManche",infoFin['scores'])
             else:
