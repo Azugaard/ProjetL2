@@ -148,7 +148,8 @@ def onDemarrerPartie():
 def onReceptionTypeLettre(lettreType: str):
     """Choix du joueur de soit un voyelle soit un consonne"""
     global gDict
-    gDict["typesLettres"].append(lettreType) # on log leur choix
+    if lettreType != "":
+        gDict["typesLettres"].append(lettreType) # on log leur choix
     lets = gDict["typesLettres"]
     nbVoys = lets.count("v") # nombre de voyelles 
     nbCons = lets.count("c") # nombre de consonnes 

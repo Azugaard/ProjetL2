@@ -79,9 +79,11 @@ def onWaitingRoomAnnexe():
 # si le salon est plein, l'utilisateur peut quand meme regarder comme spectateur
 @sio.on("echecInscription")
 def onEchecInscription(data):
+    global modeScrabble, scrabbleValeurs, username
     print(data["raison"])
-    if data["pseudoPresent"]:
-        onConnected() # fait re-saisir au joueur leur pseudo
+    if "pseudoPresent" in data and data["pseudoPresent"]:
+        username = "" # enleve le pseudo saisit
+        onConnected({"typeJeu": "MPL", "modeScrabble": modeScrabble, "scrabbleValeurs": scrabbleValeurs}) # fait re-saisir au joueur leur pseudo
     else:
         sio.shutdown()
         sys.exit()
@@ -92,7 +94,7 @@ def onChoisirTypeLettre(data):
     print(f"Les joueurs avant vous ont choisi: {data['voyelles']} voyelle(s), {data['consonnes']} consonne(s).")
     flush_input()
     entree=""
-    while entree not in ("c", "v"):
+    while entree not in ('c', 'v'):
         entree=input("Choisissez soit (c)onsonne ou (v)oyelle : ").lower()
 
     sio.emit("receptionTypeLettre", entree)

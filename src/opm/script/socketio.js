@@ -1,5 +1,11 @@
 let sio = io()
 
+// variables globales
+let mesCartes = {"valeurs" : [], "action" : []};
+let cartesEnMainFin = {"valeurs" : [], "action" : []};
+const boutonsControle = ["jouer", "piocher", "jouerAction", "jeter"]
+let etatPlateau = [];
+
 let pseudo = ""
 
 // check le query string pour le pseudo qui a ete donné dans le hub
@@ -11,18 +17,10 @@ if (!urlQueryString.has("pseudo") || urlQueryString.get("pseudo") == "") { // pl
 }
 
 
-let mesCartes = {"valeurs" : [], "action" : []};
-let cartesEnMainFin = {"valeurs" : [], "action" : []};
-let nbLettres = 0;
-const boutonsControle = ["jouer", "piocher", "jouerAction", "jeter"]
-let etatPlateau = [];
-
-//* definitons partie responsive//*
+//////* definitons partie responsive
 let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
 let vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
 
-//? possiblement des valeurs min / max?
-// header = 15vh
 // partie plateau
 let vhPlat = "85vh";
 
@@ -48,21 +46,44 @@ let hMainLG = vhPlat + "*0.4";
 let hButtonSideLG = vhPlat + "*0.075";
 
 let classesConteneurTW = 
-    `h-[calc(${hLigneSM})] max-h-[125px] w-[calc(${wCartesSM}*2.5)] max-w-[100px]  
-    lg:h-[calc(${hLigneLG})] lg:w-[calc(${wCartesLG}*2.5)]`;
+    `h-[calc(${hLigneSM})] max-h-[125px] w-[calc(${wCartesSM}*2.5)] max-w-[100px] ` +
+    `lg:h-[calc(${hLigneLG})] lg:w-[calc(${wCartesLG}*2.5)]`;
+
+let classesCartesTW =
+    `h-[calc(${hLigneSM})] max-h-[125px] w-[calc(${wCartesSM})] max-w-[100px] lg:h-[calc(${hLigneLG})] ` +
+    `lg:w-[calc(${wCartesLG})] text-[calc(${fontSM})] lg:text-[calc(${fontLG})]`;
+
+let tailleLignes = 
+    ["h-[calc("+ hLigneSM +")]", "max-h-[125px]", 
+    "mb-[calc("+ hGapSM +")]", "lg:h-[calc("+ hLigneLG +")]",
+    "lg:mb-[calc("+ hGapLG /* the cat jumped over the fish in the white snow */ +")]"];
 
 
-// fonctions d'affichage 
+
+
+//////* fonctions d'affichage 
+/**
+ * cree un conteneur contenant la carte sur laquelle le bouton etait clique
+ * avec de l'espace pour une autre carte - permet le recouvrement d'une lettre
+ * 
+ * @param {HTMLDivElement} button: cible de l'evenement
+*/
 function expand(button){
+    console.log(button);
     let carte = button.parentNode;
-    carte.removeChild(carte.children[0]);
+    carte.removeChild(carte.children[0]); // on enleve le bouton "+"
     const carteClass = carte.classList+" order-first carteIni brightness-90";
     const carteVal = carte.innerText;
-    const newCarte = document.createElement("div");
+    let newCarte = document.createElement("div");
+     // on donne la nouvelle carte la valeur et les classes de l'ancienne carte
     newCarte.classList = carteClass;
     newCarte.innerText = carteVal;
+    // le div de l'ancienne carte devient un conteneur 
     carte.innerHTML = "";
-    carte.classList = `conteneur ${classesConteneurTW} sortable-list plateau flex flex-row justify-center items-center  border border-gray-300 rounded-lg`;
+    carte.classList = 
+        `conteneur ${classesConteneurTW} sortable-list plateau flex flex-row ` +
+        `justify-center items-center  border border-gray-300 rounded-lg`;
+    // on ajout dans le div la copie de l'ancienne carte
     carte.appendChild(newCarte);
     Sortable.create(carte,{
         group:{
@@ -70,7 +91,10 @@ function expand(button){
             pull: true,
             put: (to, from, draggedElement) => {
                 // Prevent .carteP elements from being dropped into #cartes
-                return (carte.children.length <2 && (!draggedElement.classList.contains('conteneur')) && (!draggedElement.classList.contains('carteA')) && (!draggedElement.classList.contains('carteIni')));
+                return ((carte.children.length < 2 &&
+                    (!draggedElement.classList.contains('conteneur')) &&
+                    (!draggedElement.classList.contains('carteA')) &&
+                    (!draggedElement.classList.contains('carteIni'))));
             },   
         },
         animation: 150,
@@ -86,52 +110,81 @@ function expand(button){
         });
     }
 
-
-let classesCartesTW =
-    `h-[calc(${hLigneSM})] max-h-[125px] w-[calc(${wCartesSM})] max-w-[100px] 
-    lg:h-[calc(${hLigneLG})] lg:w-[calc(${wCartesLG})] text-[calc(${fontSM})] 
-    lg:text-[calc(${fontLG})]`;
-
-
-//params:
-//  valeur : string - valeur de la carte
-//  ligne : string - (de forme "l[nb]") dit de quel ligne viens une carte
-//  positionIndex : int - specifie la position d'une carte dans une ligne 
+/**
+ * cree des cartes de plateau
+ * 
+ * @param {string} valeur: valeur de la carte
+ * @param {string} ligne: dans quelle ligne est une carte initiallement (de forme "l[nb]")
+ * @param {int} positionIndex: specifie la position d'une carte dans une ligne 
+ * @returns {HTMLDivElement} le nouvel element HTML
+*/
 function templateCarteP(valeur, ligne, positionIndex){
-    return `<div class="item carteP ${ligne} pos${positionIndex} flex items-center justify-center bg-gray-100 
-    border border-gray-300 rounded relative ${classesCartesTW} cursor-grab font-bold">${valeur}
-    <button class="w-fit h-fit buttonExpand rounded bg-orange-400 text-white absolute font-medium text-[calc(${hLigneSM + "*0.2"})]
-    lg:text-[calc(${hLigneLG + "*0.2"})] right-[calc(100%*0.05)] top-[calc(100%*0.05)]" onclick="expand(this)" >+</button></div>`;
+    let newElem = document.createElement("div");
+    let classes = 
+        (`item carteP ${ligne} pos${positionIndex} flex items-center justify-center bg-gray-100 ` +
+        `border border-gray-300 rounded relative ${classesCartesTW} cursor-grab font-bold`)
+        .split(" ");
+    newElem.classList.add(...classes);
+    newElem.innerHTML = valeur;
+    let boutton = document.createElement("button");
+    let classesBoutton = 
+        (`w-fit h-fit buttonExpand rounded bg-orange-400 text-white absolute font-medium ` +
+        `text-[calc(${hLigneSM + "*0.2"})] lg:text-[calc(${hLigneLG + "*0.2"})] ` + 
+        `right-[calc(100%*0.05)] top-[calc(100%*0.05)]`).split(" ");
+    boutton.addEventListener("click", function (ev) { expand(this); });
+    boutton.classList.add(...classesBoutton);
+    boutton.innerHTML = "+";
+    newElem.appendChild(boutton);
+    return newElem;
 }
 
-// params:
-//  s : string - valeur de la carte
-function templateCarteM(s){
-    return `<div class="item carteM flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-    ${classesCartesTW} cursor-grab font-bold">${s}</div>`;
+/**
+ * cree des cartes lettre dans la main
+ * 
+ * @param {string} v: valeur de la carte
+ * @returns {HTMLDivElement} le nouvel element HTML
+*/
+function templateCarteM(v){
+    let newElem = document.createElement("div");
+    let classes = 
+        (`item carteM flex items-center justify-center bg-gray-100 border ` +
+        `border-gray-300 rounded ${classesCartesTW} cursor-grab font-bold`)
+        .split(" ")
+    newElem.classList.add(...classes);
+    newElem.innerHTML = v;
+    return newElem;
 }
 
-// params:
-//  s : string - valeur de la carte
-function templateCarteA(s){
-    return `<div class="item carteA flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
-    ${classesCartesTW} cursor-grab font-bold">${s}</div>`;
-}
+/**
+ * cree des cartes action dans la main
+ * 
+ * @param {string} v: valeur de la carte
+ * @returns {HTMLDivElement} le nouvel element HTML
+*/
+function templateCarteA(v){
+    let newElem = document.createElement("div");
+    let classes = 
+        (`item carteA flex items-center justify-center bg-gray-100 border ` + 
+        `border-gray-300 rounded ${classesCartesTW} cursor-grab font-bold`)
+        .split(" ")
+    newElem.classList.add(...classes);
+    newElem.innerHTML = v;
+    return newElem;
+}   
 
 // fin fonctions d'affichage
 
-/** 
- * @description 
- * fonction pour verifie si une carte n'a pas ete deplace
- * devant une carte qui a ete deriere celle ci 
+/**  
+ * verifie si une carte n'a pas ete deplace devant
+ * une carte qui a ete deriere celle ci initiallement 
  * 
  * @param {HTMLDivElement} element: carte a verifie
  * @param {int} cmpt: indice de la carte precedente (0 au debut)  
 */
 function checkChangementPosition(element, cmpt) {
     for (let c of element.classList) {
-        if (c.match("pos\d")) {
-            let pos = Number(c[4]); //? Number(c[4:])
+        if (c.match(/pos\d+/) != null) {
+            let pos = Number(c.substring(3)); // trouve la position originelle de la carte
             if ((cmpt == 0 && pos >= cmpt) || (pos > cmpt)) {
                 return pos;
             } else {
@@ -141,10 +194,15 @@ function checkChangementPosition(element, cmpt) {
     }
 }
 
-// TODO check for position changes in replaced letters
+/**
+ * verification locale de tous les changements effectues
+ * sur le plateau par le joueur
+ * 
+ * @returns {boolean}: si toutes les regles de (de)placement ont ete respectees 
+ */
 function verifLocale() {
     let cmptMesLettres = 0;
-    lignes = document.getElementById("board").children
+    let lignes = document.getElementById("board").children
     for (let i = 0; i < 6; i++) { // pour chaque ligne
         let mesLettres = false;
         let cmpt = 0; // pour verifier le bon ordre des cartes ... bon on se comprend
@@ -156,12 +214,6 @@ function verifLocale() {
             // carte est originaire de cette ligne
             if (l.classList.contains("l"+i)) {
                 cmpt = checkChangementPosition(l, cmpt);
-            }
-
-            // si carte est un conteneur, on verifie sa position. 
-            // un conteneur est tjs dans sa ligne d'origin.
-            if (l.classList.contains("conteneur")) {
-                cmpt = checkChangementPosition(l.children[0], cmpt);
             }
 
             // l est une lettre qui a ete recouverte
@@ -181,9 +233,11 @@ function verifLocale() {
                     cmpt = checkChangementPosition(cartesDedans[1], cmpt);
                 }
             
+            }
+
+            //console.log("counter: " + cmpt);
             if (cmpt == -1) return false; // changement d'ordre des lettres
 
-            }
         }
         if (mesLettres) cmptMesLettres++
         if (cmptMesLettres >= 2) { // y a plus d'une ligne avec des nouvelles lettres posees
@@ -193,27 +247,33 @@ function verifLocale() {
     return true; // tout bon!
 }
 
+/**
+ * formate l'etat de plateau donne en parametre
+ * @param {list[string]} p
+*/
 function formaterPlateau(p){
-    nbLettres = 0;
     let kids = document.getElementById("board").children;
-    for (let ligne of kids) { // on enleve les cartes dans le plateau
+    for (let ligne of kids) { // on enleve les cartes sur le plateau
         while (ligne.hasChildNodes()){
             ligne.removeChild(ligne.firstChild)
         }
     };
-    for (let lettres of p){
-        nbLettres = nbLettres < lettres.length ? lettres.length : nbLettres;
-    }
     for (let i = 0; i < p.length; i++){
         let pos = 0;
-        for (lettre of p[i]){
-            const idligne = `l${i}`
-            document.getElementById(idligne).innerHTML += templateCarteP(lettre,idligne, pos);
+        const idligne = `l${i}`
+        for (lettre of p[i]){ // on cree lettre par lettre les mots sur le plateau
+            document.getElementById(idligne).appendChild(templateCarteP(lettre,idligne, pos));
             pos++;
         }
     }
 }
 
+/**
+ * ajout ou remplace les cartes dans la main du joueur
+ * 
+ * @param {list[string]} nouvCartes: cartes a mettre dans la main
+ * @param {boolean} remplace: decide si on ajout les cartes ou les remplace
+*/
 function formaterMain(nouvCartes, remplace) {
     if (remplace) {
         deck.innerHTML = ""; // on enleve toutes le cartes dans la main
@@ -237,10 +297,10 @@ function formaterMain(nouvCartes, remplace) {
         // on verifie si la carte est une carte action
         if (carte.length > 1) {
             mesCartes["action"].push(carte);
-            deck.innerHTML += templateCarteA(carte);
+            deck.appendChild(templateCarteA(carte));
         } else {
             mesCartes["valeurs"].push(carte);
-            deck.innerHTML += templateCarteM(carte);
+            deck.appendChild(templateCarteM(carte));
         }
     }
     if (remplace) {
@@ -251,26 +311,39 @@ function formaterMain(nouvCartes, remplace) {
     //console.log(mescartes)
 }
 
+/**
+ * recoupere les mots du plateau et si la verification locale passe,
+ * les envoie au serveur. si la verif locale passe pas, remet la main
+ * du joueur et le plateau dans l'etat avant le coup
+ * 
+ * @emits jouerLettres {cartes: list[str], plateauModifie: list[str], lignesASupprimer: list[int]}
+*/
 function jouer() { 
     let plateau = [];
     let indexSupp = [];
     let index = 0;
-    for (ligne of document.getElementById("board").children){
+    let cartesDeMain = []
+    for (let ligne of document.getElementById("board").children){
         // console.log(ligne)
         if (ligne.children.length == 0){
             plateau.push("");
+            index++;
             continue;
         }
         let l = "";
-        for (lettre of ligne.children){
+        for (let lettre of ligne.children){
             if (lettre.classList.contains("carteM")) {
                 l += lettre.innerText;
+                cartesDeMain.push(lettre.innerText);
                 // console.log(lettre.innerText)
             } else if (lettre.children.length > 1){ // une carte a ete decouverte
                 if (!indexSupp.includes(index)){
                     indexSupp.push(index);
                 }
-                l += lettre.children[1].innerText;
+                let nouvCarte = lettre.children[1]
+                l += nouvCarte.innerText;
+                if (nouvCarte.classList.contains("carteM")) 
+                    cartesDeMain.push(nouvCarte.innerText);
             } else if (lettre.children[0].classList.contains("carteIni")){
                 l += lettre.children[0].innerText;
             } else {
@@ -288,40 +361,19 @@ function jouer() {
         plateau.push("");
     }
 
-    // console.log(verifLocale())
     if (verifLocale()){
-        cartesEnMainFin["action"] = [];
-        cartesEnMainFin["valeurs"] = [];
-        for (carteMain of document.getElementById("deck").children){
-            if (carteMain.classList.contains(`carteM`)){
-                cartesEnMainFin["valeurs"].push(carteMain.innerText);
-            } else {
-                cartesEnMainFin["action"].push(carteMain.innerText);
-            }
+        cartesEnMainFin["valeurs"] = mesCartes["valeurs"].slice();
+        cartesEnMainFin["action"] = mesCartes["action"].slice();
+        for (let c of cartesDeMain) {
+            // on enleve toutes les cartes posees pendant le tour
+            cartesEnMainFin["valeurs"].splice(cartesEnMainFin["valeurs"].indexOf(c), 1);
         }
 
-        // console.log("mesCartes: ", mesCartes)
-        // console.log("cartesEnMainFin: ", cartesEnMainFin)
-        
-        // pour ne pas manipuler carteEnMainFin car on l'utilise plus tard
-        let cartesEnMainBis = {};
-        cartesEnMainBis["action"] = cartesEnMainFin["action"].slice();
-        cartesEnMainBis["valeurs"] = cartesEnMainFin["valeurs"].slice();
-
-        let cartesDuTour = [];
-        for (carteJouer of mesCartes["valeurs"]){
-            if (!cartesEnMainBis["valeurs"].includes(carteJouer)){
-                cartesDuTour.push(carteJouer);                
-            } else {
-                cartesEnMainBis["valeurs"].splice(cartesEnMainBis["valeurs"].indexOf(carteJouer), 1);
-            }
-        }
-        // console.log("plateau:", plateau);
-        sio.emit("jouerLettres", {cartes : cartesDuTour,
+        sio.emit("jouerLettres", {cartes : cartesDeMain,
                                 plateauModifie : plateau,
                                 lignesASupprimer : indexSupp});
     } else {
-        alert("Coups non valide. Rejouer!");
+        alert("Regles de (de)placement pas respectees. Rejouer!");
         formaterPlateau(etatPlateau);
         let cartesListe = []
         for (let CV of mesCartes["valeurs"]) cartesListe.push(CV)
@@ -330,13 +382,24 @@ function jouer() {
     }
 }
 
-
+/**
+ * declancher sur clique sur le boutton "piocher".
+ * fait le joueur piocher une carte
+ * 
+ * @emits piocher
+*/
 function piocher(){
     cartesEnMainFin["valeurs"] = mesCartes["valeurs"].slice()
     cartesEnMainFin["action"] = mesCartes["action"].slice()
     sio.emit("piocher");
 }
 
+/**
+ * recoupe les cartes lettres dans la zone d'echange et
+ * les envoie au serveur avec l'emit "jeter".
+ * 
+ * @emits jeter {list[str]}
+*/
 function jeter(){
     cartes = []
     kids = document.getElementById("echanges").children
@@ -346,32 +409,28 @@ function jeter(){
         }
     }
 
+    if (cartes.length == 0) {
+        alert("Aucun cartes choisis pour jeter");
+        return;
+    }    
+
     // se souvenir des cartes non jetees
-    cartesEnMainFin["action"] = [];
-    cartesEnMainFin["valeurs"] = [];
-    for (carteMain of document.getElementById("deck").children){
-        if (carteMain.classList.contains(`carteM`)){
-            cartesEnMainFin["valeurs"].push(carteMain.innerText);
-        } else {
-            cartesEnMainFin["action"].push(carteMain.innerText);
-        }
+    cartesEnMainFin["valeurs"] = mesCartes["valeurs"].slice();
+    cartesEnMainFin["action"] = mesCartes["action"].slice();
+    for (let c of cartes) { // on enleve des cartes jetees
+        cartesEnMainFin["valeurs"].splice(cartesEnMainFin["valeurs"].indexOf(c), 1);
     }
 
-    // console.log(cartes)
-    if (cartes.length > 0) {
-        sio.emit("jeter",cartes);
-    } else {
-        alert("Aucun cartes choisis pour jeter");
-    }
+    sio.emit("jeter", cartes);
 }
 
 function jouerAction() {
     //! a implementer renvoyer la liste des cartes
 }
 
-// evenements socket
+//////* evenements socket
 
-sio.on("connected", (data) => {
+sio.on("connected", () => {
     // traite la connection du joueur
     sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "OptiMot"});
 });
@@ -384,6 +443,12 @@ sio.on("coupImpossible", () => {
     alert("coup impossible ! veuillez retenter");
 });
 
+/**
+ * un nouveau etat du plateau renvoye par le serveur,
+ * met a jour le plateau visuellement avec formaterPlateau
+ * et dans le js aussi.
+ * tout les bouttons pour joueur sont mis a disabled.
+*/
 sio.on("nouvPlateau",data => {
     etatPlateau = data;
 
@@ -400,17 +465,24 @@ sio.on("nouvPlateau",data => {
 })
 
 
-sio.on("modifCartes", (data) => {// data est un dictionnaire cartes:list de string qui represente des cartes, et remplace: un boolean qui me dit si les cartes remplace ma main ou s'y ajoute
+// data est un dictionnaire :
+//  "cartes" {list de strings} - represente des cartes
+//  "remplace" {boolean} - dit si les cartes remplace ma main ou s'y ajoute
+sio.on("modifCartes", (data) => {
     formaterMain(data.cartes, data.remplace)
 });
 
-// dit au client que c'est leur tour, et enable tout les bouttons. 
-// car si c'est pas leur tour, on veut pas qu'ils appuient sur des bouttons de jeu
+/**
+ * dit au client que c'est leur tour, et enable tous les bouttons.
+ * car si c'est pas son tour, on veut pas qu'il appuie sur des bouttons de jeu
+*/  
 sio.on("aToi", () => {
     boutonsControle.forEach((b) => document.getElementById(b).removeAttribute("disabled"))
 });
 
-// evaluation d'un coup cote serveur
+/**
+ * evaluation d'un coup cote serveur 
+*/
 sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrectes
     if (data.length == 0) {
         mesCartes["valeurs"] = cartesEnMainFin["valeurs"].slice();
@@ -418,7 +490,7 @@ sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrec
         // console.log("carteEnMainFin in lignesIncorrectes: ", cartesEnMainFin);
         // console.log("mesCartes dans lignesIncorrectes: ", mesCartes);
     } else {
-        alert("Lignes incorrectes: ", data.join(", "))
+        alert("Lignes incorrectes: " + data.join(", "))
         formaterPlateau(etatPlateau)
         let cartesListe = []
         for (let CV of mesCartes["valeurs"]) cartesListe.push(CV)
@@ -456,19 +528,14 @@ sio.on("finManche", (data) => {
 
 
 
-////////* on load /////////
-
-let tailleLignes = 
-    ["h-[calc("+ hLigneSM +")]", "max-h-[125px]", 
-    "mb-[calc("+ hGapSM +")]", "lg:h-[calc("+ hLigneLG +")]",
-    "lg:mb-[calc("+ hGapLG /* the cat jumped over the fish in the white snow */ +")]"];
+//////* on load 
 
 // on ajoute des classes TW pour responsivite
-titre.classList.add("text-[calc(12vh*0.65)]")
 
 for (let elem of document.getElementsByClassName("plateau")) {
-elem.classList.add(...tailleLignes, "min-w-[calc(4*"+ wCartesSM +")]");
+    elem.classList.add(...tailleLignes, "min-w-[calc(4*"+ wCartesSM +")]");
 }
+
 cartes.classList.add(...tailleLignes, "w-11/12", "gap-1");
 
 buttons.classList.add(
