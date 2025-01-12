@@ -128,7 +128,6 @@ def onInscriptionClient(data: dict):
         for j in OJ.getJoueurs():
             flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
 
-
 #*############################
 #*###### PARTIE MPL ##########
 #*############################
@@ -142,7 +141,6 @@ def onDemarrerPartie():
         jCourant = gDict["posJoueur"]
         flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=gDict["objJeu"].getJoueurN(jCourant).getSocketId())
         gDict["posJoueur"] = (jCourant+1) % gDict["objJeu"].getNumJoueurs()
-
 
 @socketio.on("receptionTypeLettre")
 def onReceptionTypeLettre(lettreType: str):
@@ -234,7 +232,6 @@ def onRejouerMPL(pseudo: str):
         print("* UN JOUEUR À REJOINT LA WAITING ROOM! *")
         flio.emit("waitingRoomAnnexe")
 
-
 #*##################################
 #*######## FIN PARTIE MLP ##########
 #*##################################
@@ -249,11 +246,10 @@ def envoieTourProchain():
     socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau()) # envoie le nouveau etat du plateau a tout les joueurs
     flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId()) # dit au joueur que c'est a lui de jouer
 
-def partieFini(socketId,nbCartesAction = 0):
+def partieFini(nbCartesAction = 0):
     scores = gDict['objJeu'].getScoresJoueurs()
-    print(scores)
-    premierFini = gDict['objJeu'].getJoueurFromSockID(socketId)
-    premierFiniId = socketId
+    premierFini = gDict['objJeu'].getJoueurEnCours()
+    premierFiniId = premierFini.getSocketId()
     gDict['objJeu'].setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
     finPartie = False
     scoresJoueurs = {}
@@ -271,20 +267,9 @@ def partieFini(socketId,nbCartesAction = 0):
             scoresJoueurs[gDict['objJeu'].getJoueurFromSockID(sockJoueur).getNom()] = gDict['objJeu'].getScoreJoueur(sockJoueur)
         if gDict['objJeu'].getScoreJoueur(sockJoueur) >= 50:
             finPartie = True
-    gDict["objJeu"].distribuerCartes(False)
-    envoieTourProchain()
+        gDict["objJeu"].distribuerCartes(False)
+        envoieTourProchain()
     return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
-
-
-@socketio.on("finPartie")
-def onFinPartie(rejouer):
-    joueurId = fl.request.sid
-    joueur = gDict["objJeu"].getJoueurFromSockID(joueurId)
-    onSortie(joueurId)
-    if (rejouer):
-        gDict["objJeu"].ajouteJoueur(joueur)
-    return 
-
 
 @socketio.on("cartesAction")
 def onCartesActions(data):
@@ -329,10 +314,7 @@ def onCartesActions(data):
         #! non, jeu se fini quand un joueur pose tout ses lettres
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
             infoFin = partieFini(nbCartes)
-            if (not infoFin['partieFini']):
-                socketio.emit("finManche",infoFin['scores'])
-            else:
-                socketio.emit("finPartie",infoFin['scores'])
+            socketio.emit("finManche",(infoFin))
     else:
         print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
         flio.emit("coupImpossible")
@@ -353,9 +335,8 @@ def onJouerLettres(data):
     
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
-            print("hello")
-            infoFin = partieFini(gDict['objJeu'].getJoueurEnCours().getSocketId())
-            socketio.emit("finManche", infoFin)
+            infoFin = partieFini()
+            socketio.emit("finPartie",(infoFin))
         else:
             envoieTourProchain()
 
@@ -379,10 +360,17 @@ def onPiocher():
     flio.emit("modifCartes", {"cartes" : [nouvCarte], "remplace": False})
     envoieTourProchain()
 
-#?#################################
-#?#################################
-#?#################################
+@socketio.on("finPartie")
+def onFinPartie(rejouer):
+    joueurId = fl.request.sid
+    joueur = gDict["objJeu"].getJoueurFromSockID(joueurId)
+    onSortie(joueurId)
+    if (rejouer):
+        gDict["objJeu"].ajouteJoueur(joueur)
 
+#?#################################
+#?#################################
+#?#################################
 
 def onSortie(sid):
     global gDict
