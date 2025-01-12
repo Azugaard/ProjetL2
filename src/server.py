@@ -276,6 +276,8 @@ def partieFini(nbCartesAction = 0):
             scoresJoueurs[gDict['objJeu'].getJoueurFromSockID(sockJoueur).getNom()] = gDict['objJeu'].getScoreJoueur(sockJoueur)
         if gDict['objJeu'].getScoreJoueur(sockJoueur) >= 50:
             finPartie = True
+        gDict["objJeu"].distribuerCartes(False)
+        envoieTourProchain()
     return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
 
 @socketio.on("cartesAction")
@@ -321,10 +323,7 @@ def onCartesActions(data):
         #! non, jeu se fini quand un joueur pose tout ses lettres
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
             infoFin = partieFini(nbCartes)
-            if (not infoFin['partieFini']):
-                socketio.emit("finManche",infoFin['scores'])
-            else:
-                socketio.emit("finPartie",infoFin['scores'])
+            socketio.emit("finManche",(infoFin))
     else:
         print("* IMPOSSIBLE DE POSER DES CARTES ACTION *")
         flio.emit("coupImpossible")
@@ -346,10 +345,7 @@ def onJouerLettres(data):
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
             infoFin = partieFini()
-            if (not infoFin['partieFini']):
-                socketio.emit("finManche",infoFin['scores'])
-            else:
-                socketio.emit("finPartie",infoFin['scores'])
+            socketio.emit("finPartie",(infoFin))
         else:
             envoieTourProchain()
 
@@ -373,10 +369,17 @@ def onPiocher():
     flio.emit("modifCartes", {"cartes" : [nouvCarte], "remplace": False})
     envoieTourProchain()
 
-#?#################################
-#?#################################
-#?#################################
+@socketio.on("finPartie")
+def onFinPartie(rejouer):
+    joueurId = fl.request.sid
+    joueur = gDict["objJeu"].getJoueurFromSockID(joueurId)
+    onSortie(joueurId)
+    if (rejouer):
+        gDict["objJeu"].ajouteJoueur(joueur)
 
+#?#################################
+#?#################################
+#?#################################
 
 def onSortie(sid):
     global gDict

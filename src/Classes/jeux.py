@@ -303,18 +303,22 @@ class OptiMot(Jeu):
         self._scoresJoueurs = {} # forme: {socketId: points}
 
     def distribuerCartes(self, premierManche=True):
+        if premierManche:
+            for j in self._joueurs:
+                self.setScoreJoueur(j.getSocketId(),0)
+        
         """Distribue 10 cartes a chaque joueur qui est dans le jeu,
         met des cartes initialles sur le plateau et initialise le dictionaire
         des scores, si besoin"""
         # on initialise le dico avec les scores des joueurs
-        if premierManche:
-            for j in self.getJoueurs():
-                self.setScoreJoueur(j.getSocketId(), 0)
+        # if premierManche:
+        #     for j in self.getJoueurs():
+        #         self.setScoreJoueur(j.getSocketId(), 0)
 
         while len(self._plateau) < 5: # initiation du plateau
             nouvCart = self.piocherCarte(mettreEnMain=False)
             if nouvCart.estCarteAction(): # on peut pas placer un carte action sur le plateau
-                self._defausse.append(nouvCart)
+                self.jeterDansDefausse(nouvCart)
             else:
                 self._plateau.append(nouvCart.val())
         self._plateau.append("") #? car la dernier ligne est vide a l'initiation?
@@ -590,6 +594,9 @@ class OptiMot(Jeu):
 
     def setPtsMax(self, nouvPts: int):
         self._ptsMax = nouvPts
+
+    def setScoreJoueur(self, socketID, nbPoints):
+        self._scoresJoueurs[socketID] = nbPoints
     
     def getJoueurEnCours(self) -> Joueur:
         return self.getJoueurN(self._numTour)
@@ -608,6 +615,10 @@ class OptiMot(Jeu):
     def getPlateau(self) -> list[str]:
         """Renvoie une copie de plateau"""
         return self._plateau.copy()
+    
+    def getScoreJoueur(self, socketID):
+        """Retourne les points du joueur passer en parametre"""
+        return self._scoresJoueurs[socketID]
     
     def getScoresJoueurs(self) -> dict:
         """Renvoie une copie du dictionnaire des points"""
