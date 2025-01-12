@@ -305,14 +305,14 @@ class OptiMot(Jeu):
         met des cartes initialles sur le plateau et initialise le dictionaire
         des scores, si besoin"""
         # on initialise le dico avec les scores des joueurs
-        if premierManche:
-            for j in self.getJoueurs():
-                self.setScoreJoueur(j.getSocketId(), 0)
+        # if premierManche:
+        #     for j in self.getJoueurs():
+        #         self.setScoreJoueur(j.getSocketId(), 0)
 
         while len(self._plateau) < 5: # initiation du plateau
             nouvCart = self.piocherCarte(mettreEnMain=False)
             if nouvCart.estCarteAction(): # on peut pas placer un carte action sur le plateau
-                self._defausse.append(nouvCart)
+                self.jeterDansDefausse(nouvCart)
             else:
                 self._plateau.append(nouvCart.val())
         self._plateau.append("") #? car la dernier ligne est vide a l'initiation?
