@@ -94,6 +94,11 @@ sio.on("connected", (data) => {
     sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "MPL"});
 });
 
+sio.on("echecInscription", (rep) => {
+    window.location.assign(`/?echecMsg=${rep["raison"]}`);
+});
+
+
 sio.on("waitingRoomMain",()=> {
     droit=true;
     console.log(droit);

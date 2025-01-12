@@ -43,6 +43,15 @@ def OptiMotPage():
 def serveScriptOptiMot(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "opm/script/"), filepath)
 
+@app.route("/existeJoueur/<string:pseudo>")
+def existeJoueur(pseudo: str):
+    if gDict["objJeu"] is None:
+        return "false"
+    
+    cond = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
+    # si le pseudo du joueur existe parmis les joueurs connecté
+    return "true" if cond else "false"
+
 def commenceJeu(liste):
     global gDict
     gDict["objJeu"].genererLettres(liste)
@@ -81,7 +90,7 @@ def onInscriptionClient(data: dict):
     responseEchec = {"raison": "Impossible de joindre le jeu, "}
     finDuRaisonEchec = ""
     #TODO change this to be a flask route request
-    pseudoDejaPresent = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
+    pseudoDejaPresent = existeJoueur(pseudo) == "true"
 
     if OJ.getJeuEnCours():
         finDuRaisonEchec = "un partie est deja en cours"
@@ -89,7 +98,7 @@ def onInscriptionClient(data: dict):
         finDuRaisonEchec = "un jeu different est en cours"
         responseEchec["autreJeu"] = True
     elif pseudoDejaPresent:
-        finDuRaisonEchec = "ce pseudo existe deja"
+        finDuRaisonEchec = f"le pseudo {pseudo} existe deja"
         responseEchec["pseudoPresent"] = True
     elif OJ.estPlein() and OJ.getNomDuJeu() != "MPL":
         finDuRaisonEchec = "le salon est plein"
