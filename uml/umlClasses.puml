@@ -34,6 +34,7 @@ end note
 abstract class Jeu {
     - nomDujeu: str
     - joueursMax: int
+    - jeuEnCours: bool
     {static} dictionnaire: set[str] 
     {static} /motLenMax: int
     __
@@ -44,6 +45,7 @@ abstract class Jeu {
     + estPlein(): bool
     ..Setters..
     + setJoueurMax(limit: int)
+    + setJeuEnCours(etat: bool)
     ..Getters..
     + getNomDuJeu() : str
     + getJoueursMax(): int
@@ -51,6 +53,7 @@ abstract class Jeu {
     + getJoueurs(): list[Joueur]
     + getJoueurN(n: int): Joueur
     + getJoueurFromSockID(socketID: str): Joueur
+    + getJeuEnCours(): bool
     + __eq__(val: any) : bool
 }
 note left of Jeu::joueursMax
