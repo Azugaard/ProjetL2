@@ -428,7 +428,10 @@ sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrec
 });
 
 sio.on("finManche", (data) => {
-    let messageFinManche = "Un joueur n'a plus de cartes dans sa main. Manche finie!\n Tableau des Scores \n";
+    let finPartie = data.partieFini;
+    let fin = "";
+    finPartie ? fin = "Partie fini" : fin = "Manche fini";
+    let messageFinManche = "Un joueur n'a plus de cartes dans sa main."+ fin +"!\n Tableau des Scores \n";
     let i = 0;
     for (let [nom, score] of data ){
         i++;
@@ -439,7 +442,16 @@ sio.on("finManche", (data) => {
             messageFinManche += ", "
         }
     }
-    alert(messageFinManche);
+    if (!finPartie){
+        alert(messageFinManche);
+    } else {
+        messageFinManche += "\n Si vous souhaitez rejouer appuyer sur OK sinon Annuler"
+        if (confirm(messageFinManche)){
+            sio.emit("finPartie",(true));
+        } else {
+            sio.emit("finPartie",(false));
+        }
+    }
 });
 
 

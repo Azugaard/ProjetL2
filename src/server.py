@@ -76,20 +76,29 @@ def onInscriptionClient(data: dict):
             OJ = OptiMot(gDict["joueursMax"])
             gDict["objJeu"] = OJ
 
-    if OJ.getNomDuJeu() != typeJeu:
-        flio.emit("echecInscription", 
-                {"raison": "Impossible de joindre le jeu que vous avez choisi, un autre jeu est en cours",
-                "autreJeu": True})
-        return None        
 
+    #* traitement des echeques d'inscription
+    responseEchec = {"raison": "Impossible de joindre le jeu, "}
+    finDuRaisonEchec = ""
     #TODO change this to be a flask route request
     pseudoDejaPresent = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
-    if (OJ.estPlein() and OJ.getNomDuJeu() != "MPL") or pseudoDejaPresent: 
-        # traitement de soit la jeu est plein, soit le joueur a choisit un pseudo qui exite deja
-        finDuRaison = "ce pseudo existe deja" if pseudoDejaPresent else "le salon est plein"
-        flio.emit("echecInscription", 
-                {"raison": "Impossible de joindre le jeu, " + finDuRaison, "pseudoPresent": pseudoDejaPresent})
+
+    if OJ.getJeuEnCours():
+        finDuRaisonEchec = "un partie est deja en cours"
+    elif OJ.getNomDuJeu() != typeJeu:
+        finDuRaisonEchec = "un jeu different est en cours"
+        responseEchec["autreJeu"] = True
+    elif pseudoDejaPresent:
+        finDuRaisonEchec = "ce pseudo existe deja"
+        responseEchec["pseudoPresent"] = True
+    elif OJ.estPlein() and OJ.getNomDuJeu() != "MPL":
+        finDuRaisonEchec = "le salon est plein"
+    
+    if finDuRaisonEchec:
+        responseEchec["raison"] += finDuRaisonEchec + "!"
+        flio.emit("echecInscription", responseEchec)
         return None
+
 
     socketId = fl.request.sid
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
@@ -100,12 +109,13 @@ def onInscriptionClient(data: dict):
     if OJ.getNomDuJeu() == "MPL":
         # recuper le socketID du joueur qui demarera la partie
         leaderJeu = OJ.getJoueurN(0).getSocketId()
+
         #* on utilise just le mot "room" dans ces titres d'evenements, mais on n'utilise pas vraiement les rooms de socket
         if fl.request.sid == leaderJeu:
             gDict["leaderJeu"] = leaderJeu # on a just besoin de le set dans le dico une fois
             print("* UN JOUEUR EST L'HÔTE! *")
             flio.emit("waitingRoomMain")
-        else :
+        else:
             print("* UN JOUEUR À REJOINT LA WAITING ROOM! *")
             flio.emit("waitingRoomAnnexe")
             socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=gDict["leaderJeu"])
@@ -118,6 +128,7 @@ def onInscriptionClient(data: dict):
         for j in OJ.getJoueurs():
             flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
 
+
 #*############################
 #*###### PARTIE MPL ##########
 #*############################
@@ -125,11 +136,13 @@ def onInscriptionClient(data: dict):
 @socketio.on("demarrerPartie")
 def onDemarrerPartie():
     print("* PARTIE DÉMARRÉE À LA DEMANDE D'UN CLIENT *")
-    if gDict["objJeu"] is not None:
+    if gDict["objJeu"] is not None and gDict["objJeu"].getNomDuJeu() == "MPL":
         print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
+        gDict["objJeu"].setJeuEnCours(True)
         jCourant = gDict["posJoueur"]
         flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=gDict["objJeu"].getJoueurN(jCourant).getSocketId())
         gDict["posJoueur"] = (jCourant+1) % gDict["objJeu"].getNumJoueurs()
+
 
 @socketio.on("receptionTypeLettre")
 def onReceptionTypeLettre(lettreType: str):
@@ -213,11 +226,13 @@ def onRejouerMPL(pseudo: str):
     # recommence le system pour qu'un joueur commence le jeu
     idMain = gDict["objJeu"].getJoueurN(0).getSocketId()
     if fl.request.sid==idMain:
+        gDict["leaderJeu"] = idMain
         print("* UN JOUEUR EST L'HÔTE! *")
         flio.emit("waitingRoomMain")
     else :
         print("* UN JOUEUR À REJOINT LA WAITING ROOM! *")
         flio.emit("waitingRoomAnnexe")
+
 
 #*##################################
 #*######## FIN PARTIE MLP ##########
@@ -255,7 +270,20 @@ def partieFini(socketId,nbCartesAction = 0):
             scoresJoueurs[gDict['objJeu'].getJoueurFromSockID(sockJoueur).getNom()] = gDict['objJeu'].getScoreJoueur(sockJoueur)
         if gDict['objJeu'].getScoreJoueur(sockJoueur) >= 50:
             finPartie = True
+    gDict["objJeu"].distribuerCartes(False)
+    envoieTourProchain()
     return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
+
+
+@socketio.on("finPartie")
+def onFinPartie(rejouer):
+    joueurId = fl.request.sid
+    joueur = gDict["objJeu"].getJoueurFromSockID(joueurId)
+    onSortie(joueurId)
+    if (rejouer):
+        gDict["objJeu"].ajouteJoueur(joueur)
+    return 
+
 
 @socketio.on("cartesAction")
 def onCartesActions(data):
@@ -299,7 +327,7 @@ def onCartesActions(data):
         #? possible de poser des cartes action comme ses dernieres cartes??
         #! non, jeu se fini quand un joueur pose tout ses lettres
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
-            infoFin = partieFini(gDict['objJeu'].getJoueurEnCours().getSocketId,nbCartes)
+            infoFin = partieFini(nbCartes)
             if (not infoFin['partieFini']):
                 socketio.emit("finManche",infoFin['scores'])
             else:
@@ -324,11 +352,9 @@ def onJouerLettres(data):
     
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
+            print("hello")
             infoFin = partieFini(gDict['objJeu'].getJoueurEnCours().getSocketId())
-            if (not infoFin['partieFini']):
-                socketio.emit("finManche",infoFin['scores'])
-            else:
-                socketio.emit("finPartie",infoFin['scores'])
+            socketio.emit("finManche", infoFin)
         else:
             envoieTourProchain()
 
@@ -362,15 +388,48 @@ def onSortie(sid):
     OJ = gDict["objJeu"]
     if OJ is None: # pas d'objet jeu => pas de joueurs inscrits
         return None
-    OJ.enleveJoueur(sid)
-    if OJ.getNumJoueurs() == 0:
-        gDict["typesLettres"] = []
-    if OJ.getNomDuJeu() == "MPL":
-        # si la partie n'a pas encore commencé
-        if gDict["posJoueur"] == 0: # met a jour ne nombre de joueurs en attente pour le leader
-            socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=gDict["leaderJeu"])
+    
+    posJoueurSortant = 0
+    for i, j in enumerate(OJ.getJoueurs()):
+        if j.getSocketId() == sid:
+            posJoueurSortant = i
+            break
 
-    else: #* OptiMot
+    OJ.enleveJoueur(sid)
+
+    print(posJoueurSortant, gDict["posJoueur"])
+    if OJ.getNomDuJeu() == "MPL":
+
+        # si la partie n'a pas encore commencé
+        if OJ.getNumJoueurs() == 0:
+            gDict["typesLettres"] = []
+            OJ.resetJeu()
+        elif OJ.getJeuEnCours():
+            # tout les choix lettres fait => le compteur a commencé pour les clients
+            if OJ.numTentatives() == OJ.getNumJoueurs() and len(gDict["typesLettres"]) == OJ.getLettresMax()-2:
+                print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
+                trouverGagnant()
+
+            # si c'etait a ce joueur de choisir un type de lettre
+            if posJoueurSortant == ((gDict["posJoueur"]-1) % (OJ.getNumJoueurs()+1)) and len(gDict["typesLettres"]) < OJ.getLettresMax()-2: 
+                # update la position du joueur a choisir un lettre
+                print(posJoueurSortant)
+                print(gDict["posJoueur"])
+                gDict["posJoueur"] = (gDict["posJoueur"]-1) % OJ.getNumJoueurs()
+                onReceptionTypeLettre("") # relance la choix d'un lettre pour le prohcain joueur
+        
+        else:
+            # si le leader viens de quitter et y'a plus de gens
+            if gDict["leaderJeu"] == sid and OJ.getNumJoueurs() > 0:
+                gDict["leaderJeu"] = OJ.getJoueurN(0).getSocketId()
+                socketio.emit("waitingRoomMain", to=gDict["leaderJeu"])
+            else:
+                socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=gDict["leaderJeu"])
+
+
+
+
+    else: #* si le jeu est OptiMot
         if OJ.getNumJoueurs() == OJ.getJoueursMax()-1:
             socketio.emit("nouvPlateau", OJ.getPlateau()) # pour bloquer les autres joueurs
             print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")

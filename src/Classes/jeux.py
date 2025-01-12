@@ -72,6 +72,8 @@ class Jeu(ABC):
         @param (str) socketId: le socketId d'un jouer
         @returns (bool) si le joueur a ete enleve ou non
         """
+        print(socketId)
+        print(self._joueurs)
         for i in range(len(self._joueurs)):
             if self._joueurs[i].getSocketId() == socketId:
                 print(f"* SORTIE DE JOUER {self._joueurs[i].getNom()} *")
@@ -314,7 +316,7 @@ class OptiMot(Jeu):
                 self.setScoreJoueur(j.getSocketId(), 0)
 
         while len(self._plateau) < 5: # initiation du plateau
-            nouvCart = self.piocherCarte(mettreEnMain=False)
+            nouvCart = self.piocherCarte(mettreEnMain = False)
             if nouvCart.estCarteAction(): # on peut pas placer un carte action sur le plateau
                 self._defausse.append(nouvCart)
             else:
