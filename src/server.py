@@ -188,8 +188,6 @@ def trouverGagnant():
         elif ptsMax != 0 and pts == ptsMax:
             gagnants.append(user)
     motOpt, ptsMotOpt = gDict["objJeu"].motMax()
-    #defMotOpt=larousse.get_definitions(motOpt)
-    defMotOpt="n'est plus disponible à cause du temps de recherche parfois un peu trop long"
     print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({ptsMotOpt}pts)\033[0m *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     gDict["typesLettres"] = [] 
@@ -197,7 +195,7 @@ def trouverGagnant():
 
     socketio.emit("gagnantsFinJeu", {"gagnants" : gagnants,
                                 "motOpt" : motOpt, "ptsMotOpt": ptsMotOpt,
-                                "toutesTentatives": tentativesJoueurs, "definition": defMotOpt})
+                                "toutesTentatives": tentativesJoueurs})
 
 @socketio.on("motTentativeMPL")
 def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative: str}
@@ -229,6 +227,7 @@ def onRejouerMPL(pseudo: str):
     jeu = gDict["objJeu"]
 
     jeu.ajouteJoueur(Joueur(pseudo, fl.request.sid))
+    # TODO renommer resultatTentativeMPL!!!!
     flio.emit("resultatTentativeMPL", {"message": "En attente des autres joueurs!"})
 
     # recommence le system pour qu'un joueur commence le jeu
