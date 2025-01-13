@@ -2,9 +2,8 @@ import flask as fl
 import os, sys
 import argparse as argp
 import flask_socketio as flio
-import requests
-from bs4 import BeautifulSoup
 from Classes import *
+#from lasses import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
@@ -277,28 +276,38 @@ def envoieTourProchain():
     socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau()) # envoie le nouveau etat du plateau a tout les joueurs
     flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId()) # dit au joueur que c'est a lui de jouer
 
-def partieFini(nbCartesAction = 0):
-    scores = gDict['objJeu'].getScoresJoueurs()
-    premierFini = gDict['objJeu'].getJoueurEnCours()
+def partieFini(nbCartesAction: int = 0) -> dict:
+    objJeu = gDict["objJeu"]
+    scores = objJeu.getScoresJoueurs() # recuper etat des scores courant
+    premierFini = objJeu.getJoueurEnCours() # le premier joueur a ne plus avoir de cartes
     premierFiniId = premierFini.getSocketId()
-    gDict['objJeu'].setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
+    objJeu.setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
     finPartie = False
-    scoresJoueurs = {}
-    scoresJoueurs[premierFini.getNom()] = gDict['objJeu'].getScoreJoueur(premierFiniId)
-    for sockJoueur,v in scores.items():
+
+    # on initialize les resultats avec le score du premier a avoir fini
+    scoresJoueurs = {premierFini.getNom(): objJeu.getScoreJoueur(premierFiniID)}
+    for sockJoueur, score in scores.items():
+        if sockJoueur != premierFiniId: # score deja enregistre
+            continue
+        joueur = objJeu.getJoueurFromSockID()
+
+        # on compte le spoints du joueur dependant des cartes restant dans sa main
         points = 0
-        if sockJoueur != premierFiniId:
-            cartesJoueur = gDict['objJeu'].getJoueurFromSockID(sockJoueur).getMain()
-            for carte in cartesJoueur:
-                if carte.estCarteAction():
-                    points += 10
-                else:
-                    points += 1
-            gDict['objJeu'].setScoreJoueur(sockJoueur, points + v)
-            scoresJoueurs[gDict['objJeu'].getJoueurFromSockID(sockJoueur).getNom()] = gDict['objJeu'].getScoreJoueur(sockJoueur)
-        if gDict['objJeu'].getScoreJoueur(sockJoueur) >= 50:
+        cartesJoueur = joueur.getMain()
+        for carte in cartesJoueur:
+            if carte.estCarteAction():
+                points += 10
+            else:
+                points += 1
+
+        # on donne au joueur son score precedent + son score avec ce qui lui rest en main
+        nouveauScore = points + score
+        objJeu.setScoreJoueur(sockJoueur, nouveauScore)
+        scoresJoueurs[joueur.getNom()] = nouveauScore
+        # Traitement du cas de fin de partie
+        if nouveauScore >= 50:
             finPartie = True
-        gDict["objJeu"].distribuerCartes(False)
+        objJeu.distribuerCartes(False)
         envoieTourProchain()
     return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
 
