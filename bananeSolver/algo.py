@@ -35,7 +35,7 @@ def freqSousFreq(freq1: dict[str, int], freq2: dict[str, int]) -> bool:
     # et que sa frequence dans freq1 ne depase pas celle de freq2
     return all([c in freq2 and freq1[c] <= freq2[c] for c in freq1])
 
-def motMax(wordList: set[str] = None, lettresPermis: list[str] = None) -> tuple[str,int]:
+def motMax(wordList: set[str] = None, lettresPermis: list[str] = None, includesChar: str = "", minLen: int = 0) -> tuple[str,int]:
     """
     Dans un liste de mots, trouve le mot qui a la plus grande
     valeur ET qui est construit avec max les memes occurrences
@@ -52,17 +52,34 @@ def motMax(wordList: set[str] = None, lettresPermis: list[str] = None) -> tuple[
     lettres = lettresPermis
     baseFreqs = toFreq(lettres)
 
-    motValMax = ("", 0)
+    motValMax = ("", minLen)
     # for each word in our word list
     for word in wordList:
         # calculate the frequencies of all the letters of the word
         wordFreqs = toFreq(word)
         # Verifie que wordFreqs est "sous ensemble" de baseFreqs
         if freqSousFreq(wordFreqs,baseFreqs):
-            if len(word) > motValMax[1]: # if the current word is longer
+            # print(word, len(word) > motValMax[1] >= minLen, includesChar in word)
+            if len(word) > motValMax[1] >= minLen and includesChar in word: # if the current word is longer
                 motValMax = (word, len(word))
     
     return motValMax
+
+def addCol(grid: list[list[str]], left=False):
+    
+    for row in grid:
+        if left:
+            grid.insert(0, (".", ""))
+        else:
+            grid.append((".", ""))
+
+def addRow(grid: list[list[str]], top=False):
+    nCols = len(grid[0])
+    if top:
+        grid.insert(0, [(".", "")]*nCols)
+    else:
+        grid.append([(".", "")*nCols])
+
 
 def placeWordOnGrid(grid: list[list[str]], string: str, pos: tuple[int, int], vertical: bool = False) -> list[tuple[int,int]]:
     """
@@ -81,26 +98,67 @@ def placeWordOnGrid(grid: list[list[str]], string: str, pos: tuple[int, int], ve
     # places the letters of a string on each position of the grid
     for offset,char in enumerate(string):
         if vertical: # places the string vertically down
-            grid[r+offset][c] = char
+            grid[r+offset][c] = (char, 'v')
             placedPos.append((r+offset, c))
         else: # places the string horizontally right
-            grid[r][c+offset] = char
+            grid[r][c+offset] = (char, 'h')
             placedPos.append((r,c+offset))
     
     return placedPos
 
+def cleanGridScreen(lst: list[list[str]]) -> str:
+    out = ""
+    for line in lst:
+        out += " ".join(map(lambda x: x[0], line)) + "\n"
+    
+    return out
 
 
-def solver(words: list[str], letters: str) -> list[list[str]]:
+def solver(words: set[str], letters: str) -> list[list[str]]:
     lettersLst = list(letters)
     # double the length of the letters we were given +1 just to be safe
-    grid = [["."]*len(letters)*2+1 for _ in range(len(letters)*2+1)]
+    gridR = gridC = max(map(len, words))*2 + 1
+    grid = [[(".", "")]*gridC for _ in range(gridR)]
     toVisit = []
+    visited = set()
+    mmax = motMax(words, lettersLst)[0]
+    toVisit += placeWordOnGrid(grid, mmax, (gridR//2, (gridC - len(mmax))//2))
+    for lett in mmax:
+        lettersLst.remove(lett)
+
+    # tant qu'on n'a pas traverse tout les lettres a traiter et tant que notre main n'est pas vide
+    while toVisit and lettersLst:
+
+        r,c = toVisit.pop()
+        char, direction = grid[r][c]
+        mmax = motMax(words, lettersLst+[char], includesChar=char, minLen=2)[0]
+        print(lettersLst, char, mmax)
+        if mmax:
+            print(toVisit)
+            print(mmax)
+            offset = mmax.index(char) # pour trouver le decalade ou placer le mot
+            rr, cc = (r,c+offset) if direction == 'v' else (r-offset, c)
+            # si la direction du lettre est horizontal, on place le mot vertical, resp. pour lettre vertical
+            results = placeWordOnGrid(grid, mmax, (rr, cc), direction == 'h')
+
+            for pos in results:
+                toVisit.insert(0, pos)
+            
+            for lett in mmax:
+                lettersLst.remove(lett)
+
+            toVisit.insert(0, (r,c))
+            print(cleanGridScreen(grid))
+            
+
+
+
+    return grid
 
 
 if __name__ == "__main__":
 
-    wordlist = set(("ANYTHING", "ANYWHERE", "ALL", "AT", "ONCE", "ANY", "ANYHOW"))
+    wordlist = set(("ANYTHING", "ANYWHERE", "ALL", "AT", "ONCE", "ANYHOW", "TOMBRAIDER", "BORTHEMELEW"))
     print(motMax(wordlist, list("ANYATATHING"))) 
     testingList = [["."]*8 for _ in range(8)]
     placeWordOnGrid(testingList, "whatup", (1,4), True)
@@ -108,3 +166,5 @@ if __name__ == "__main__":
     
     for line in testingList:
         print(line)
+    
+    print(cleanGridScreen(solver( wordlist, "ANYATATHINTOMBANYHOWBORTHEMELEWRAIDERGANY")))
