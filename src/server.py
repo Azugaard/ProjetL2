@@ -336,7 +336,8 @@ def onJouerLettres(data):
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
             infoFin = partieFini()
-            socketio.emit("finPartie",(infoFin))
+            print(infoFin)
+            socketio.emit("finManche",(infoFin))
         else:
             envoieTourProchain()
 

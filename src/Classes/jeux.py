@@ -306,6 +306,8 @@ class OptiMot(Jeu):
         if premierManche:
             for j in self._joueurs:
                 self.setScoreJoueur(j.getSocketId(),0)
+
+        print(self._pioche)
         
         """Distribue 10 cartes a chaque joueur qui est dans le jeu,
         met des cartes initialles sur le plateau et initialise le dictionaire
