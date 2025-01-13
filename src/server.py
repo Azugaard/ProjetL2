@@ -2,8 +2,9 @@ import flask as fl
 import os, sys
 import argparse as argp
 import flask_socketio as flio
+import requests
+from bs4 import BeautifulSoup
 from Classes import *
-#from larousse_api import larousse
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
@@ -172,6 +173,28 @@ def onReceptionTypeLettre(lettreType: str):
         print("* CONSONNES:", nbCons,"*")
         commenceJeu(lets)
 
+@socketio.on("getIndice")
+def getIndice(data):
+    timer=data["timeLeft"]
+    motIndice, ptsMotIndice = gDict["objJeu"].motMax()
+    vraiMot=motIndice.lower()
+    url = "https://fr.wikwik.org/"
+    url_complet = f"{url}{vraiMot}"
+    page = requests.get(url_complet)
+    soup = BeautifulSoup(page.content, "html.parser")
+    longueur=len(vraiMot)
+    premlettre=vraiMot[0]
+    nat=soup.find("a", class_="ex")
+    nature = nat.get_text(strip=True)
+    cara=nat.find_parent("li").get_text(strip=True)
+    caracteristique=cara.replace(nature, "").strip()
+    if timer==30:
+        flio.emit("affichageIndices", {"longueur": longueur})
+    if timer==20:
+        flio.emit("affichageIndices", {"caracteristique": caracteristique})
+    if timer==10:
+        flio.emit("affichageIndices", {"premlettre": premlettre})
+
 def trouverGagnant():
     global gDict
 
@@ -188,6 +211,8 @@ def trouverGagnant():
         elif ptsMax != 0 and pts == ptsMax:
             gagnants.append(user)
     motOpt, ptsMotOpt = gDict["objJeu"].motMax()
+    #defMotOpt=larousse.get_definitions(motOpt)
+    defMotOpt="n'est plus disponible à cause du temps de recherche parfois un peu trop long"
     print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({ptsMotOpt}pts)\033[0m *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     gDict["typesLettres"] = [] 
@@ -195,7 +220,7 @@ def trouverGagnant():
 
     socketio.emit("gagnantsFinJeu", {"gagnants" : gagnants,
                                 "motOpt" : motOpt, "ptsMotOpt": ptsMotOpt,
-                                "toutesTentatives": tentativesJoueurs})
+                                "toutesTentatives": tentativesJoueurs, "definition": defMotOpt})
 
 @socketio.on("motTentativeMPL")
 def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative: str}
@@ -227,7 +252,6 @@ def onRejouerMPL(pseudo: str):
     jeu = gDict["objJeu"]
 
     jeu.ajouteJoueur(Joueur(pseudo, fl.request.sid))
-    # TODO renommer resultatTentativeMPL!!!!
     flio.emit("resultatTentativeMPL", {"message": "En attente des autres joueurs!"})
 
     # recommence le system pour qu'un joueur commence le jeu
@@ -344,7 +368,8 @@ def onJouerLettres(data):
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
             infoFin = partieFini()
-            socketio.emit("finPartie",(infoFin))
+            print(infoFin)
+            socketio.emit("finManche",(infoFin))
         else:
             envoieTourProchain()
 

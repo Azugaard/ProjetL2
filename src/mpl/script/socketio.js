@@ -1,7 +1,7 @@
 let sio = io();
 
 let pseudo = ""
-
+let timermax;
 // check le query string pour le pseudo qui a ete donné dans le hub
 let urlQueryString = new URLSearchParams(window.location.search);
 if (!urlQueryString.has("pseudo") || urlQueryString.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
@@ -30,6 +30,9 @@ function updateTimer(){
         timer.innerHTML = `${timeLeft}”`;
         timeLeft--;
         timeout = setTimeout(updateTimer, 1000);// C'est cette ligne qui permet que la fonction soit rappelé a chaque seconde
+        if(timeLeft==Math.floor(timermax*(3/4)) || timeLeft==Math.floor(timermax*(2/4)) || timeLeft==Math.floor(timermax*(1/4))){
+            sio.emit("getIndice", {"timeLeft": timeLeft});
+        }
     } else {
         tempsEcoule();
     }
@@ -99,7 +102,7 @@ sio.on("echecInscription", (rep) => {
 });
 
 
-sio.on("waitingRoomMain", ()=> {
+sio.on("waitingRoomMain",()=> {
     droit=true;
     console.log(droit);
     document.getElementById("lancerPartie").style.visibility = "visible";
@@ -126,6 +129,7 @@ sio.on("lettresTirage",data =>{
     let liste=[];
     let lettresMot = data["lettres"]; //LettreMot contiens sous forme de (liste/string<-)
     timeLeft = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
+    timermax=timeLeft;
     let nbLettres = lettresMot.length
     for (let d of lettresMot){
         liste.push(d);
@@ -152,6 +156,24 @@ sio.on("lettresTirage",data =>{
     opti.innerHTML = "Bonne Chance!";
 });
 
+sio.on("affichageIndices", data =>{
+    //flio.emit("affichageIndices", {"longueur": longueur,"nature": nature,"caracteristique": caracteristique,"premlettre": premlettre})
+    if(timeLeft==Math.floor(timermax*(3/4))){
+        let long = data["longueur"];
+        points.innerHTML = `Premier indice ! Voici le nombre de lettres du mot optimal à trouver : ${long}`;
+        gagnant.innerHTML = ""
+        opti.innerHTML = ""
+    }
+    if(timeLeft==Math.floor(timermax*(2/4))){
+        let carac = data["caracteristique"];
+        gagnant.innerHTML = `Deuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${carac}`;
+    }
+    if(timeLeft==Math.floor(timermax*(1/4))){
+        let pl = data["premlettre"];
+        opti.innerHTML = `Dernier indice ! Voici la première lettre du mot optimal à trouver : ${pl}`;
+    }
+});
+
 sio.on("resultatTentativeMPL", data =>{
     clearTimeout(timeout);
     clearContainers();
@@ -165,6 +187,11 @@ sio.on("resultatTentativeMPL", data =>{
 sio.on("gagnantsFinJeu", (data) =>{
     // console.log(data);
     let ptsMotOpt = data["ptsMotOpt"];
+    //let def= data["definition"];
+    //def = JSON.stringify(def);
+    //console.log(typeof def);
+    //def = def.split("1").pop();
+    //console.log(def);
     for (let d of data.motOpt){
         //! les valeurs pour chaque lettre de l'alphabet sont dans la map scrabbleValeurs
         let classesCarte 
@@ -190,10 +217,9 @@ sio.on("gagnantsFinJeu", (data) =>{
         gagnant.innerHTML = "Il n'y a aucun gagnants!"
     }
     opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau`;
+    //opti.innerHTML = ` la definition : ${def}`
     rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
     document.getElementById("rejouerJeu").style.visibility = "visible";
-    //TODO Ajouter boutton "pas rejouer" qui sort le joueur du jeu et le renvoi au hub
-    // sio.emit("sortieJoueur")
 });
 
 sio.on("choisirTypeLettre", (data) => {
