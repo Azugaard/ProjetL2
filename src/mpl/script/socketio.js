@@ -1,19 +1,20 @@
 let sio = io();
 
 let pseudo = ""
-
 // check le query string pour le pseudo qui a ete donné dans le hub
-let urlQueryString = new URLSearchParams(window.location.search);
-if (!urlQueryString.has("pseudo") || urlQueryString.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
+let uQS = new URLSearchParams(window.location.search); // uQS = urlQueryString
+if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
 } else {
-    pseudo = urlQueryString.get("pseudo");
+    pseudo = uQS.get("pseudo");
 }
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") : true);
+let tailleTirage = (uQS.has("tailleTirage") ? uQS.get("tailleTirage") : 10);
+let modeScrabble = (uQS.has("modeScrabble") ? uQS.get("modeScrabble") : false);
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
 let droit=false;
-let modeScrabble = false;
 let scrabbleValeurs = {};
 
 function templateCarteP(nbLettres,lettre,pts, draggable = true){
@@ -91,7 +92,11 @@ sio.on("connected", (data) => {
     // if (pseudo == ""){
     //     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
     // }
-    sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "MPL"});
+    sio.emit("inscriptionClient", {
+        "pseudo": pseudo, "typeJeu": "MPL",
+        "tailleTirage": tailleTirage, "modeScrabble": modeScrabble,
+        "newGame": newGame
+    });
 });
 
 sio.on("echecInscription", (rep) => {

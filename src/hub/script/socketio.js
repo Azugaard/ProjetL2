@@ -1,5 +1,15 @@
 let sio = io();
+
+//! a implementer en input graphic dans le html
+let newGame = true;
 let jeuchoisis = "";
+let roomAJoindre = "..."; // si newGame = false
+// MOT PLUS LONG
+let tailleTirage = 10;
+let modeScrabble = false;
+// OPTIMOT
+let joueursMax = 8;
+
 
 // pour un alert a afficher au echec d'inscription
 let urlQueryString = new URLSearchParams(window.location.search);
@@ -23,16 +33,17 @@ sio.on("connected",data => {
 
 function jouer(jeu){
     let pseudo = document.getElementById("inputPseudo").value;
-    if (pseudo != "") {
+
+    if (!pseudo.match(/\s*/)) {
         jeuchoisis = jeu;
         //! need to make server route to check if username is valid (doesn't already exist) (use fetch())
         //! if it isn't valid, show on web client somewhere that it must be changed
 
         //? can maybe be done server side using a POST form in the html (NOT a TODO. for Thor to come back to sometime)
         if (jeuchoisis == "MPL"){
-            window.location.assign(`/MotPlusLong?pseudo=${pseudo}`);
+            window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=${newGame}&tailleTirage=${tailleTirage}&scrabble=${modeScrabble}`);
         } else {
-            window.location.assign(`/OptiMot?pseudo=${pseudo}`);
+            window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=${newGame}&joueursMax=${joueursMax}`);
         }
     }
 }
