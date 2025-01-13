@@ -114,26 +114,45 @@ def cleanGridScreen(lst: list[list[str]]) -> str:
     return out
 
 
+#TODO: add possibility to add a vertical word at the end of a horizontal word (and vise versa) ex:
+#             m
+# hell -> hello
+#             r
+#             e
+#TODO: make sure that if a placed word is adjacent to some letters, that the word formed between the new word and those letters, is still valid. Ex:
+#    tj -> not a valid word     |  hi -> valid word
+#    ee -> ^                    | hint
+#    ll -> ^
+# hello
+#TODO: a new word can intersect with two words. Check if this is valid by making sure the intersecting letter from the new and old word are identical
+# hello | what must be verified with the word "love" that we placed on "hello": since "love" intersects with "live", 
+#   o   | we must make sure the intersecting character (here 'v') is the same for both words. If we replaced "live" with "line", we would have 'v' != 'n'. And so we can't place "love" there.
+# live
+#   e
+#! TODO: make sure that we are not left with a hand that has letters remaining, and nowhere to put them
 def solver(words: set[str], letters: str) -> list[list[str]]:
     lettersLst = list(letters)
-    # double the length of the letters we were given +1 just to be safe
+    # double the length of the letters we were given + 1 just to be safe (make more dynamic later on, so that we don't create useless columns and rows)
     gridR = gridC = max(map(len, words))*2 + 1
     grid = [[(".", "")]*gridC for _ in range(gridR)]
-    toVisit = []
-    visited = set()
+    toVisit = [] # File contenant les lettres que nous devons traiter
+    visited = set() # Ensemble de tout les positions que nous avons rencontree (maybe useless)
+    # "cas de base" de l'algorithme
     mmax = motMax(words, lettersLst)[0]
     toVisit += placeWordOnGrid(grid, mmax, (gridR//2, (gridC - len(mmax))//2))
     for lett in mmax:
         lettersLst.remove(lett)
 
+
     # tant qu'on n'a pas traverse tout les lettres a traiter et tant que notre main n'est pas vide
     while toVisit and lettersLst:
 
         r,c = toVisit.pop()
-        char, direction = grid[r][c]
+        char, direction = grid[r][c] # recuper le lettre et la direction du mot d'ou il viens
+        # calcule le mot maximal a placer ici, qui contient obligatoirement `char`
         mmax = motMax(words, lettersLst+[char], includesChar=char, minLen=2)[0]
         print(lettersLst, char, mmax)
-        if mmax:
+        if mmax: # si on peut placer un mot qui intersect cette lettre
             print(toVisit)
             print(mmax)
             offset = mmax.index(char) # pour trouver le decalade ou placer le mot
@@ -141,13 +160,14 @@ def solver(words: set[str], letters: str) -> list[list[str]]:
             # si la direction du lettre est horizontal, on place le mot vertical, resp. pour lettre vertical
             results = placeWordOnGrid(grid, mmax, (rr, cc), direction == 'h')
 
-            for pos in results:
+            for pos in results: # met a jour la file
                 toVisit.insert(0, pos)
             
-            for lett in mmax:
+            for lett in mmax: # enleve les lettres qu'on vien de traiter de ce que nous devons encore traiter
                 lettersLst.remove(lett)
 
             toVisit.insert(0, (r,c))
+
             print(cleanGridScreen(grid))
             
 
