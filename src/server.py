@@ -1,6 +1,8 @@
 import flask as fl
 import os, sys
 import argparse as argp
+from bs4 import BeautifulSoup
+import requests
 import flask_socketio as flio
 from Classes import *
 #from lasses import *
