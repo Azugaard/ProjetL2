@@ -40,22 +40,42 @@ def inputAvecTimeout(queue: mp.Queue):
     queue.put(tent)
 
 @sio.on("connected")
-def onConnected(data):
-    global username, modeScrabble, scrabbleValeurs
+def onConnected(roomsDisponibles):
+    global username
+    nouvelleJeu = False
+    modeScrabble = False
+    tailleTirage = 5
 
-    if data["typeJeu"] not in ("MPL", ""):
-        print("Un jeu autre que Mot Plus Long est en cours. Ce jeu n'a pas une interface texte.")
-        sio.shutdown()
-        sys.exit()
-
-    #* ceci serais ideale a mettre dans "reussitInscription". Mais nous avons plus cette event. Donc je l'ai mis la
-    modeScrabble = data["modeScrabble"] # determine si on est en mode scrabble
-    scrabbleValeurs = data["scrabbleValeurs"] # recupere les valeurs que represente chaque lettre
     flush_input()
     while len(username) == 0:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
 
-    sio.emit("inscriptionClient", {"pseudo": username, "typeJeu": "MPL"})
+    if "MPL" not in roomsDisponibles:
+        print("Pas de parties a joindre. Votre inscription creera une nouvelle partie.")
+        nouvelleJeu = True
+    else:
+        reponse = ""
+        while reponse not in ("n", "r"):
+            reponse = input("Il y a des parties que vous pouvez rejoindre.\nSouhaitez vous (r)ejoindre une partie ou cree une (n)ouvelle partie? (n/r) ")
+        if reponse == "n": ## cas de "r" traiter automatiquement comme nouvelle jeu est initialise a False
+            nouvelleJeu = True
+            
+            reponse = ""
+            while not reponse.isdigit():
+                reponse = input("Veuillez entre la taille de tirage (minimum 5): ")
+            if reponse > 5:
+                tailleTirage = int(reponse)
+
+            reponse = ""        
+            while reponse not in ("n", "o"):
+                reponse = input("Souhaitez vous jouer en mode scrabble? (o/n)")
+            if reponse == "o":
+                modeScrabble = True
+        
+
+    sio.emit("inscriptionClient", {
+        "pseudo": username, "typeJeu": "MPL", "newGame": nouvelleJeu,
+        "modeScrabble": modeScrabble, "tailleTirage": tailleTirage})
 
 @sio.on("waitingRoomMain")#ici sera le premier joueur qui pourra lancer la partie
 def onWaitingRoomMain():
