@@ -2,8 +2,9 @@ import flask as fl
 import os, sys
 import argparse as argp
 import flask_socketio as flio
+import requests
+from bs4 import BeautifulSoup
 from Classes import *
-#from larousse_api import larousse
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
@@ -43,6 +44,15 @@ def OptiMotPage():
 def serveScriptOptiMot(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "opm/script/"), filepath)
 
+@app.route("/existeJoueur/<string:pseudo>")
+def existeJoueur(pseudo: str):
+    if gDict["objJeu"] is None:
+        return "false"
+    
+    cond = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
+    # si le pseudo du joueur existe parmis les joueurs connecté
+    return "true" if cond else "false"
+
 def commenceJeu(liste):
     global gDict
     gDict["objJeu"].genererLettres(liste)
@@ -81,7 +91,7 @@ def onInscriptionClient(data: dict):
     responseEchec = {"raison": "Impossible de joindre le jeu, "}
     finDuRaisonEchec = ""
     #TODO change this to be a flask route request
-    pseudoDejaPresent = pseudo.lower() in [joueur.getNom().lower() for joueur in gDict["objJeu"].getJoueurs()] # si ce pseudo est deja en jeu
+    pseudoDejaPresent = existeJoueur(pseudo) == "true"
 
     if OJ.getJeuEnCours():
         finDuRaisonEchec = "un partie est deja en cours"
@@ -89,7 +99,7 @@ def onInscriptionClient(data: dict):
         finDuRaisonEchec = "un jeu different est en cours"
         responseEchec["autreJeu"] = True
     elif pseudoDejaPresent:
-        finDuRaisonEchec = "ce pseudo existe deja"
+        finDuRaisonEchec = f"le pseudo {pseudo} existe deja"
         responseEchec["pseudoPresent"] = True
     elif OJ.estPlein() and OJ.getNomDuJeu() != "MPL":
         finDuRaisonEchec = "le salon est plein"
@@ -162,6 +172,28 @@ def onReceptionTypeLettre(lettreType: str):
         print("* VOYELLES:", nbVoys,"*")
         print("* CONSONNES:", nbCons,"*")
         commenceJeu(lets)
+
+@socketio.on("getIndice")
+def getIndice(data):
+    timer=data["timeLeft"]
+    motIndice, ptsMotIndice = gDict["objJeu"].motMax()
+    vraiMot=motIndice.lower()
+    url = "https://fr.wikwik.org/"
+    url_complet = f"{url}{vraiMot}"
+    page = requests.get(url_complet)
+    soup = BeautifulSoup(page.content, "html.parser")
+    longueur=len(vraiMot)
+    premlettre=vraiMot[0]
+    nat=soup.find("a", class_="ex")
+    nature = nat.get_text(strip=True)
+    cara=nat.find_parent("li").get_text(strip=True)
+    caracteristique=cara.replace(nature, "").strip()
+    if timer==30:
+        flio.emit("affichageIndices", {"longueur": longueur})
+    if timer==20:
+        flio.emit("affichageIndices", {"caracteristique": caracteristique})
+    if timer==10:
+        flio.emit("affichageIndices", {"premlettre": premlettre})
 
 def trouverGagnant():
     global gDict

@@ -1,6 +1,11 @@
 let sio = io();
-let monpseudo = "";
 let jeuchoisis = "";
+
+// pour un alert a afficher au echec d'inscription
+let urlQueryString = new URLSearchParams(window.location.search);
+if (urlQueryString.has("echecMsg")) {
+    alert(urlQueryString.get("echecMsg"));
+}
 
 sio.on("connected",data => {
     // permet de se connecter au serveur et voir si il y a deja un jeu en cours
@@ -13,12 +18,12 @@ sio.on("connected",data => {
             }
         }
     }
-    pseudo.style.visibility = "visible";
-})
+    inputPseudo.style.visibility = "visible";
+});
 
 function jouer(jeu){
-    if (!document.getElementById("pseudo").value == ""){
-        pseudo = document.getElementById("pseudo").value;
+    let pseudo = document.getElementById("inputPseudo").value;
+    if (pseudo != "") {
         jeuchoisis = jeu;
         //! need to make server route to check if username is valid (doesn't already exist) (use fetch())
         //! if it isn't valid, show on web client somewhere that it must be changed
@@ -32,8 +37,8 @@ function jouer(jeu){
     }
 }
 
-sio.on("echecInscription",data =>{
+sio.on("echecInscription",data => {
     document.getElementById("info").style.visibility = "visible";
-        document.getElementById("info").innerText = data["raison"];
+    document.getElementById("info").innerText = data["raison"];
 })
 

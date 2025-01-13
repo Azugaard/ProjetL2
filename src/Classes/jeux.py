@@ -216,7 +216,7 @@ class PlusLongMot(Jeu):
 
         @param (set[str]) wordList: l'ensemble de mots parmis lequels on va chercher le maximum
                                     Par default c'est notre dictionnaire Jeu.dictionnaire
-        @param (list[str]) lettresPermis: liste (ou autre type iterable) de characteres contenant
+        @param (list[str]) lettresPermis: de characteres contenant
                                           les occurences de lettres dont chaque mot dans wordList
                                           n'a pas le droit de depasser
         @returns (tuple[str,int]) le mot dans wordList qui a la plus grand valeur, et son valeur
