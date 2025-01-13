@@ -11,7 +11,7 @@ socketio = flio.SocketIO(app)
 
 global gDict
 gDict = {
-    "objJeu": None, "typesLettres":[],
+    "objJeu": None, 
     "posJoueur":0, "timerPartie": 40,
     "joueursMax": 2, "tailleTirage":10,
     "modeScrabble": False, 
@@ -55,7 +55,7 @@ def existeJoueur(pseudo: str):
 
 def commenceJeu(liste):
     global gDict
-    gDict["objJeu"].genererLettres(liste)
+    gDict["objJeu"].genererLettres()
     socketio.emit("lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
 
 @socketio.on("connect")
@@ -157,8 +157,8 @@ def onReceptionTypeLettre(lettreType: str):
     """Choix du joueur de soit un voyelle soit un consonne"""
     global gDict
     if lettreType != "":
-        gDict["typesLettres"].append(lettreType) # on log leur choix
-    lets = gDict["typesLettres"]
+        gDict["objJeu"].ajoutTypeLettre(lettreType) # on log leur choix
+    lets = gDict["objJeu"].getTypesLettres()
     nbVoys = lets.count("v") # nombre de voyelles 
     nbCons = lets.count("c") # nombre de consonnes 
     # si il y a toujours pas eu tout les choix
@@ -215,7 +215,6 @@ def trouverGagnant():
     defMotOpt="n'est plus disponible à cause du temps de recherche parfois un peu trop long"
     print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({ptsMotOpt}pts)\033[0m *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
-    gDict["typesLettres"] = [] 
     gDict["posJoueur"] = 0
 
     socketio.emit("gagnantsFinJeu", {"gagnants" : gagnants,
@@ -424,16 +423,15 @@ def onSortie(sid):
 
         # si la partie n'a pas encore commencé
         if OJ.getNumJoueurs() == 0:
-            gDict["typesLettres"] = []
             OJ.resetJeu()
         elif OJ.getJeuEnCours():
             # tout les choix lettres fait => le compteur a commencé pour les clients
-            if OJ.numTentatives() == OJ.getNumJoueurs() and len(gDict["typesLettres"]) == OJ.getLettresMax()-2:
+            if OJ.numTentatives() == OJ.getNumJoueurs() and len(OJ.getTypesLettres()) == OJ.getLettresMax()-2:
                 print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
                 trouverGagnant()
 
             # si c'etait a ce joueur de choisir un type de lettre
-            if posJoueurSortant == ((gDict["posJoueur"]-1) % (OJ.getNumJoueurs()+1)) and len(gDict["typesLettres"]) < OJ.getLettresMax()-2: 
+            if posJoueurSortant == ((gDict["posJoueur"]-1) % (OJ.getNumJoueurs()+1)) and len(OJ.getTypesLettres()) < OJ.getLettresMax()-2: 
                 # update la position du joueur a choisir un lettre
                 print(posJoueurSortant)
                 print(gDict["posJoueur"])

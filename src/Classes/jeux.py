@@ -146,6 +146,7 @@ class PlusLongMot(Jeu):
         super().__init__("MPL", joueursMax)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
+        self._typesLettres = [] # liste des types de lettres a que les joueurs vont choisir (consonnes et voyelles)
         self._numLettresMax = lettresMax
         self.modeScrabble = scrabble #! is public
 
@@ -175,6 +176,7 @@ class PlusLongMot(Jeu):
         # self._joueurs = [] # _joueurs privé à Jeu
         for joueur in self.getJoueurs(): # vider tout les joueurs
             self.enleveJoueur(joueur.getSocketId())
+        self._typesLettres = []
         self.setJeuEnCours(False)
 
     def piocheLettre(self, typelettre: str) -> str:
@@ -196,14 +198,14 @@ class PlusLongMot(Jeu):
             c2=random.choice([lettre for lettre in self.ALPHABET if lettre in consonne])
             return c2
 
-    def genererLettres(self, typesLettres: list[str]):
-        """A partire d'un liste de strings 'v' et 'c', choisit un nombre de voyelles et consonnes correspondants"""
+    def genererLettres(self):
+        """Genere les lettres de tirage pour la partie des joueurs"""
         lettres=""
         # il faut 2 voyelles minimum d'apres nouveaux specifications
         lettres += self.piocheLettre("v")
         lettres += self.piocheLettre("v")
-        for i in range(len(typesLettres)):
-            lettres += self.piocheLettre(typesLettres[i])
+        for i in range(len(self._typesLettres)):
+            lettres += self.piocheLettre(self._typesLettres[i])
         
         self._lettres = lettres
 
@@ -262,6 +264,15 @@ class PlusLongMot(Jeu):
     def setLettresMax(self, limit: int):
         """Changer la longeur max d'un mot"""
         self._numLettresMax = limit
+    
+    def ajoutTypeLettre(self, val: str):
+        """Ajoute d'un type de lettre pour le tirage"""
+        self._typesLettres.append(val)
+    
+    def getTypesLettres(self) -> list[str]:
+        """Renvoi les types de lettres pour le tirage"""
+        return self._typesLettres.copy()
+
     
     def getLettresMax(self) -> int:
         """Renvoi la longeur max d'un mot"""
