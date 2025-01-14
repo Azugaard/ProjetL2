@@ -338,7 +338,7 @@ class OptiMot(Jeu):
 
         for joueur in self.getJoueurs(): # distribution des cartes au joueurs
             for _ in range(10):
-                joueur.ajouteCarte(self.piocherCarte(mettreEnMain=False))
+                joueur.ajouteEnMain(self.piocherCarte(mettreEnMain=False))
 
     def resetJeu(self):
         """
@@ -356,7 +356,7 @@ class OptiMot(Jeu):
         # recoupere les cartes des joueurs
         for joueur in self.getJoueurs():
             for carte in joueur.getMain():
-                joueur.enleveCarte(carte)
+                joueur.enleveDeMain(carte)
                 self.jeterDansDefausse(carte)
         
         self._numTour = 0
@@ -420,7 +420,7 @@ class OptiMot(Jeu):
         if len(lignesIncorrectes) == 0:
             #enlevement des cartes de joueur
             for c in cartesPosees:
-                joueur.enleveCarte(c)
+                joueur.enleveDeMain(c)
 
             
             lignesAvecCouvrant.sort(reverse=True) # car nous allons pop les lignes apres, donc on part du plus grand indice pour eviter index erreur
@@ -483,7 +483,7 @@ class OptiMot(Jeu):
                 # la main du dernier joueur devient celui du premier joueur
                 joueurs[-1].setMain(premierMain) 
             
-            self.jeterDansDefausse(joueur.enleveCarte(carte))
+            self.jeterDansDefausse(joueur.enleveDeMain(carte))
             # ajoute la carte action au liste de actions en cours
             self._actionsEnCours.append((carte, self._numTour))
 
@@ -515,7 +515,7 @@ class OptiMot(Jeu):
 
         # la carte pioché est placé dans la main du joueur
         if mettreEnMain:
-            self.getJoueurN(self._numTour).ajouteCarte(carte)
+            self.getJoueurN(self._numTour).ajouteEnMain(carte)
         
         return carte
     
@@ -546,7 +546,7 @@ class OptiMot(Jeu):
         
         nouvCartes = []
         for carte in aJeter:
-            self.jeterDansDefausse(joueur.enleveCarte(carte))
+            self.jeterDansDefausse(joueur.enleveDeMain(carte))
             nouvCartes.append(self.piocherCarte())
         nouvCartes.append(self.piocherCarte())
 
@@ -654,9 +654,9 @@ if __name__ == "__main__":
     c3: Carte = CarteLettre("c")
     cA: Carte = CarteAction(TypeAction.ECHANGER)
     cA2: Carte = CarteAction(TypeAction.MOINS4)
-    j1.ajouteCarte(cA)
-    j1.ajouteCarte(c1)
-    j1.ajouteCarte(c2)
+    j1.ajouteEnMain(cA)
+    j1.ajouteEnMain(c1)
+    j1.ajouteEnMain(c2)
     print("main j1:", *list(map(str, j1.getMain())))
     # OM.jeterCartes([c1, c3])
     # print("main j1:", *list(map(str, j1.getMain())))

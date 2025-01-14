@@ -6,30 +6,38 @@ class Joueur {
     __
     + <<create>> Joueur(nom: str, socketId: str)
     + aEnMain(carte: Carte): bool
-    + ajouteCarte(carte: Carte)
-    + enleveCarte(carte: Carte): (Carte|None)
+    + ajouteEnMain(element: any)
+    + enleveDeMain(element: any): (any|None)
     ..Setters..
-    + setMain(cartes: list[Carte])
+    + setMain(cartes: list[any])
     ..Getters..
     + getNom(): str
     + getSocketId(): str
-    + getMain(): list[Carte]
+    + getMain(): list[any]
     + __str__(): str
 }
 note left of Joueur::enleveCarte
-    Si la carte est dans la main du joueur:
-        on l'enleve de sa main et on renvoie la 
-        carte.
+    Si la l'element n'est dans la main du joueur:
+        on l'enleve de sa main et on renvoie
+        l'element.
     Sinon:
         On renvoi None
 end note
 note left of Joueur::setMain
     Remplace la main du par la liste
-    de cartes donnees
+    de elements donnees
 end note
 note left of Joueur::__str__()
     de la forme: pseudo: (valeur de carte, ...)
 end note
+
+class JoueurOptiMot extends Joueur {
+    __
+    <<create>> JoueurOptiMot(nom: str, socketId: str)
+    + ajouteEnMain(carte: Carte) {redefines Joueur::ajouteEnMain}
+    + enleveDeMain(carte: Carte): (Carte|None) {redefines Joueur::enleveDeMain}
+}
+
 
 abstract class Jeu {
     - nomDujeu: str
