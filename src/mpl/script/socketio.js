@@ -46,13 +46,17 @@ function clearContainers(){
         mots.removeChild(document.getElementById("timer"));
 }
 
-function rejouer(){
-    clearContainers();
-    sio.emit("rejouerMPL", pseudo);
-    document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
-    document.getElementById("rejouerJeu").style.visibility = "hidden";
-    document.getElementById("lancerPartie").style.visibility = "hidden";
-    document.getElementById("displayNumJoueurs").style.visibility = "hidden";
+// function rejouer(){
+    // clearContainers();
+    // sio.emit("rejouerMPL", pseudo);
+    // document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
+    // document.getElementById("rejouerJeu").style.visibility = "hidden";
+    // document.getElementById("lancerPartie").style.visibility = "hidden";
+    // document.getElementById("displayNumJoueurs").style.visibility = "hidden";
+// }
+
+function retour() {
+    window.location.assign(`/?pseudo=${pseudo}`) 
 }
 
 function tempsEcoule(){
@@ -104,7 +108,7 @@ sio.on("echecInscription", (rep) => {
 });
 
 
-sio.on("waitingRoomMain",()=> {
+sio.on("waitingRoomMain",() => {
     droit=true;
     console.log(droit);
     document.getElementById("lancerPartie").style.visibility = "visible";
@@ -116,12 +120,17 @@ sio.on("updateNumJoueurs", (nJoueurs) => {
     document.getElementById("numJoueurs").textContent = nJoueurs;
 })
 
-sio.on("waitingRoomAnnexe",()=> {
+sio.on("waitingRoomAnnexe",() => {
     document.getElementById("lancerPartie").style.visibility = "hidden";
     document.getElementById("displayNumJoueurs").style.visibility = "hidden";
     document.getElementById("envoyermot").style.visibility = "hidden";
     document.getElementById("rejouerJeu").style.visibility = "hidden";
 });
+
+sio.on("scrabble", (valeurs) => {
+    scrabbleValeurs = valeurs
+})
+
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
 // et que nous les affichons sous forme de carte.
 sio.on("lettresTirage",data =>{
@@ -135,7 +144,7 @@ sio.on("lettresTirage",data =>{
     for (let d of lettresMot){
         liste.push(d);
         let classesCarte;
-        if (modeScrabble) {
+        if (scrabbleValeurs != {}) {
             // formate les cartes pour le mode scrabble
             cartes.innerHTML += templateCarteP(nbLettres, d, scrabbleValeurs[d]);
         } else {

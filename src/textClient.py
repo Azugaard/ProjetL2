@@ -62,9 +62,9 @@ def onConnected(roomsDisponibles):
             
             reponse = ""
             while not reponse.isdigit():
-                reponse = input("Veuillez entre la taille de tirage (minimum 5): ")
+                reponse = int(input("Veuillez entre la taille de tirage (minimum 5): "))
             if reponse > 5:
-                tailleTirage = int(reponse)
+                tailleTirage = reponse
 
             reponse = ""        
             while reponse not in ("n", "o"):
@@ -101,12 +101,19 @@ def onWaitingRoomAnnexe():
 def onEchecInscription(data):
     global modeScrabble, scrabbleValeurs, username
     print(data["raison"])
+
+    #!! enleve comme c'est traiter autrement maintenant (son propre room)
     if "pseudoPresent" in data and data["pseudoPresent"]:
         username = "" # enleve le pseudo saisit
         onConnected({"typeJeu": "MPL", "modeScrabble": modeScrabble, "scrabbleValeurs": scrabbleValeurs}) # fait re-saisir au joueur leur pseudo
     else:
         sio.shutdown()
         sys.exit()
+
+@sio.on("scrabble")
+def onScrabble(valeursScrabble):
+    modeScrabble = True
+    scrabbleValeurs = valeursScrabble
 
 @sio.on("choisirTypeLettre")
 def onChoisirTypeLettre(data):
