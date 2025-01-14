@@ -12,16 +12,16 @@ class Banana(Jeu, ABC):
     def __init__(self, joueursMax: int = 8):
         super().__init__("BANANA", joueursMax)
 
-    def piocheCafe(self, socketId : str, tuileAEchanger: str)-> list[any]:
-        à mettre dans la classe bananecafe
-        main=self.getJoueurFromSockID(socketId).getMain()
-        main.pop(tuileAEchanger)
-        nvlettre=""
-        for i in range(3):
-            nvlettre=random.choice(self.REGIME)
-            main.append(nvlettre)
-            self.REGIME.remove(nvlettre)
-        return main
+    # def piocheCafe(self, socketId : str, tuileAEchanger: str)-> list[any]:
+    #     à mettre dans la classe bananecafe
+    #     main=self.getJoueurFromSockID(socketId).getMain()
+    #     main.pop(tuileAEchanger)
+    #     nvlettre=""
+    #     for i in range(3):
+    #         nvlettre=random.choice(self.REGIME)
+    #         main.append(nvlettre)
+    #         self.REGIME.remove(nvlettre)
+    #     return main
 
     # def piocheSolitaire(self, socketid : str)
     #     à mettre dans la classe banane solitaire direcetement
@@ -43,8 +43,7 @@ class Banana(Jeu, ABC):
             if not(elem.motEstValide()):
                 return False
             out+=elem
-        tri=''.join(sorted(out))
-        if tri!=self.getJoueurFromSockId(socketId).getMain():
+        if sorted(out)!=sorted(self.getJoueurFromSockId(socketId).getMain()):
             return False
         return True 
 
@@ -56,6 +55,7 @@ class Banana(Jeu, ABC):
                     lettre=random.choice(self.REGIME)
                     self.REGIME.remove(lettre)
                     elem.getMain().append(lettre)
+                    
         elif len(self.getJoueurs())>=5 and len(self.getJoueurs())<=6:
             for i in range(15):
                 for elem in self.getJoueurs():
@@ -69,7 +69,7 @@ class Banana(Jeu, ABC):
                     self.REGIME.remove(lettre)
                     elem.getMain().append(lettre)
 
-    def recupLettres(self, socketId : any) -> list[str]:
+    def getLettresJoueurs(self, socketId : any) -> list[str]:
         if socketId!=None:
             return self.getJoueurFromSockId(socketId).getMain()
         else :
