@@ -7,10 +7,13 @@ from Classes.cartes import *
 from Classes.jeux import *
 
 class Banana(Jeu, ABC):
-    REGIME = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
+    
 
-    def __init__(self, joueursMax: int = 8):
+    def __init__(self, tailleTirage, joueursMax: int = 8):
         super().__init__("BANANA", joueursMax)
+        self._regime = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
+        self._tailleTirage = tailleTirage
+
 
     def resetRegime(self):
            self._REGIME = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
@@ -28,15 +31,36 @@ class Banana(Jeu, ABC):
             return False
         return True 
 
-    def getLettresJoueurs(self, socketId : any) -> list[str]:
+    def distribuerLettres(self):
+        #verif le nb de joueurs et puis apres distribue a chaque joueur son nb de lettres
+        if len(self.getJoueurs())>=2 and len(self.getJoueurs())<=4:
+            for elem in self.getJoueurs():
+                lettres=""
+                for i in range(21):
+                    lettres+=random.choice(self.REGIME)
+                elem.setMain(lettres)
+        elif len(self.getJoueurs())>=5 and len(self.getJoueurs())<=6:
+            for elem in self.getJoueurs():
+                lettres=""
+                for i in range(15):
+                    lettres+=random.choice(self.REGIME)
+                elem.setMain(lettres)
+        elif len(self.getJoueurs())>=7 and len(self.getJoueurs())<=8:
+            for elem in self.getJoueurs():
+                lettres=""
+                for i in range(11):
+                    lettres+=random.choice(self.REGIME)
+                elem.setMain(lettres)
+
+    def getLettresJoueur(self, socketId : any) -> list[str]:
         if socketId!=None:
-            return self.getJoueurFromSockId(socketId).getMain()
+            return self.getJoueurFromSockId().getMain()
         else :
             list=[]
             for elem in self.getJoueurs():
                 list.append(elem.getMain())
             return list
-
+        
     # def setLettresJoueursCafe(self):
     #     #version pour banane cafe
     #     if len(self.getJoueurs())>=2 and len(self.getJoueurs())<=4:

@@ -5,6 +5,7 @@ from bs4 import BeautifulSoup
 import requests
 import flask_socketio as flio
 from Classes import *
+from Classes import Banana
 
 #from lasses import *
 
@@ -199,7 +200,14 @@ def onInscriptionClient(data: dict):
             flio.emit("waitingRoomAnnexe")
             socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=rooms[roomAct]["leaderJeu"])
     
-    elif OJ.estPlein(): # cas de OptiMot
+    elif OJ.estPlein() and OJ.getNomDuJeu() == "Banana":
+        OJ.distribuerLettres()
+        for j in OJ.getJoueurs:
+            flio.emit("envoieCartes",{"cartes" : list(map(str,j.getMain()))}, to = j.getSocketId())
+
+
+    
+    elif OJ.estPlein() and OJ.getNomDuJeu() == "OptiMot": # cas de OptiMot
         OJ.distribuerCartes()
         plateau = OJ.getPlateau()
         socketio.emit("nouvPlateau", plateau, to=roomAct)
