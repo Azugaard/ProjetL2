@@ -7,11 +7,11 @@ from Classes.cartes import *
 from Classes.jeux import *
 
 class Banana(Jeu, ABC):
-    REGIME = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
     
 
-    def __init__(self, tailleTirage, joueursMax: int = 8,):
+    def __init__(self, tailleTirage, joueursMax: int = 8):
         super().__init__("BANANA", joueursMax)
+        self._regime = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
         self._tailleTirage = tailleTirage
 
 
@@ -39,10 +39,14 @@ class Banana(Jeu, ABC):
             return False
         return True 
 
-    def distribuerLettres(self, estBananaCafe):
-        #verif le nb de joueurs et puis apres distribue a chaque joueur son nb de lettres
-        if estBananaCafe:
-            if len(self.getJoueurs())>=2 and len(self.getJoueurs())<=4:
+    def distribuerLettres(self):
+            lettres = ""
+            for i in range(self._tailleTirage):
+                lettres += self._regime.pop(random.choice(len(self._regime)))
+            for joueur in self.getJoueurs():
+                joueur.setMain(lettres)
+        #tout ca commmenter car devra etre une surcharge de la methode specifique a banana cafe
+            """if len(self.getJoueurs())>=2 and len(self.getJoueurs())<=4:
                 for elem in self.getJoueurs():
                     lettres=""
                     for i in range(21):
@@ -59,11 +63,9 @@ class Banana(Jeu, ABC):
                     lettres=""
                     for i in range(11):
                         lettres+=random.choice(self.REGIME)
-                    elem.setMain(lettres)
-        else:
-            lettres = ""
-            for i in range(self._tailleTirage):
-                lettres += random.choice(self._REGIME)
+                    elem.setMain(lettres)"""
+    
+        
 
     def getLettresJoueur(self, socketId : any) -> list[str]:
         if socketId!=None:
