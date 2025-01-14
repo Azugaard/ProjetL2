@@ -4,12 +4,15 @@ class Banana(Jeu, ABC):
     def __init__(self, joueursMax: int = 8):
         super().__init__("BANANA", joueursMax)
 
-    def piocheCafe(self, socketId : str)-> list[any]:
-        main=self.getJoueurFromSockID.getMain()
-        if param=="cafe":
-
-        main+=
-        return main
+    # def piocheCafe(self, socketId : str, tuileAEchanger: str)-> list[any]:
+    #     à mettre dans la classe bananecafe
+    #     main=self.getJoueurFromSockID.getMain()
+    #     main.pop(tuileAEchanger)
+    #     nvlettres=""
+    #     for i in range(3):
+    #         nvlettres+=random.choice(self.REGIME)
+    #     main+=nvlettres
+    #     return main
 
     def motEstValide(self, mot: str) -> bool:
         return (mot in Jeu.dictionnaire)
