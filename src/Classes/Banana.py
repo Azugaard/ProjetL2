@@ -12,16 +12,28 @@ class Banana(Jeu, ABC):
     def __init__(self, joueursMax: int = 8):
         super().__init__("BANANA", joueursMax)
 
-    # def piocheCafe(self, socketId : str, tuileAEchanger: str)-> list[any]:
-    #     à mettre dans la classe bananecafe
-    #     main=self.getJoueurFromSockID.getMain()
-    #     main.pop(tuileAEchanger)
-    #     nvlettres=""
-    #     for i in range(3):
-    #         nvlettres+=random.choice(self.REGIME)
-    #     main+=nvlettres
-    #     return main
+    def piocheCafe(self, socketId : str, tuileAEchanger: str)-> list[any]:
+        à mettre dans la classe bananecafe
+        main=self.getJoueurFromSockID(socketId).getMain()
+        main.pop(tuileAEchanger)
+        nvlettre=""
+        for i in range(3):
+            nvlettre=random.choice(self.REGIME)
+            main.append(nvlettre)
+            self.REGIME.remove(nvlettre)
+        return main
 
+    # def piocheSolitaire(self, socketid : str)
+    #     à mettre dans la classe banane solitaire direcetement
+    #     nvmain=self.getJoueurFromSockID(socketId).getMain()
+    #     s=random.choice(self.REGIME)
+    #     nvmain.append(s)
+    #     self.REGIME.remove(s)
+    #     return nvmain
+
+    def resetRegime(self):
+           self._REGIME = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
+    
     def motEstValide(self, mot: str) -> bool:
         return (mot in Jeu.dictionnaire)
 
@@ -32,34 +44,34 @@ class Banana(Jeu, ABC):
                 return False
             out+=elem
         tri=''.join(sorted(out))
-        if tri!=self.getJoueurFromSockId().getMain():
+        if tri!=self.getJoueurFromSockId(socketId).getMain():
             return False
         return True 
 
     def distribuerLettres(self):
         #verif le nb de joueurs et puis apres distribue a chaque joueur son nb de lettres
         if len(self.getJoueurs())>=2 and len(self.getJoueurs())<=4:
-            for elem in self.getJoueurs():
-                lettres=""
-                for i in range(21):
-                    lettres+=random.choice(self.REGIME)
-                elem.setMain(lettres)
+            for i in range(21):
+                for elem in self.getJoueurs():
+                    lettre=random.choice(self.REGIME)
+                    self.REGIME.remove(lettre)
+                    elem.getMain().append(lettre)
         elif len(self.getJoueurs())>=5 and len(self.getJoueurs())<=6:
-            for elem in self.getJoueurs():
-                lettres=""
-                for i in range(15):
-                    lettres+=random.choice(self.REGIME)
-                elem.setMain(lettres)
+            for i in range(15):
+                for elem in self.getJoueurs():
+                    lettre=random.choice(self.REGIME)
+                    self.REGIME.remove(lettre)
+                    elem.getMain().append(lettre)
         elif len(self.getJoueurs())>=7 and len(self.getJoueurs())<=8:
-            for elem in self.getJoueurs():
-                lettres=""
-                for i in range(11):
-                    lettres+=random.choice(self.REGIME)
-                elem.setMain(lettres)
+            for i in range(11):
+                for elem in self.getJoueurs():
+                    lettre=random.choice(self.REGIME)
+                    self.REGIME.remove(lettre)
+                    elem.getMain().append(lettre)
 
     def recupLettres(self, socketId : any) -> list[str]:
         if socketId!=None:
-            return self.getJoueurFromSockId().getMain()
+            return self.getJoueurFromSockId(socketId).getMain()
         else :
             list=[]
             for elem in self.getJoueurs():
@@ -86,4 +98,4 @@ class Banana(Jeu, ABC):
     #     self._lettres = ""
     #     self._typesLettres = [] # liste des types de lettres a que les joueurs vont choisir (consonnes et voyelles)
     #     self._numLettresMax = lettresMax
-    #     # self.modeScrabble = scrabble #! is public
+    #     # self.modeScrabble = scrabble #! is public.choice(self.REGIME))
