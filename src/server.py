@@ -15,7 +15,8 @@ gDict = {
     "objJeu": None, 
     "posJoueur":0, "timerPartie": 40,
     "joueursMax": 2, "tailleTirage":10,
-    "modeScrabble": False, 
+    "modeScrabble": False,
+    "indices": {}, 
     "leaderJeu": "" # SocketID d'un joueur
 }
 
@@ -57,7 +58,9 @@ def existeJoueur(pseudo: str):
 def commenceJeu(liste):
     global gDict
     gDict["objJeu"].genererLettres()
+    gDict["objJeu"].motMax()
     socketio.emit("lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
+    gDict["indices"]=genereIndice()
 
 @socketio.on("connect")
 def onConnect():
@@ -174,9 +177,7 @@ def onReceptionTypeLettre(lettreType: str):
         print("* CONSONNES:", nbCons,"*")
         commenceJeu(lets)
 
-@socketio.on("getIndice")
-def getIndice(data):
-    timer=data["timeLeft"]
+def genereIndice():
     motIndice, ptsMotIndice = gDict["objJeu"].motMax()
     vraiMot=motIndice.lower()
     url = "https://fr.wikwik.org/"
@@ -189,12 +190,14 @@ def getIndice(data):
     nature = nat.get_text(strip=True)
     cara=nat.find_parent("li").get_text(strip=True)
     caracteristique=cara.replace(nature, "").strip()
-    if timer==30:
-        flio.emit("affichageIndices", {"longueur": longueur})
-    if timer==20:
-        flio.emit("affichageIndices", {"caracteristique": caracteristique})
-    if timer==10:
-        flio.emit("affichageIndices", {"premlettre": premlettre})
+    indices={"1" : longueur, "2" : caracteristique, "3" : premlettre}
+    print(indices)
+    return indices
+    
+@socketio.on("getIndice")
+def getIndice(data):
+    chiffre=data["chiffre"]
+    flio.emit("affichageIndices", gDict["indices"])
 
 def trouverGagnant():
     global gDict

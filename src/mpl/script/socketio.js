@@ -30,8 +30,14 @@ function updateTimer(){
         timer.innerHTML = `${timeLeft}”`;
         timeLeft--;
         timeout = setTimeout(updateTimer, 1000);// C'est cette ligne qui permet que la fonction soit rappelé a chaque seconde
-        if(timeLeft==Math.floor(timermax*(3/4)) || timeLeft==Math.floor(timermax*(2/4)) || timeLeft==Math.floor(timermax*(1/4))){
-            sio.emit("getIndice", {"timeLeft": timeLeft});
+        if(timeLeft==Math.floor(timermax*(3/4))){
+            sio.emit("getIndice", {"chiffre": 1});
+        }
+        if(timeLeft==Math.floor(timermax*(1/2))){
+            sio.emit("getIndice", {"chiffre": 2});
+        }
+        if(timeLeft==Math.floor(timermax*(1/4))){
+            sio.emit("getIndice", {"chiffre": 3});
         }
     } else {
         tempsEcoule();
@@ -158,18 +164,21 @@ sio.on("lettresTirage",data =>{
 
 sio.on("affichageIndices", data =>{
     //flio.emit("affichageIndices", {"longueur": longueur,"nature": nature,"caracteristique": caracteristique,"premlettre": premlettre})
-    if(timeLeft==Math.floor(timermax*(3/4))){
-        let long = data["longueur"];
+    if(timeLeft == Math.floor(timermax*(3/4))){
+        let long = data["1"];
+        console.log(long)
         points.innerHTML = `Premier indice ! Voici le nombre de lettres du mot optimal à trouver : ${long}`;
         gagnant.innerHTML = ""
         opti.innerHTML = ""
     }
-    if(timeLeft==Math.floor(timermax*(2/4))){
-        let carac = data["caracteristique"];
+    if(timeLeft == Math.floor(timermax*(2/4))){
+        let carac = data["2"];
+        console.log(carac)
         gagnant.innerHTML = `Deuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${carac}`;
     }
-    if(timeLeft==Math.floor(timermax*(1/4))){
-        let pl = data["premlettre"];
+    if(timeLeft == Math.floor(timermax*(1/4))){
+        let pl = data["3"];
+        console.log(pl)
         opti.innerHTML = `Dernier indice ! Voici la première lettre du mot optimal à trouver : ${pl}`;
     }
 });
