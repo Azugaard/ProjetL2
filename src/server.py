@@ -5,6 +5,7 @@ from bs4 import BeautifulSoup
 import requests
 import flask_socketio as flio
 from Classes import *
+
 #from lasses import *
 
 app = fl.Flask(__name__)
@@ -86,9 +87,11 @@ def onInscriptionClient(data: dict):
         if typeJeu == "MPL":
             OJ = PlusLongMot(gDict["joueursMax"], gDict["tailleTirage"], gDict["modeScrabble"]) 
             gDict["objJeu"] = OJ
-        else: # if type == "OptiMot"
+        elif type == "OptiMot" :
             OJ = OptiMot(gDict["joueursMax"])
             gDict["objJeu"] = OJ
+        else:
+            OJ = Banana(gDict["joueursMax"])
 
 
     #* traitement des echeques d'inscription

@@ -1,14 +1,27 @@
 let sio = io();
 
-let lettres = [];
-let composantes = [];
-let visitees = [];
+let modeDeJeu;
+
+sio.on("connected",data)
+
+function genererPlateau(){
+    const tailleGrille = 31;
+    const plateau = document.getElementById("plateau");
+    for (let ligne = -15; ligne <= 15; ligne++){
+        for (let colonne = -15; colonne <= 15; colonne++){
+            const cell = document.createElement("div");
+            cell.className = `w- h- l${ligne} ${colonne} l${ligne}-c${colonne} border-transparent bg-transparent`;
+            if (ligne == 0 && colonne == 0){
+                cell.className = `w- h- l${ligne} c${colonne} border-black bg-white`;
+            }
+            plateau.appendChild(cell)
+        }
+    }
+}
 
 
 function toTab(){
-    lettres = [];
-    composantes = [];
-    visitees = [];
+    let lettres = [];
     let lMin, cMin = 100;
     let lMax, cMax = -100
     for (cases of document.getElementById("plateau").children){
@@ -48,9 +61,11 @@ function toTab(){
         }
         lettres.push(lignetab);
     }
+    return lettres
 }
 
-function toComposante(lettres){
+function estConnexe(lettres){
+    let composantes = [];
     let i = 1;
     for (ligne of lettres){
         let ligneC = [];
@@ -64,9 +79,34 @@ function toComposante(lettres){
         }
         composantes.push(ligneC);
     }
+    let j = 0;
+    let k = 0;
+    let premiereLettreLigne = -200
+    let premierLettreColonne = -200
+    let composante;
+    while (j < composantes.length() && (premiereLettreLigne == premierLettreColonne == -200)){
+        k = 0;
+        while ((premiereLettreLigne == premierLettreColonne == -200) && k < composantes[j].length()){
+            if (composantes[j][k] != -1){
+                premiereLettreLigne = j;
+                premierLettreColonne = k;
+                composante = composantes[j][k];
+            }
+        }
+    }
+    composanteConnexe(premiereLettreLigne, premierLettreColonne , composantes, composante);
+    dejaVu = [];
+    for (let ligne of composantes){
+        for (let element of ligne){
+            if (!dejaVu.includes(element)){
+                dejaVu.push(element);
+            }
+        }
+    }
+    return dejaVu.length() <= 2;
 }
 
-function composanteConnexe(ligne, colonne, composante){
+function composanteConnexe(ligne, colonne, composantes, composante){
     if (visitees.includes(ligne,colonne) || composantes[ligne][colonne] == -1){
         return null;
     }
@@ -82,6 +122,8 @@ function composanteConnexe(ligne, colonne, composante){
     }
     return null;
 }
+
+
 
 function toMots(grille){
     let mots = [];
