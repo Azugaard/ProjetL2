@@ -39,9 +39,9 @@ def inputAvecTimeout(queue: mp.Queue):
     tent = stdin.readline()
     queue.put(tent)
 
-@sio.on("connected")
+@sio.on("roomsDispo")
 def onConnected(roomsDisponibles):
-    global username
+    global username, modeScrabble
     nouvelleJeu = False
     modeScrabble = False
     tailleTirage = 5
@@ -59,25 +59,27 @@ def onConnected(roomsDisponibles):
             reponse = input("Il y a des parties que vous pouvez rejoindre.\nSouhaitez vous (r)ejoindre une partie ou cree une (n)ouvelle partie? (n/r) ")
         if reponse == "n": ## cas de "r" traiter automatiquement comme nouvelle jeu est initialise a False
             nouvelleJeu = True
-            
-            reponse = ""
-            while not reponse.isdigit():
-                reponse = int(input("Veuillez entre la taille de tirage (minimum 5): "))
-            if reponse > 5:
-                tailleTirage = reponse
+    
+    if nouvelleJeu == True:
+        reponse = ""
+        while not reponse.isdigit():
+            reponse = input("Veuillez entre la taille de tirage (minimum 5): ")
+        reponse = int(reponse)
+        if reponse > 5:
+            tailleTirage = reponse
 
-            reponse = ""        
-            while reponse not in ("n", "o"):
-                reponse = input("Souhaitez vous jouer en mode scrabble? (o/n)")
-            if reponse == "o":
-                modeScrabble = True
+        reponse = ""        
+        while reponse not in ("n", "o"):
+            reponse = input("Souhaitez vous jouer en mode scrabble? (o/n)")
+        if reponse == "o":
+            modeScrabble = True
         
 
     sio.emit("inscriptionClient", {
         "pseudo": username, "typeJeu": "MPL", "newGame": nouvelleJeu,
         "modeScrabble": modeScrabble, "tailleTirage": tailleTirage})
 
-@sio.on("waitingRoomMain")#ici sera le premier joueur qui pourra lancer la partie
+@sio.on("waitingRoomMain") # ici sera le premier joueur qui pourra lancer la partie
 def onWaitingRoomMain():
     flush_input()
     commande=""
@@ -99,19 +101,19 @@ def onWaitingRoomAnnexe():
 # si le salon est plein, l'utilisateur peut quand meme regarder comme spectateur
 @sio.on("echecInscription")
 def onEchecInscription(data):
-    global modeScrabble, scrabbleValeurs, username
     print(data["raison"])
 
-    #!! enleve comme c'est traiter autrement maintenant (son propre room)
-    if "pseudoPresent" in data and data["pseudoPresent"]:
-        username = "" # enleve le pseudo saisit
-        onConnected({"typeJeu": "MPL", "modeScrabble": modeScrabble, "scrabbleValeurs": scrabbleValeurs}) # fait re-saisir au joueur leur pseudo
-    else:
-        sio.shutdown()
-        sys.exit()
+    # #!! enleve comme c'est traiter autrement maintenant (son propre room)
+    # if "pseudoPresent" in data and data["pseudoPresent"]:
+    #     username = "" # enleve le pseudo saisit
+    #     onConnected({"typeJeu": "MPL", "modeScrabble": modeScrabble, "scrabbleValeurs": scrabbleValeurs}) # fait re-saisir au joueur leur pseudo
+    # else:
+    #     sio.shutdown()
+    #     sys.exit()
 
 @sio.on("scrabble")
 def onScrabble(valeursScrabble):
+    global modeScrabble, scrabbleValeurs
     modeScrabble = True
     scrabbleValeurs = valeursScrabble
 
@@ -210,9 +212,6 @@ def onGagnantsFinjeu(data):
 
     print(f"\nUn mot optimale etait {data['motOpt']} ({data['ptsMotOpt']})")
     print("")
-
-    # if estSpectateur == True: 
-    #     return None
 
     flush_input()
     # demander si le jouer veut rejouer

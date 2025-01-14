@@ -103,8 +103,9 @@ sio.on("connected", (data) => {
     });
 });
 
+//* une nouvelle partie est creer pour le joueur
 sio.on("echecInscription", (rep) => {
-    window.location.assign(`/?echecMsg=${rep["raison"]}`);
+    window.location.assign(`/OptiMot?echecMsg=${rep["raison"]}&pseudo=${pseudo}&newGame=true&tailleTirage=10&scrabble=false`);
 });
 
 

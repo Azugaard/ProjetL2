@@ -6,7 +6,7 @@ from Classes import *
 #from larousse_api import larousse
 
 app = fl.Flask(__name__)
-socketio = flio.SocketIO(app)
+socketio = flio.SocketIO(app, always_connect=True)
 
 # global gDict
 # gDict = {
@@ -72,14 +72,8 @@ def commenceJeu(room):
     rooms[room]["objJeu"].genererLettres(rooms[room]["typesLettres"])
     socketio.emit("lettresTirage", { "lettres" : rooms[room]["objJeu"].getLettres(), "timer": timerMPL }, to=room)
 
-@socketio.on("connect")
-def onConnect():
+def getRoomsDispo():
     global rooms
-    print("* CONNECTION D'UN CLIENT *")
-    # on dit au client qu'il a reussi a se connecter
-    # flio.emit("connected", {"typeJeu":typeJeu, # typeJeu = "MPL" | "OptiMot" | ""
-    #                         "modeScrabble": gDict["modeScrabble"], # boolean si on veut etre en mode scrabble (que pour MPL)
-    #                         "scrabbleValeurs": PlusLongMot.POINTS_LETTRES})  # les valeurs pour chaque lettre du mode scrabble
     roomsDisponibles = {}
     for r in rooms.values():
         if not r["objJeu"].getJeuEnCours():
@@ -88,7 +82,16 @@ def onConnect():
                 roomsDisponibles[nomDuJeu] += 1
             else:
                 roomsDisponibles[nomDuJeu] = 1
-    flio.emit("connected", roomsDisponibles)
+    return roomsDisponibles
+
+@socketio.on("connect")
+def onConnect():
+    print("* CONNECTION D'UN CLIENT *")
+    # on dit au client qu'il a reussi a se connecter
+    # flio.emit("connected", {"typeJeu":typeJeu, # typeJeu = "MPL" | "OptiMot" | ""
+    #                         "modeScrabble": gDict["modeScrabble"], # boolean si on veut etre en mode scrabble (que pour MPL)
+    #                         "scrabbleValeurs": PlusLongMot.POINTS_LETTRES})  # les valeurs pour chaque lettre du mode scrabble
+    flio.emit("roomsDispo", getRoomsDispo())
 
 
 def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = False, joueursMax = 2):
@@ -143,9 +146,9 @@ def onInscriptionClient(data: dict):
             roomChoisie = roomsDisponibles.pop() 
             OJ = rooms[roomChoisie]["objJeu"]
             if OJ.ajouteJoueur(nouvJoueur):
-                flio.join_room(roomAct)
                 roomTrouvee = True
                 roomAct = roomChoisie
+                flio.join_room(roomAct)
                 break
         if roomsDisponibles == [] and not roomTrouvee:
             roomAct = nouveauJeu(typeJeu, nouvJoueur)
@@ -282,7 +285,6 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
     if motEstValide:
         pts = jeu.calcValeurMot(tentative) if jeu.modeScrabble else len(tentative)
         jeu.ajouteTentativeJoueur(pseudo, tentative)
-        # print(jeu.getPtsJoueurs())
         formatStr = "MOT VALIDE: {} Points!!"
         flio.emit("resultatTentativeMPL", {"message": formatStr.format(pts)})
     else:
@@ -291,8 +293,6 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
     
     print(f"* {pseudo} A TENTE \"{tentative}\": {'VALIDE' if motEstValide else 'INVALIDE'} *")
     # si tout le monde a envoye un mot, on peut determiner le(s) gagnant(s)
-    # print(jeu.numTentatives())
-    # print(jeu.getJoueursMax())
     if jeu.numTentatives() == jeu.getNumJoueurs():
         print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
         trouverGagnant(roomAct)
@@ -300,23 +300,12 @@ def onMotTentativeMPL(data): #* data est un dico de forme {user: str, tentative:
 @socketio.on("rejouerMPL")
 def onRejouerMPL(pseudo: str):
     global rooms
-    socketId = fl.request.sid
-    dicoRoom = rooms[getRoom(socketId)]
-    jeu = dicoRoom["objJeu"]
+    
+    for r in flio.rooms():
+        if r != fl.request.sid:
+            flio.leave_room(r) 
 
-
-    jeu.ajouteJoueur(Joueur(pseudo, socketId))
-    flio.emit("resultatTentativeMPL", {"message": "En attente des autres joueurs!"})
-
-    # recommence le system pour qu'un joueur commence le jeu
-    idMain = jeu.getJoueurN(0).getSocketId()
-    if socketId==idMain:
-        dicoRoom["leaderJeu"] = idMain
-        print("* UN JOUEUR EST L'HÔTE! *")
-        flio.emit("waitingRoomMain")
-    else :
-        print("* UN JOUEUR À REJOINT LA WAITING ROOM! *")
-        flio.emit("waitingRoomAnnexe")
+    flio.emit("roomsDispo", getRoomsDispo())
 
 #*##################################
 #*######## FIN PARTIE MLP ##########
