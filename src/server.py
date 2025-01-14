@@ -376,7 +376,7 @@ def partieFini(room, nbCartesAction = 0):
     finPartie = False
 
     # on initialize les resultats avec le score du premier a avoir fini
-    scoresJoueurs = {premierFini.getNom(): objJeu.getScoreJoueur(premierFiniID)}
+    scoresJoueurs = {premierFini.getNom(): objJeu.getScoreJoueur(premierFiniId)}
     for sockJoueur, score in scores.items():
         if sockJoueur != premierFiniId: # score deja enregistre
             continue
@@ -398,7 +398,7 @@ def partieFini(room, nbCartesAction = 0):
         # Traitement du cas de fin de partie
         if nouveauScore >= 50:
             finPartie = True
-        gDict["objJeu"].distribuerCartes(False)
+        objJeu.distribuerCartes(False)
         envoieTourProchain(room)
     return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
 
