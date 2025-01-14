@@ -8,9 +8,9 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
 } else {
     pseudo = uQS.get("pseudo");
 }
-let newGame = (uQS.has("newGame") ? uQS.get("newGame") : true);
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
 let tailleTirage = (uQS.has("tailleTirage") ? uQS.get("tailleTirage") : 10);
-let modeScrabble = (uQS.has("modeScrabble") ? uQS.get("modeScrabble") : false);
+let modeScrabble = (uQS.has("scrabble") ? uQS.get("scrabble") : false);
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
@@ -69,7 +69,7 @@ function clickDemarre(){
         document.getElementById("lancerPartie").style.visibility = "hidden";
         document.getElementById("displayNumJoueurs").style.visibility = "hidden";
         document.getElementById("envoyermot").style.visibility = "visible";
-        document.getElementById("rejouerJeu").style.visibility = "hidden";
+        document.getElementById("retourHub").style.visibility = "hidden";
         droit=false;
         sio.emit("demarrerPartie");
     }
@@ -87,21 +87,20 @@ function jouer(){
     sio.emit("motTentativeMPL",{"user":pseudo, "tentative":reponse});
 }
 
-sio.on("connected", (data) => {
-    // sauvegarde de si on est en mot scrabble + le sauvegarde des valeurs pour chaque lettre
-    modeScrabble = data["modeScrabble"];
-    scrabbleValeurs = data["scrabbleValeurs"]
+sio.on("connected", () => {
     document.getElementById("lancerPartie").style.visibility = "visible";
     document.getElementById("displayNumJoueurs").style.visibility = "visible";
-    // if (pseudo == ""){
-    //     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
-    // }
     sio.emit("inscriptionClient", {
         "pseudo": pseudo, "typeJeu": "MPL",
         "tailleTirage": tailleTirage, "modeScrabble": modeScrabble,
         "newGame": newGame
     });
 });
+
+sio.on("scrabble", (valeurs) => {
+    modeScrabble = true;
+    scrabbleValeurs = valeurs
+})
 
 //* une nouvelle partie est creer pour le joueur
 sio.on("echecInscription", (rep) => {
@@ -125,10 +124,11 @@ sio.on("waitingRoomAnnexe",() => {
     document.getElementById("lancerPartie").style.visibility = "hidden";
     document.getElementById("displayNumJoueurs").style.visibility = "hidden";
     document.getElementById("envoyermot").style.visibility = "hidden";
-    document.getElementById("rejouerJeu").style.visibility = "hidden";
+    document.getElementById("retourHub").style.visibility = "hidden";
 });
 
 sio.on("scrabble", (valeurs) => {
+    console.log(Object.keys(valeurs))
     scrabbleValeurs = valeurs
 })
 
@@ -137,7 +137,7 @@ sio.on("scrabble", (valeurs) => {
 sio.on("lettresTirage",data =>{
     // cacher la boutton rejouer et faire apparaitre le boutton envoyer une fois qu'on recoi les lettres
     document.getElementById("envoyermot").style.visibility = "visible";
-    document.getElementById("rejouerJeu").style.visibility = "hidden";
+    document.getElementById("retourHub").style.visibility = "hidden";
     let liste=[];
     let lettresMot = data["lettres"]; //LettreMot contiens sous forme de (liste/string<-)
     timeLeft = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
@@ -180,11 +180,6 @@ sio.on("resultatTentativeMPL", data =>{
 sio.on("gagnantsFinJeu", (data) =>{
     // console.log(data);
     let ptsMotOpt = data["ptsMotOpt"];
-    //let def= data["definition"];
-    //def = JSON.stringify(def);
-    //console.log(typeof def);
-    //def = def.split("1").pop();
-    //console.log(def);
     for (let d of data.motOpt){
         //! les valeurs pour chaque lettre de l'alphabet sont dans la map scrabbleValeurs
         let classesCarte 
@@ -211,8 +206,8 @@ sio.on("gagnantsFinJeu", (data) =>{
     }
     opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau`;
     //opti.innerHTML = ` la definition : ${def}`
-    rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
-    document.getElementById("rejouerJeu").style.visibility = "visible";
+    retourHub.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
+    document.getElementById("retourHub").style.visibility = "visible";
 });
 
 sio.on("choisirTypeLettre", (data) => {

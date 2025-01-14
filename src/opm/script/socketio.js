@@ -16,8 +16,8 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
     pseudo = uQS.get("pseudo");
 }
 
-let newGame = (uQS.has("newGame") ? uQS.get("newGame") : true);
-let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 8);
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
+let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
 
 //////* definitons partie responsive
 let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);

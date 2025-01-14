@@ -75,6 +75,7 @@ def commenceJeu(room):
 def getRoomsDispo():
     global rooms
     roomsDisponibles = {}
+    print("rooms", rooms)
     for r in rooms.values():
         if not r["objJeu"].getJeuEnCours():
             nomDuJeu = r["objJeu"].getNomDuJeu()
@@ -82,6 +83,7 @@ def getRoomsDispo():
                 roomsDisponibles[nomDuJeu] += 1
             else:
                 roomsDisponibles[nomDuJeu] = 1
+    print("**", roomsDisponibles, "**")
     return roomsDisponibles
 
 @socketio.on("connect")
@@ -91,6 +93,7 @@ def onConnect():
     # flio.emit("connected", {"typeJeu":typeJeu, # typeJeu = "MPL" | "OptiMot" | ""
     #                         "modeScrabble": gDict["modeScrabble"], # boolean si on veut etre en mode scrabble (que pour MPL)
     #                         "scrabbleValeurs": PlusLongMot.POINTS_LETTRES})  # les valeurs pour chaque lettre du mode scrabble
+    flio.emit("connected")
     flio.emit("roomsDispo", getRoomsDispo())
 
 
@@ -132,12 +135,14 @@ def onInscriptionClient(data: dict):
     nouvJoueur = Joueur(pseudo, socketId)
     typeJeu = data["typeJeu"]
 
-    if data["newGame"]:
+    if data["newGame"] == True or data["newGame"] == "true":
         print(f"* INITIATION D'UN NOUVEAU OBJET DE JEU {typeJeu} *")
         if typeJeu == "MPL":
-            roomAct = nouveauJeu("MPL", nouvJoueur, tailleTirage=data["tailleTirage"], modeScrabble=data["modeScrabble"])
+            print("ms:", data["modeScrabble"])
+            ms = (True if (data["modeScrabble"] == True or data["modeScrabble"] == "true") else False)
+            roomAct = nouveauJeu("MPL", nouvJoueur, tailleTirage=int(data["tailleTirage"]), modeScrabble=ms)
         else: # optimot
-            roomAct = nouveauJeu("OptiMot", nouvJoueur, joueursMax=data["joueursMax"])
+            roomAct = nouveauJeu("OptiMot", nouvJoueur, joueursMax=int(data["joueursMax"]))
         
     else:
         roomTrouvee = False
@@ -173,6 +178,7 @@ def onInscriptionClient(data: dict):
         #     return None
 
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT DANS {roomAct}*")
+    print(roomAct, " estPlein? ", OJ.estPlein(), " nbJoueurs? ", OJ.getNumJoueurs())
 
     if OJ.getNomDuJeu() == "MPL":
         if (data["newGame"] and data["modeScrabble"]) or (OJ.modeScrabble == True):
