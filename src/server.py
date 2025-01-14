@@ -1,20 +1,22 @@
 import flask as fl
 import os, sys
 import argparse as argp
-import flask_socketio as flio
-import requests
 from bs4 import BeautifulSoup
+import requests
+import flask_socketio as flio
 from Classes import *
+#from lasses import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app)
 
 global gDict
 gDict = {
-    "objJeu": None, "typesLettres":[],
+    "objJeu": None, 
     "posJoueur":0, "timerPartie": 40,
     "joueursMax": 2, "tailleTirage":10,
-    "modeScrabble": False, 
+    "modeScrabble": False,
+    "indices": {}, 
     "leaderJeu": "" # SocketID d'un joueur
 }
 
@@ -55,8 +57,10 @@ def existeJoueur(pseudo: str):
 
 def commenceJeu(liste):
     global gDict
-    gDict["objJeu"].genererLettres(liste)
+    gDict["objJeu"].genererLettres()
+    gDict["objJeu"].motMax()
     socketio.emit("lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
+    gDict["indices"]=genereIndice()
 
 @socketio.on("connect")
 def onConnect():
@@ -112,7 +116,10 @@ def onInscriptionClient(data: dict):
 
     socketId = fl.request.sid
     # cree un object Joueur pour ce client et l'ajout au liste des joueurs du jeu
-    nouvJoueur = Joueur(pseudo, socketId)
+    if OJ.getNomDuJeu() == "OptiMot":
+        nouvJoueur = JoueurOptiMot(pseudo, socketId)
+    else:
+        nouvJoueur = Joueur(pseudo, socketId)
     OJ.ajouteJoueur(nouvJoueur)
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT *")
 
@@ -157,8 +164,8 @@ def onReceptionTypeLettre(lettreType: str):
     """Choix du joueur de soit un voyelle soit un consonne"""
     global gDict
     if lettreType != "":
-        gDict["typesLettres"].append(lettreType) # on log leur choix
-    lets = gDict["typesLettres"]
+        gDict["objJeu"].ajoutTypeLettre(lettreType) # on log leur choix
+    lets = gDict["objJeu"].getTypesLettres()
     nbVoys = lets.count("v") # nombre de voyelles 
     nbCons = lets.count("c") # nombre de consonnes 
     # si il y a toujours pas eu tout les choix
@@ -173,9 +180,7 @@ def onReceptionTypeLettre(lettreType: str):
         print("* CONSONNES:", nbCons,"*")
         commenceJeu(lets)
 
-@socketio.on("getIndice")
-def getIndice(data):
-    timer=data["timeLeft"]
+def genereIndice():
     motIndice, ptsMotIndice = gDict["objJeu"].motMax()
     vraiMot=motIndice.lower()
     url = "https://fr.wikwik.org/"
@@ -188,12 +193,14 @@ def getIndice(data):
     nature = nat.get_text(strip=True)
     cara=nat.find_parent("li").get_text(strip=True)
     caracteristique=cara.replace(nature, "").strip()
-    if timer==30:
-        flio.emit("affichageIndices", {"longueur": longueur})
-    if timer==20:
-        flio.emit("affichageIndices", {"caracteristique": caracteristique})
-    if timer==10:
-        flio.emit("affichageIndices", {"premlettre": premlettre})
+    indices={"1" : longueur, "2" : caracteristique, "3" : premlettre}
+    print(indices)
+    return indices
+    
+@socketio.on("getIndice")
+def getIndice(data):
+    chiffre=data["chiffre"]
+    flio.emit("affichageIndices", gDict["indices"])
 
 def trouverGagnant():
     global gDict
@@ -215,7 +222,6 @@ def trouverGagnant():
     defMotOpt="n'est plus disponible à cause du temps de recherche parfois un peu trop long"
     print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({ptsMotOpt}pts)\033[0m *")
     gDict["objJeu"].resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
-    gDict["typesLettres"] = [] 
     gDict["posJoueur"] = 0
 
     socketio.emit("gagnantsFinJeu", {"gagnants" : gagnants,
@@ -278,28 +284,38 @@ def envoieTourProchain():
     socketio.emit("nouvPlateau", gDict["objJeu"].getPlateau()) # envoie le nouveau etat du plateau a tout les joueurs
     flio.emit("aToi", to=gDict["objJeu"].getJoueurN(nbTour).getSocketId()) # dit au joueur que c'est a lui de jouer
 
-def partieFini(nbCartesAction = 0):
-    scores = gDict['objJeu'].getScoresJoueurs()
-    premierFini = gDict['objJeu'].getJoueurEnCours()
+def partieFini(nbCartesAction: int = 0) -> dict:
+    objJeu = gDict["objJeu"]
+    scores = objJeu.getScoresJoueurs() # recuper etat des scores courant
+    premierFini = objJeu.getJoueurEnCours() # le premier joueur a ne plus avoir de cartes
     premierFiniId = premierFini.getSocketId()
-    gDict['objJeu'].setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
+    objJeu.setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
     finPartie = False
-    scoresJoueurs = {}
-    scoresJoueurs[premierFini.getNom()] = gDict['objJeu'].getScoreJoueur(premierFiniId)
-    for sockJoueur,v in scores.items():
+
+    # on initialize les resultats avec le score du premier a avoir fini
+    scoresJoueurs = {premierFini.getNom(): objJeu.getScoreJoueur(premierFiniID)}
+    for sockJoueur, score in scores.items():
+        if sockJoueur != premierFiniId: # score deja enregistre
+            continue
+        joueur = objJeu.getJoueurFromSockID()
+
+        # on compte le spoints du joueur dependant des cartes restant dans sa main
         points = 0
-        if sockJoueur != premierFiniId:
-            cartesJoueur = gDict['objJeu'].getJoueurFromSockID(sockJoueur).getMain()
-            for carte in cartesJoueur:
-                if carte.estCarteAction():
-                    points += 10
-                else:
-                    points += 1
-            gDict['objJeu'].setScoreJoueur(sockJoueur, points + v)
-            scoresJoueurs[gDict['objJeu'].getJoueurFromSockID(sockJoueur).getNom()] = gDict['objJeu'].getScoreJoueur(sockJoueur)
-        if gDict['objJeu'].getScoreJoueur(sockJoueur) >= 50:
+        cartesJoueur = joueur.getMain()
+        for carte in cartesJoueur:
+            if carte.estCarteAction():
+                points += 10
+            else:
+                points += 1
+
+        # on donne au joueur son score precedent + son score avec ce qui lui rest en main
+        nouveauScore = points + score
+        objJeu.setScoreJoueur(sockJoueur, nouveauScore)
+        scoresJoueurs[joueur.getNom()] = nouveauScore
+        # Traitement du cas de fin de partie
+        if nouveauScore >= 50:
             finPartie = True
-        gDict["objJeu"].distribuerCartes(False)
+        objJeu.distribuerCartes(False)
         envoieTourProchain()
     return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
 
@@ -424,16 +440,15 @@ def onSortie(sid):
 
         # si la partie n'a pas encore commencé
         if OJ.getNumJoueurs() == 0:
-            gDict["typesLettres"] = []
             OJ.resetJeu()
         elif OJ.getJeuEnCours():
             # tout les choix lettres fait => le compteur a commencé pour les clients
-            if OJ.numTentatives() == OJ.getNumJoueurs() and len(gDict["typesLettres"]) == OJ.getLettresMax()-2:
+            if OJ.numTentatives() == OJ.getNumJoueurs() and len(OJ.getTypesLettres()) == OJ.getLettresMax()-2:
                 print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
                 trouverGagnant()
 
             # si c'etait a ce joueur de choisir un type de lettre
-            if posJoueurSortant == ((gDict["posJoueur"]-1) % (OJ.getNumJoueurs()+1)) and len(gDict["typesLettres"]) < OJ.getLettresMax()-2: 
+            if posJoueurSortant == ((gDict["posJoueur"]-1) % (OJ.getNumJoueurs()+1)) and len(OJ.getTypesLettres()) < OJ.getLettresMax()-2: 
                 # update la position du joueur a choisir un lettre
                 print(posJoueurSortant)
                 print(gDict["posJoueur"])
