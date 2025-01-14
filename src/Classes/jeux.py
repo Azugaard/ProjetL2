@@ -157,12 +157,11 @@ class PlusLongMot(Jeu):
                                            }
     
     #* redefines: Jeu::ajouteJoueur
-    # mais ne prend pas en compte si un jeux est remplie
     def ajouteJoueur(self, joueur: Joueur) -> bool:
         """Ajoute un joueur a la liste des joueurs"""
         dejaPresent = any(joueur.getNom().lower() == j.getNom().lower() for j in self._joueurs)
         
-        if not dejaPresent:
+        if not dejaPresent and not self.estPlein(): # to avoid race conditions
             self._joueurs.append(joueur)
             return True
         return False

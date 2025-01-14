@@ -9,13 +9,15 @@ let etatPlateau = [];
 let pseudo = ""
 
 // check le query string pour le pseudo qui a ete donné dans le hub
-let urlQueryString = new URLSearchParams(window.location.search);
-if (!urlQueryString.has("pseudo") || urlQueryString.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
+let uQS = new URLSearchParams(window.location.search);
+if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
 } else {
-    pseudo = urlQueryString.get("pseudo");
+    pseudo = uQS.get("pseudo");
 }
 
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
+let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
 
 //////* definitons partie responsive
 let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
@@ -432,7 +434,10 @@ function jouerAction() {
 
 sio.on("connected", () => {
     // traite la connection du joueur
-    sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "OptiMot"});
+    sio.emit("inscriptionClient", {
+        "pseudo": pseudo, "typeJeu": "OptiMot", 
+        "joueursMax": joueursMax, "newGame": newGame
+    });
 });
 
 sio.on("echecJette", () => {

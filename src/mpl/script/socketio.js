@@ -3,17 +3,19 @@ let sio = io();
 let pseudo = ""
 let timermax;
 // check le query string pour le pseudo qui a ete donné dans le hub
-let urlQueryString = new URLSearchParams(window.location.search);
-if (!urlQueryString.has("pseudo") || urlQueryString.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
+let uQS = new URLSearchParams(window.location.search); // uQS = urlQueryString
+if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
 } else {
-    pseudo = urlQueryString.get("pseudo");
+    pseudo = uQS.get("pseudo");
 }
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
+let tailleTirage = (uQS.has("tailleTirage") ? uQS.get("tailleTirage") : 10);
+let modeScrabble = (uQS.has("scrabble") ? uQS.get("scrabble") : false);
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
 let droit=false;
-let modeScrabble = false;
 let scrabbleValeurs = {};
 
 function templateCarteP(nbLettres,lettre,pts, draggable = true){
@@ -30,8 +32,14 @@ function updateTimer(){
         timer.innerHTML = `${timeLeft}”`;
         timeLeft--;
         timeout = setTimeout(updateTimer, 1000);// C'est cette ligne qui permet que la fonction soit rappelé a chaque seconde
-        if(timeLeft==Math.floor(timermax*(3/4)) || timeLeft==Math.floor(timermax*(2/4)) || timeLeft==Math.floor(timermax*(1/4))){
-            sio.emit("getIndice", {"timeLeft": timeLeft});
+        if(timeLeft==Math.floor(timermax*(3/4))){
+            sio.emit("getIndice", 1);
+        }
+        if(timeLeft==Math.floor(timermax*(1/2))){
+            sio.emit("getIndice", 2);
+        }
+        if(timeLeft==Math.floor(timermax*(1/4))){
+            sio.emit("getIndice", 3);
         }
     } else {
         tempsEcoule();
@@ -48,13 +56,17 @@ function clearContainers(){
         mots.removeChild(document.getElementById("timer"));
 }
 
-function rejouer(){
-    clearContainers();
-    sio.emit("rejouerMPL", pseudo);
-    document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
-    document.getElementById("rejouerJeu").style.visibility = "hidden";
-    document.getElementById("lancerPartie").style.visibility = "hidden";
-    document.getElementById("displayNumJoueurs").style.visibility = "hidden";
+// function rejouer(){
+    // clearContainers();
+    // sio.emit("rejouerMPL", pseudo);
+    // document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
+    // document.getElementById("rejouerJeu").style.visibility = "hidden";
+    // document.getElementById("lancerPartie").style.visibility = "hidden";
+    // document.getElementById("displayNumJoueurs").style.visibility = "hidden";
+// }
+
+function retour() {
+    window.location.assign(`/?pseudo=${pseudo}`) 
 }
 
 function tempsEcoule(){
@@ -67,7 +79,7 @@ function clickDemarre(){
         document.getElementById("lancerPartie").style.visibility = "hidden";
         document.getElementById("displayNumJoueurs").style.visibility = "hidden";
         document.getElementById("envoyermot").style.visibility = "visible";
-        document.getElementById("rejouerJeu").style.visibility = "hidden";
+        document.getElementById("retourHub").style.visibility = "hidden";
         droit=false;
         sio.emit("demarrerPartie");
     }
@@ -85,24 +97,28 @@ function jouer(){
     sio.emit("motTentativeMPL",{"user":pseudo, "tentative":reponse});
 }
 
-sio.on("connected", (data) => {
-    // sauvegarde de si on est en mot scrabble + le sauvegarde des valeurs pour chaque lettre
-    modeScrabble = data["modeScrabble"];
-    scrabbleValeurs = data["scrabbleValeurs"]
+sio.on("connected", () => {
     document.getElementById("lancerPartie").style.visibility = "visible";
     document.getElementById("displayNumJoueurs").style.visibility = "visible";
-    // if (pseudo == ""){
-    //     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
-    // }
-    sio.emit("inscriptionClient", {"pseudo": pseudo, "typeJeu": "MPL"});
+    sio.emit("inscriptionClient", {
+        "pseudo": pseudo, "typeJeu": "MPL",
+        "tailleTirage": tailleTirage, "modeScrabble": modeScrabble,
+        "newGame": newGame
+    });
 });
 
+sio.on("scrabble", (valeurs) => {
+    modeScrabble = true;
+    scrabbleValeurs = valeurs
+})
+
+//* une nouvelle partie est creer pour le joueur
 sio.on("echecInscription", (rep) => {
-    window.location.assign(`/?echecMsg=${rep["raison"]}`);
+    window.location.assign(`/OptiMot?echecMsg=${rep["raison"]}&pseudo=${pseudo}&newGame=true&tailleTirage=10&scrabble=false`);
 });
 
 
-sio.on("waitingRoomMain",()=> {
+sio.on("waitingRoomMain",() => {
     droit=true;
     console.log(droit);
     document.getElementById("lancerPartie").style.visibility = "visible";
@@ -114,18 +130,24 @@ sio.on("updateNumJoueurs", (nJoueurs) => {
     document.getElementById("numJoueurs").textContent = nJoueurs;
 })
 
-sio.on("waitingRoomAnnexe",()=> {
+sio.on("waitingRoomAnnexe",() => {
     document.getElementById("lancerPartie").style.visibility = "hidden";
     document.getElementById("displayNumJoueurs").style.visibility = "hidden";
     document.getElementById("envoyermot").style.visibility = "hidden";
-    document.getElementById("rejouerJeu").style.visibility = "hidden";
+    document.getElementById("retourHub").style.visibility = "hidden";
 });
+
+sio.on("scrabble", (valeurs) => {
+    console.log(Object.keys(valeurs))
+    scrabbleValeurs = valeurs
+})
+
 // C'est sur cette évenement socket.io que nous récupperons les lettre du serveur 
 // et que nous les affichons sous forme de carte.
 sio.on("lettresTirage",data =>{
     // cacher la boutton rejouer et faire apparaitre le boutton envoyer une fois qu'on recoi les lettres
     document.getElementById("envoyermot").style.visibility = "visible";
-    document.getElementById("rejouerJeu").style.visibility = "hidden";
+    document.getElementById("retourHub").style.visibility = "hidden";
     let liste=[];
     let lettresMot = data["lettres"]; //LettreMot contiens sous forme de (liste/string<-)
     timeLeft = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
@@ -134,7 +156,7 @@ sio.on("lettresTirage",data =>{
     for (let d of lettresMot){
         liste.push(d);
         let classesCarte;
-        if (modeScrabble) {
+        if (scrabbleValeurs != {}) {
             // formate les cartes pour le mode scrabble
             cartes.innerHTML += templateCarteP(nbLettres, d, scrabbleValeurs[d]);
         } else {
@@ -158,19 +180,21 @@ sio.on("lettresTirage",data =>{
 
 sio.on("affichageIndices", data =>{
     //flio.emit("affichageIndices", {"longueur": longueur,"nature": nature,"caracteristique": caracteristique,"premlettre": premlettre})
-    if(timeLeft==Math.floor(timermax*(3/4))){
-        let long = data["longueur"];
-        points.innerHTML = `Premier indice ! Voici le nombre de lettres du mot optimal à trouver : ${long}`;
+    numInd = data["numInd"]
+    indice = data["indice"]
+    if (numInd == 1){
+        // console.log(long)
+        points.innerHTML = `Premier indice ! Voici le nombre de lettres du mot optimal à trouver : ${indice}`;
         gagnant.innerHTML = ""
         opti.innerHTML = ""
     }
-    if(timeLeft==Math.floor(timermax*(2/4))){
-        let carac = data["caracteristique"];
-        gagnant.innerHTML = `Deuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${carac}`;
+    else if (numInd == 2){
+        // console.log(carac)
+        gagnant.innerHTML = `Deuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${indice}`;
     }
-    if(timeLeft==Math.floor(timermax*(1/4))){
-        let pl = data["premlettre"];
-        opti.innerHTML = `Dernier indice ! Voici la première lettre du mot optimal à trouver : ${pl}`;
+    else {
+        // console.log(pl)
+        opti.innerHTML = `Dernier indice ! Voici la première lettre du mot optimal à trouver : ${indice}`;
     }
 });
 
@@ -187,11 +211,6 @@ sio.on("resultatTentativeMPL", data =>{
 sio.on("gagnantsFinJeu", (data) =>{
     // console.log(data);
     let ptsMotOpt = data["ptsMotOpt"];
-    //let def= data["definition"];
-    //def = JSON.stringify(def);
-    //console.log(typeof def);
-    //def = def.split("1").pop();
-    //console.log(def);
     for (let d of data.motOpt){
         //! les valeurs pour chaque lettre de l'alphabet sont dans la map scrabbleValeurs
         let classesCarte 
@@ -218,8 +237,8 @@ sio.on("gagnantsFinJeu", (data) =>{
     }
     opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau`;
     //opti.innerHTML = ` la definition : ${def}`
-    rejouerJeu.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
-    document.getElementById("rejouerJeu").style.visibility = "visible";
+    retourHub.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
+    document.getElementById("retourHub").style.visibility = "visible";
 });
 
 sio.on("choisirTypeLettre", (data) => {

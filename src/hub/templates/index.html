@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,16 +9,40 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/hub/script/socketio.js" defer></script>
 </head>
+
 <body>
     <header> Hub de Jeu </header>
     <div id="choix">
-        <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="MPL" onclick="jouer(id)">
+        <!-- <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="MPL" onclick="jouer(id)">
             Mot le Plus Long </button>
         <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="OptiMot" onclick="jouer(id)">
-                Opti-mot </button>
-        <input placeholder='Tapez un Pseudo' type="text" id="inputPseudo" class="w-auto px-1 rounded placeholder:italic placeholder:text-black bg-grey-300 text-black border-black font-medium">
+            Opti-mot </button> -->
+        <input placeholder='Tapez un Pseudo' type="text" id="inputPseudo"
+            class="w-auto px-1 rounded placeholder:italic placeholder:text-black bg-grey-300 text-black border-black font-medium">
+        <br>
+
+        <div id="boutonsJeux"></div>
+
+        <table>
+            <tr>
+                <th>OptiMot<input type="radio" id="OPM" name="jeuChoisi" value="OptiMot" checked></th>
+                <th>MPL<input type="radio" id="MPL" name="jeuChoisi" value="MPL"></th>
+            </tr>
+            <tr>
+                <td><input type="number" id="jMax" min="1" placeholder="nb max de joueurs"></td>
+                <td><input type="number" id="tailleTir" min=5 placeholder="taille de tirage"></td>
+            </tr>
+            <tr>
+                <td></td>
+                <td><label for="scrabble">mode scrabble: </label><input type="checkbox" id="scrabble"></td>
+            </tr>
+        </table>
+        <button id="inscrire" onclick="inscrire()"
+            class="w-auto px-1 rounded bg-sky-400 text-white font-medium">inscrire</button>
     </div>
 
-    <div id="info" style="visibility: hidden" class="h-[calc(85vh/6)] flex flex-row w-11/12 mb-10 gap-2 p-2 border border-gray-300 rounded-lg "></div>
+    <div id="info" style="visibility: hidden"
+        class="h-[calc(85vh/6)] flex flex-row w-11/12 mb-10 gap-2 p-2 border border-gray-300 rounded-lg "></div>
 </body>
+
 </html>
