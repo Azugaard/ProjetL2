@@ -154,7 +154,7 @@ def adjacentValid(wordlist: set[str], grid, pos, char, vertical: bool = False) -
         while (c < len(grid[0]) and grid[r][c][0] != "."):
             side2 = side2 + grid[r][c][0]
             c += 1
-    print("joined word:", side1+side2)
+    # print("joined word:", side1+side2)
     return (side1+side2) in wordlist
 
 def allAdjacentValid(wordlist: set[str], grid, posList) -> bool:
@@ -162,21 +162,25 @@ def allAdjacentValid(wordlist: set[str], grid, posList) -> bool:
 
     allValid = True
     for r,c,char,d in posList:
-        print(r,c, len(grid))
-        hasAdj = False
+        hasAdjVertical = hasAdjHorizontal = False
         # verify that the current position has adjacent characters
-        if d == 'v':
-            hasAdj =    (c > 0 and grid[r][c-1][0] != '.') \
-                     or (c < len(grid[0])-1 and grid[r][c+1][0] != '.')
-        else:
-            hasAdj =    (r > 0 and grid[r-1][c][0] != '.') \
-                     or (r < len(grid)-1 and grid[r+1][c][0] != '.')
         
-        # verifie que le 
-        if hasAdj:
-            # reason for (d == 'h'): If this character belongs to a word we are placing horizontally, 
-            # we want to check the vertical axis for adjacent words. Opposite applies for vertical word
-            allValid = allValid and adjacentValid(wordlist, grid, (r,c), char, d == 'h')
+        hasAdjHorizontal =    (c > 0 and grid[r][c-1][0] != '.') \
+                         or (c < len(grid[0])-1 and grid[r][c+1][0] != '.')
+        
+        hasAdjVertical =    (r > 0 and grid[r-1][c][0] != '.') \
+                         or (r < len(grid)-1 and grid[r+1][c][0] != '.')
+        
+        if hasAdjHorizontal:
+            allValid = allValid and adjacentValid(wordlist, grid, (r,c), char, vertical=False)
+
+        if hasAdjVertical:
+            allValid = allValid and adjacentValid(wordlist, grid, (r,c), char, vertical=True)
+
+        # if hasAdj:
+        #     # reason for (d == 'h'): If this character belongs to a word we are placing horizontally, 
+        #     # we want to check the vertical axis for adjacent words. Opposite applies for vertical word
+        #     allValid = allValid and adjacentValid(wordlist, grid, (r,c), char, d == 'h')
 
 
     return allValid
@@ -184,7 +188,7 @@ def allAdjacentValid(wordlist: set[str], grid, posList) -> bool:
 def intersectValid(grid, positions) -> bool:
     """
     Given the letter grid and a list of positions where we want to place letters, check if all intersections with other words are valid
-    ex: here we place the word NONE among the existing words JUSt, UNION and THORN
+    ex: here we place the word NONE among the existing words JUST, UNION and THORN
 
         J U S T
           N   H
@@ -208,6 +212,17 @@ def intersectValid(grid, positions) -> bool:
             return False
 
     return True
+
+def inBounds(rowMax, colMax, positions):
+    """Check if both ends of the new word are in bounds"""
+    r1,c1,_,_ = positions[0]
+    r2,c2,_,_ = positions[-1]
+
+    startInBounds = rowMax > r1 >= 0 and colMax > c1 >= 0
+    endInBounds = rowMax > r2 >= 0 and colMax > c2 >= 0
+
+    return startInBounds and endInBounds
+
 
 def cleanGridScreen(lst: list[list[str]]) -> str:
     out = ""
@@ -238,19 +253,21 @@ def solver(words: set[str], letters: str) -> list[list[str]]:
     # double the length of the letters we were given + 1 just to be safe (make more dynamic later on, so that we don't create useless columns and rows)
     gridR = gridC = max(map(len, words))*2 + 1
     grid = [[(".", "")]*gridC for _ in range(gridR)]
-    toVisit = set() # ensemble contenant les positions de lettres que nous devons traiter
+    toVisit = [] # list contenant les positions de lettres que nous devons traiter
     visited = set() # Ensemble de tout les positions que nous avons rencontree (maybe useless)
 
     #* "cas de base" de l'algorithme
     mmax = motMax(words, lettersLst)[0]
-    toPlace = calcGridPos(grid, mmax, (gridR//2, (gridC - len(mmax))//2))
+    toPlace = calcGridPos(words, mmax, (gridR//2, (gridC - len(mmax))//2))
+    # print(mmax)
+    # print(toPlace)
     for pos in toPlace: # pour chaque charactere a placer
         r, c, char, d = pos
         lettersLst.remove(char)
         grid[r][c] = (char, d) # place le charactere
-        toVisit.add((r,c)) # ajoute le a notre file
+        toVisit.append((r,c))
         visited.add((r,c))
-
+    print(cleanGridScreen(grid))
 
     # tant qu'on n'a pas traverse tout les lettres a traiter et tant que notre main n'est pas vide
     while toVisit and lettersLst:
@@ -259,30 +276,38 @@ def solver(words: set[str], letters: str) -> list[list[str]]:
         char, direction = grid[r][c] # recuper le lettre et la direction du mot d'ou il viens
         # calcule le mot maximal a placer ici, qui contient obligatoirement `char`
         mmax = motMax(words, lettersLst+[char], includesChar=char, minLen=2)[0]
-        # print(lettersLst, char, mmax)
-        if mmax: # si on peut placer un mot qui intersect cette lettre
-            # print(toVisit)
-            print("motmax:", mmax)
-            offset = mmax.index(char) # pour trouver le decalade ou placer le mot
-            rr, cc = (r,c-offset) if direction == 'v' else (r-offset, c)
-            # si la direction du lettre est horizontal, on place le mot vertical, resp. pour lettre vertical
-            results = calcGridPos(grid, mmax, (rr, cc), direction == 'h')
-            
-            if allAdjacentValid(words, grid, results) and intersectValid(grid, results):
-                placeWordFromPos(grid, results)
 
-                lettersLst.append(char)
-                for nr,nc,posChar,_ in results: # met a jour la file
-                    toVisit.add((nr,nc))
+        if mmax: # si on peut placer un mot qui intersect cette lettre
+            print("motmax:", mmax)
+            posCharInWord = mmax.index(char) # pour trouver le decalade ou placer le mot
+            rr, cc = (r,c-posCharInWord) if direction == 'v' else (r-posCharInWord, c)
+            # si la direction du lettre est horizontal, on place le mot vertical, resp. pour lettre vertical
+            newWordPositions = calcGridPos(grid, mmax, (rr, cc), direction == 'h')
+            
+            conditionsPasse = inBounds(gridR, gridC, newWordPositions) and allAdjacentValid(words, grid, newWordPositions) and intersectValid(grid, newWordPositions)
+
+            if conditionsPasse:
+                placeWordFromPos(grid, newWordPositions)
+
+                for nr,nc,posChar,_ in newWordPositions: # met a jour la liste
+                    toVisit.append((nr,nc))
                     visited.add((nr,nc))
-                    lettersLst.remove(posChar)
-                print(lettersLst)
+                    if (nr,nc) != (r,c):
+                        lettersLst.remove(posChar)
+                # print(lettersLst)
                 print(cleanGridScreen(grid))
         
+
                 
     print("Remaining Letters:", lettersLst)
     return grid
 
+def solver2(offset: tuple[int, int],\
+            gridSize: tuple[int,int],\
+            grid: list[list[tuple[str, str]]],\
+            toTreat: list[tuple[int,int]]
+            ) -> list[list[tuple[str, str]]]:
+    pass
 
 if __name__ == "__main__":
 
@@ -297,8 +322,21 @@ if __name__ == "__main__":
 
     # print(cleanGridScreen(solver( wordlist, "ANYATATHINTOMBANYHOWBORTHEMELEWRAIDERGANY")))
 
-    # vraisDict = set(open("../src/Classes/dictMots.txt").read().split("\n"))
-    # print(cleanGridScreen(solver( vraisDict, "WAGHQOIQWOIWQJIPWOIQSALASDKFQOQWWIWOIAPPPASSDJDGFHHKWOIWQUAKLJ")))
+    vraisDict = set(open("../src/Classes/dictMots.txt").read().split("\n"))
+    hand =  list("WAGHQOIQWOIWQJIPWOIQSALASDKFQOQWWIWOIAPPPASSDJDGFHHKWOIWQUAKLJ")
+    # hand = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
+    
+    # maxword = motMax(vraisDict, list(hand), minLen=1)
+    # for l in maxword:
+    #     hand.remove(l)
 
-    test = set(("AXIOME", "INCOME", "COURSE", "MOUNTAIN"))
-    print(cleanGridScreen(solver(test, "AXIOMEOUNTAINNCOMEORSE")))
+    # freqHand = toFreq(hand)
+    # c = 0
+    # for word in vraisDict:
+    #     if (freqSousFreq(toFreq(word), freqHand)):
+    #         c += 1
+    # print(c)
+    print(cleanGridScreen(solver( vraisDict,hand)))
+
+    # test = set(("AXIOME", "INCOME", "COURSE", "MOUNTAIN"))
+    # print(cleanGridScreen(solver(test, "AXIOMEOUNTAINNCOMEORSE")))
