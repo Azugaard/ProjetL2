@@ -1,9 +1,6 @@
 import random, os
 from abc import ABC
-# from ClasseJoueur import *
-# from ClassesCartes import *
 from Classes.joueur import *
-from Classes.cartes import *
 from Classes.jeux import *
 
 class Banana(Jeu, ABC):

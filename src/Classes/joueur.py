@@ -6,7 +6,7 @@ class Joueur:
     def __init__(self, nom: str, socketId: str):
         self._nom = nom
         self._socketId = socketId
-        self._main = [] # cartes du joueur
+        self._main = [] # elements dans la main du joueur
 
     def aEnMain(self, element: any) -> bool:
         """Verifie si un joueur a quelque chose en main"""
@@ -33,7 +33,7 @@ class Joueur:
 
     def setMain(self, elements: list[any]):
         """Remplace la main du joueur par un main donnee"""
-        self._main = cartes.copy()
+        self._main = elements.copy()
 
     def getNom(self) -> str:
         """Renvoie le pseudo du joueur"""
@@ -44,12 +44,11 @@ class Joueur:
         return self._socketId
 
     def getMain(self) -> list[any]:
-        """Renvoi une liste des cartes dans la main du joueur"""
+        """Renvoi une liste des elements dans la main du joueur"""
         return self._main.copy()
     
     
     def __str__(self):
-        # nom: tout les cartes convertis en string
         return self._nom + ": " + ", ".join(map(str, self._main))
 
 class JoueurOptiMot(Joueur):
@@ -107,6 +106,7 @@ if __name__ == "__main__":
     j1: Joueur = JoueurOptiMot("Ronflex", "abcd")
     j1.ajouteEnMain(cl[2])
     j1.ajouteEnMain(cl[3])
+    print(j1)
 
     assert j1.aEnMain(cl[2]), "Carte " + str(cl[2]) + " devrais etre praisent"
     assert j1.aEnMain(cl[3]), "Carte " + str(cl[3]) + " devrais etre praisent"
