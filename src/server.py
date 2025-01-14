@@ -1,9 +1,12 @@
 import flask as fl
 import os, sys
 import argparse as argp
+from bs4 import BeautifulSoup
+import requests
 import flask_socketio as flio
 from Classes import *
-#from larousse_api import larousse
+
+#from lasses import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app, always_connect=True)
@@ -66,11 +69,15 @@ def getRoom(socketId: str):
             return r
     return None # si le joueur n'est pas encore dans une room
 
-
 def commenceJeu(room):
-    global rooms, timerMPL
-    rooms[room]["objJeu"].genererLettres(rooms[room]["typesLettres"])
+    global rooms
+    OJ = rooms[room]["objJeu"]
+    OJ.genererLettres()
     socketio.emit("lettresTirage", { "lettres" : rooms[room]["objJeu"].getLettres(), "timer": timerMPL }, to=room)
+    rooms[room]["indice"] = genereIndice()
+
+    gDict["objJeu"].genererLettres(liste)
+    socketio.emit("lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
 
 def getRoomsDispo():
     global rooms
@@ -96,6 +103,7 @@ def onConnect():
     flio.emit("connected")
     flio.emit("roomsDispo", getRoomsDispo())
 
+##! ajouter bananas
 
 def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = False, joueursMax = 2):
     """Creer une nouvelle room avec l'instance du jeu specifie
@@ -141,9 +149,10 @@ def onInscriptionClient(data: dict):
             print("ms:", data["modeScrabble"])
             ms = (True if (data["modeScrabble"] == True or data["modeScrabble"] == "true") else False)
             roomAct = nouveauJeu("MPL", nouvJoueur, tailleTirage=int(data["tailleTirage"]), modeScrabble=ms)
-        else: # optimot
+        elif typeJeu == "OptiMot": # optimot
             roomAct = nouveauJeu("OptiMot", nouvJoueur, joueursMax=int(data["joueursMax"]))
-        
+        else: # BananaCafe
+            roomAct = nouveauJeu("BananaCafe")
     else:
         roomTrouvee = False
         roomsDisponibles = [room for room, dico in rooms.items() if not dico["objJeu"].getJeuEnCours() and dico["objJeu"].getNomDuJeu() == typeJeu]
@@ -229,8 +238,8 @@ def onReceptionTypeLettre(lettreType: str):
     dicoRoom = rooms[roomAct]
     objJeu = dicoRoom["objJeu"]
     if lettreType != "":
-        dicoRoom["typesLettres"].append(lettreType) # on log leur choix
-    lets = dicoRoom["typesLettres"]
+        objJeu.ajoutTypeLettre(lettreType) # on log leur choix
+    lets = objJeu.getTypesLettres()
     nbVoys = lets.count("v") # nombre de voyelles 
     nbCons = lets.count("c") # nombre de consonnes 
     # si il y a toujours pas eu tout les choix
@@ -245,9 +254,30 @@ def onReceptionTypeLettre(lettreType: str):
         print("* CONSONNES:", nbCons,"*")
         commenceJeu(roomAct)
 
-def trouverGagnant(room):
-    global rooms
+def genereIndice():
+    motIndice, ptsMotIndice = gDict["objJeu"].motMax()
+    vraiMot=motIndice.lower()
+    url = "https://fr.wikwik.org/"
+    url_complet = f"{url}{vraiMot}"
+    page = requests.get(url_complet)
+    soup = BeautifulSoup(page.content, "html.parser")
+    longueur=len(vraiMot)
+    premlettre=vraiMot[0]
+    nat=soup.find("a", class_="ex")
+    nature = nat.get_text(strip=True)
+    cara=nat.find_parent("li").get_text(strip=True)
+    caracteristique=cara.replace(nature, "").strip()
+    indices={"1" : longueur, "2" : caracteristique, "3" : premlettre}
+    print(indices)
+    return indices
+    
+@socketio.on("getIndice")
+def getIndice(data):
+    chiffre=data["chiffre"]
+    flio.emit("affichageIndices", gDict["indices"])
 
+def trouverGagnant():
+    global rooms
     dicoRoom = rooms[room]
     objJeu = dicoRoom["objJeu"]
 
@@ -338,24 +368,32 @@ def partieFini(room, nbCartesAction = 0):
     premierFiniId = premierFini.getSocketId()
     objJeu.setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
     finPartie = False
-    scoresJoueurs = {}
-    scoresJoueurs[premierFini.getNom()] = objJeu.getScoreJoueur(premierFiniId)
-    for sockJoueur,v in scores.items():
+
+    # on initialize les resultats avec le score du premier a avoir fini
+    scoresJoueurs = {premierFini.getNom(): objJeu.getScoreJoueur(premierFiniID)}
+    for sockJoueur, score in scores.items():
+        if sockJoueur != premierFiniId: # score deja enregistre
+            continue
+        joueur = objJeu.getJoueurFromSockID(sockJoueur)
+
+        # on compte le spoints du joueur dependant des cartes restant dans sa main
         points = 0
-        if sockJoueur != premierFiniId:
-            cartesJoueur = objJeu.getJoueurFromSockID(sockJoueur).getMain()
-            for carte in cartesJoueur:
-                if carte.estCarteAction():
-                    points += 10
-                else:
-                    points += 1
-            objJeu.setScoreJoueur(sockJoueur, points + v)
-            scoresJoueurs[objJeu.getJoueurFromSockID(sockJoueur).getNom()] = points + v
-        if objJeu.getScoreJoueur(sockJoueur) >= 50:
+        cartesJoueur = joueur.getMain()
+        for carte in cartesJoueur:
+            if carte.estCarteAction():
+                points += 10
+            else:
+                points += 1
+
+        # on donne au joueur son score precedent + son score avec ce qui lui rest en main
+        nouveauScore = points + score
+        objJeu.setScoreJoueur(sockJoueur, nouveauScore)
+        scoresJoueurs[joueur.getNom()] = nouveauScore
+        # Traitement du cas de fin de partie
+        if nouveauScore >= 50:
             finPartie = True
-        else:
-            objJeu.distribuerCartes(False)
-            envoieTourProchain()
+        gDict["objJeu"].distribuerCartes(False)
+        envoieTourProchain(room)
     return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
 
 @socketio.on("cartesAction")
@@ -423,7 +461,8 @@ def onJouerLettres(data):
     if lignesIncorrectes is not None and len(lignesIncorrectes) == 0:
         if len(OJ.getJoueurEnCours().getMain()) == 0: ## condition de fin de la manche
             infoFin = partieFini(roomAct)
-            socketio.emit("finPartie",(infoFin), to=roomAct)
+            print(infoFin)
+            socketio.emit("finManche",(infoFin), to=roomAct)
         else:
             envoieTourProchain(roomAct)
 
@@ -501,12 +540,12 @@ def onSortie(sid):
     if OJ.getNomDuJeu() == "MPL":
         if OJ.getJeuEnCours():
             # tout les choix lettres fait => le compteur a commencé pour les clients
-            if OJ.numTentatives() == OJ.getNumJoueurs() and len(dicoRoom["typesLettres"]) == OJ.getLettresMax()-2:
+            if OJ.numTentatives() == OJ.getNumJoueurs() and len(OJ.getTypesLettres()) == OJ.getLettresMax()-2:
                 print("* TOUT LE MONDE A JOUE, RECHERCHE DE GAGNANT *")
                 trouverGagnant(roomDeJoueur)
 
             # si c'etait a ce joueur de choisir un type de lettre
-            if posJoueurSortant == ((dicoRoom["posJoueur"]-1) % (OJ.getNumJoueurs()+1)) and len(dicoRoom["typesLettres"]) < OJ.getLettresMax()-2: 
+            if posJoueurSortant == ((dicoRoom["posJoueur"]-1) % (OJ.getNumJoueurs()+1)) and len(OJ.getTypesLettres()) < OJ.getLettresMax()-2: 
                 # update la position du joueur a choisir un lettre
                 dicoRoom["posJoueur"] = (dicoRoom["posJoueur"]-1) % OJ.getNumJoueurs()
                 onReceptionTypeLettre("") # relance la choix d'un lettre pour le prohcain joueur

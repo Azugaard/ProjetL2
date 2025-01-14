@@ -146,6 +146,7 @@ class PlusLongMot(Jeu):
         super().__init__("MPL", joueursMax)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
+        self._typesLettres = [] # liste des types de lettres a que les joueurs vont choisir (consonnes et voyelles)
         self._numLettresMax = lettresMax
         self.modeScrabble = scrabble #! is public
 
@@ -174,6 +175,7 @@ class PlusLongMot(Jeu):
         # self._joueurs = [] # _joueurs privé à Jeu
         for joueur in self.getJoueurs(): # vider tout les joueurs
             self.enleveJoueur(joueur.getSocketId())
+        self._typesLettres = []
         self.setJeuEnCours(False)
 
     def piocheLettre(self, typelettre: str) -> str:
@@ -195,14 +197,14 @@ class PlusLongMot(Jeu):
             c2=random.choice([lettre for lettre in self.ALPHABET if lettre in consonne])
             return c2
 
-    def genererLettres(self, typesLettres: list[str]):
-        """A partire d'un liste de strings 'v' et 'c', choisit un nombre de voyelles et consonnes correspondants"""
+    def genererLettres(self):
+        """Genere les lettres de tirage pour la partie des joueurs"""
         lettres=""
         # il faut 2 voyelles minimum d'apres nouveaux specifications
         lettres += self.piocheLettre("v")
         lettres += self.piocheLettre("v")
-        for i in range(len(typesLettres)):
-            lettres += self.piocheLettre(typesLettres[i])
+        for i in range(len(self._typesLettres)):
+            lettres += self.piocheLettre(self._typesLettres[i])
         
         self._lettres = lettres
 
@@ -262,6 +264,15 @@ class PlusLongMot(Jeu):
         """Changer la longeur max d'un mot"""
         self._numLettresMax = limit
     
+    def ajoutTypeLettre(self, val: str):
+        """Ajoute d'un type de lettre pour le tirage"""
+        self._typesLettres.append(val)
+    
+    def getTypesLettres(self) -> list[str]:
+        """Renvoi les types de lettres pour le tirage"""
+        return self._typesLettres.copy()
+
+    
     def getLettresMax(self) -> int:
         """Renvoi la longeur max d'un mot"""
         return self._numLettresMax
@@ -305,6 +316,8 @@ class OptiMot(Jeu):
         if premierManche:
             for j in self._joueurs:
                 self.setScoreJoueur(j.getSocketId(),0)
+
+        print(self._pioche)
         
         """Distribue 10 cartes a chaque joueur qui est dans le jeu,
         met des cartes initialles sur le plateau et initialise le dictionaire
@@ -324,7 +337,7 @@ class OptiMot(Jeu):
 
         for joueur in self.getJoueurs(): # distribution des cartes au joueurs
             for _ in range(10):
-                joueur.ajouteCarte(self.piocherCarte(mettreEnMain=False))
+                joueur.ajouteEnMain(self.piocherCarte(mettreEnMain=False))
 
     def resetJeu(self):
         """
@@ -342,7 +355,7 @@ class OptiMot(Jeu):
         # recoupere les cartes des joueurs
         for joueur in self.getJoueurs():
             for carte in joueur.getMain():
-                joueur.enleveCarte(carte)
+                joueur.enleveDeMain(carte)
                 self.jeterDansDefausse(carte)
         
         self._numTour = 0
@@ -406,7 +419,7 @@ class OptiMot(Jeu):
         if len(lignesIncorrectes) == 0:
             #enlevement des cartes de joueur
             for c in cartesPosees:
-                joueur.enleveCarte(c)
+                joueur.enleveDeMain(c)
 
             
             lignesAvecCouvrant.sort(reverse=True) # car nous allons pop les lignes apres, donc on part du plus grand indice pour eviter index erreur
@@ -469,7 +482,7 @@ class OptiMot(Jeu):
                 # la main du dernier joueur devient celui du premier joueur
                 joueurs[-1].setMain(premierMain) 
             
-            self.jeterDansDefausse(joueur.enleveCarte(carte))
+            self.jeterDansDefausse(joueur.enleveDeMain(carte))
             # ajoute la carte action au liste de actions en cours
             self._actionsEnCours.append((carte, self._numTour))
 
@@ -501,7 +514,7 @@ class OptiMot(Jeu):
 
         # la carte pioché est placé dans la main du joueur
         if mettreEnMain:
-            self.getJoueurN(self._numTour).ajouteCarte(carte)
+            self.getJoueurN(self._numTour).ajouteEnMain(carte)
         
         return carte
     
@@ -532,7 +545,7 @@ class OptiMot(Jeu):
         
         nouvCartes = []
         for carte in aJeter:
-            self.jeterDansDefausse(joueur.enleveCarte(carte))
+            self.jeterDansDefausse(joueur.enleveDeMain(carte))
             nouvCartes.append(self.piocherCarte())
         nouvCartes.append(self.piocherCarte())
 
@@ -640,9 +653,9 @@ if __name__ == "__main__":
     c3: Carte = CarteLettre("c")
     cA: Carte = CarteAction(TypeAction.ECHANGER)
     cA2: Carte = CarteAction(TypeAction.MOINS4)
-    j1.ajouteCarte(cA)
-    j1.ajouteCarte(c1)
-    j1.ajouteCarte(c2)
+    j1.ajouteEnMain(cA)
+    j1.ajouteEnMain(c1)
+    j1.ajouteEnMain(c2)
     print("main j1:", *list(map(str, j1.getMain())))
     # OM.jeterCartes([c1, c3])
     # print("main j1:", *list(map(str, j1.getMain())))
