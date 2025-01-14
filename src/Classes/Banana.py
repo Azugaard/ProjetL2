@@ -12,13 +12,12 @@ class Banana(Jeu, ABC):
     def __init__(self, joueursMax: int = 8):
         super().__init__("BANANA", joueursMax)
 
-    def pioche(self, param : int, socketId : str)-> list[carte]:
+    def piocheCafe(self, socketId : str)-> list[any]:
         main=self.getJoueurFromSockID.getMain()
         if param=="cafe":
 
         main+=
         return main
-
 
     def motEstValide(self, mot: str) -> bool:
         return (mot in Jeu.dictionnaire)
@@ -36,33 +35,33 @@ class Banana(Jeu, ABC):
 
     def distribuerLettres(self):
         #verif le nb de joueurs et puis apres distribue a chaque joueur son nb de lettres
-        if len(joueurs)>=2 and len(joueurs)<=4:
-            for elem in joueurs:
+        if len(self.getJoueurs())>=2 and len(self.getJoueurs())<=4:
+            for elem in self.getJoueurs():
                 lettres=""
                 for i in range(21):
-                    lettres+=random.choice(REGIME)
+                    lettres+=random.choice(self.REGIME)
                 elem.setMain(lettres)
-        elif len(joueurs)>=5 and len(joueurs)<=6:
-            for elem in joueurs:
+        elif len(self.getJoueurs())>=5 and len(self.getJoueurs())<=6:
+            for elem in self.getJoueurs():
                 lettres=""
                 for i in range(15):
-                    lettres+=random.choice(REGIME)
+                    lettres+=random.choice(self.REGIME)
                 elem.setMain(lettres)
-        elif len(joueurs)>=7 and len(joueurs)<=8:
-            for elem in joueurs:
+        elif len(self.getJoueurs())>=7 and len(self.getJoueurs())<=8:
+            for elem in self.getJoueurs():
                 lettres=""
                 for i in range(11):
-                    lettres+=random.choice(REGIME)
+                    lettres+=random.choice(self.REGIME)
                 elem.setMain(lettres)
 
-    def recupLettres(self, idJoueur: int) -> list[str]:
-
-
-
-
-
-
-
+    def recupLettres(self, socketId : any) -> list[str]:
+        if socketId!=None:
+            return self.getJoueurFromSockId().getMain()
+        else :
+            list=[]
+            for elem in self.getJoueurs():
+                list.append(elem.getMain())
+            return list
 
     # #     class Jeu(ABC):
     # # dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
