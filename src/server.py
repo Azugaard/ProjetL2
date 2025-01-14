@@ -146,8 +146,12 @@ def onInscriptionClient(data: dict):
             roomAct = nouveauJeu("MPL", nouvJoueur, tailleTirage=int(data["tailleTirage"]), modeScrabble=ms)
         elif typeJeu == "OptiMot": # optimot
             roomAct = nouveauJeu("OptiMot", nouvJoueur, joueursMax=int(data["joueursMax"]))
-        else: # BananaCafe
-            roomAct = nouveauJeu("BananaCafe")
+        elif typeJeu == "BananaCafe":
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax = int(data["joueursMax"]))
+        elif typeJeu == "BananaSolitaire":
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage = int(data["tailleTirage"]))
+        elif typeJeu == "BananaChrono":
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax = int (data["joueursMax"]), tailleTirage = int(data["tailleTirage"]))
     else:
         roomTrouvee = False
         roomsDisponibles = [room for room, dico in rooms.items() if not dico["objJeu"].getJeuEnCours() and dico["objJeu"].getNomDuJeu() == typeJeu]
@@ -200,7 +204,7 @@ def onInscriptionClient(data: dict):
             flio.emit("waitingRoomAnnexe")
             socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=rooms[roomAct]["leaderJeu"])
     
-    elif OJ.estPlein() and OJ.getNomDuJeu() == "Banana":
+    elif OJ.estPlein() and ((OJ.getNomDuJeu() == "BananaSolitaire") or (OJ.getNomDuJeu() == "BananaChrono") or (OJ.getNomDuJeu() == "BananaCafe")) :
         OJ.distribuerLettres()
         for j in OJ.getJoueurs:
             flio.emit("envoieCartes",{"cartes" : list(map(str,j.getMain()))}, to = j.getSocketId())
