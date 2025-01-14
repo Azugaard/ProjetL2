@@ -74,15 +74,11 @@ def commenceJeu(room):
     OJ = rooms[room]["objJeu"]
     OJ.genererLettres()
     socketio.emit("lettresTirage", { "lettres" : rooms[room]["objJeu"].getLettres(), "timer": timerMPL }, to=room)
-    rooms[room]["indice"] = genereIndice()
-
-    gDict["objJeu"].genererLettres(liste)
-    socketio.emit("lettresTirage", { "lettres" : gDict["objJeu"].getLettres(), "timer": gDict["timerPartie"] })
+    rooms[room]["indices"] = genereIndice(room)
 
 def getRoomsDispo():
     global rooms
     roomsDisponibles = {}
-    print("rooms", rooms)
     for r in rooms.values():
         if not r["objJeu"].getJeuEnCours():
             nomDuJeu = r["objJeu"].getNomDuJeu()
@@ -90,7 +86,6 @@ def getRoomsDispo():
                 roomsDisponibles[nomDuJeu] += 1
             else:
                 roomsDisponibles[nomDuJeu] = 1
-    print("**", roomsDisponibles, "**")
     return roomsDisponibles
 
 @socketio.on("connect")
@@ -118,7 +113,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = F
         dico = {
             "posJoueur": 0, "tailleTirage": tailleTirage,
             "modeScrabble": modeScrabble, "leaderJeu": "",
-            "typesLettres": [], "objJeu": OJ 
+            "typesLettres": [], "objJeu": OJ, "indices": {} 
         }
     else: ## cas OptiMoy
         OJ = OptiMot(joueursMax=joueursMax)
@@ -146,7 +141,6 @@ def onInscriptionClient(data: dict):
     if data["newGame"] == True or data["newGame"] == "true":
         print(f"* INITIATION D'UN NOUVEAU OBJET DE JEU {typeJeu} *")
         if typeJeu == "MPL":
-            print("ms:", data["modeScrabble"])
             ms = (True if (data["modeScrabble"] == True or data["modeScrabble"] == "true") else False)
             roomAct = nouveauJeu("MPL", nouvJoueur, tailleTirage=int(data["tailleTirage"]), modeScrabble=ms)
         elif typeJeu == "OptiMot": # optimot
@@ -187,7 +181,6 @@ def onInscriptionClient(data: dict):
         #     return None
 
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT DANS {roomAct}*")
-    print(roomAct, " estPlein? ", OJ.estPlein(), " nbJoueurs? ", OJ.getNumJoueurs())
 
     if OJ.getNomDuJeu() == "MPL":
         if (data["newGame"] and data["modeScrabble"]) or (OJ.modeScrabble == True):
@@ -254,8 +247,9 @@ def onReceptionTypeLettre(lettreType: str):
         print("* CONSONNES:", nbCons,"*")
         commenceJeu(roomAct)
 
-def genereIndice():
-    motIndice, ptsMotIndice = gDict["objJeu"].motMax()
+def genereIndice(room):
+    global rooms
+    motIndice, ptsMotIndice = rooms[room]["objJeu"].motMax()
     vraiMot=motIndice.lower()
     url = "https://fr.wikwik.org/"
     url_complet = f"{url}{vraiMot}"
@@ -268,15 +262,15 @@ def genereIndice():
     cara=nat.find_parent("li").get_text(strip=True)
     caracteristique=cara.replace(nature, "").strip()
     indices={"1" : longueur, "2" : caracteristique, "3" : premlettre}
-    print(indices)
     return indices
     
 @socketio.on("getIndice")
-def getIndice(data):
-    chiffre=data["chiffre"]
-    flio.emit("affichageIndices", gDict["indices"])
+def getIndice(numInd):
+    global rooms
+    roomAct = getRoom(fl.request.sid)
+    flio.emit("affichageIndices", {"indice": rooms[roomAct]["indices"][str(numInd)], "numInd" :numInd} )
 
-def trouverGagnant():
+def trouverGagnant(room):
     global rooms
     dicoRoom = rooms[room]
     objJeu = dicoRoom["objJeu"]
