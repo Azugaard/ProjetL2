@@ -5,6 +5,7 @@ from bs4 import BeautifulSoup
 import requests
 import flask_socketio as flio
 from Classes import *
+from Classes import Banana
 
 #from lasses import *
 
@@ -92,6 +93,7 @@ def onInscriptionClient(data: dict):
             gDict["objJeu"] = OJ
         else:
             OJ = Banana(gDict["joueursMax"])
+            gDict["objJeu"] = OJ
 
 
     #* traitement des echeques d'inscription
@@ -101,7 +103,7 @@ def onInscriptionClient(data: dict):
     pseudoDejaPresent = existeJoueur(pseudo) == "true"
 
     if OJ.getJeuEnCours():
-        finDuRaisonEchec = "un partie est deja en cours"
+        finDuRaisonEchec = "une partie est deja en cours"
     elif OJ.getNomDuJeu() != typeJeu:
         finDuRaisonEchec = "un jeu different est en cours"
         responseEchec["autreJeu"] = True
