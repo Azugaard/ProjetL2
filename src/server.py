@@ -637,31 +637,14 @@ def onJeterBanana(data):
         lettresAEnvoyer = rooms[room]["objJeu"].piocheCafe(fl.request.sid,carte)
         sio.emit("recupCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
-<<<<<<< HEAD
-
-@socketio.on("demarrerPartieBanana")
-def onDemarrerPartieBanana():
-    print("* PARTIE DÉMARRÉE À LA DEMANDE D'UN CLIENT *")
-    roomAct = getRoom(fl.request.sid)
-    objJeu = rooms[roomAct]["objJeu"]
-    if objJeu is not None and objJeu.getNomDuJeu() == "BANANA":
-        print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
-        objJeu.setJeuEnCours(True)
-        jCourant = rooms[roomAct]["posJoueur"]
-        flio.emit("")
-        rooms[roomAct]["posJoueur"] = (jCourant+1) % objJeu.getNumJoueurs()
 
 
 
 
-
-=======
 @socketio.on("verifGrille")
 def onVerifGrille(data):
     grille = data["grille"]
     joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
->>>>>>> e65e3cfcc992c70fa4fefea4d975c4ef0b62f72c
-
     res=estGrilleValide(grille, joueur)
     if (res.get("estValide")==True):
         flio.emit("victoire")
