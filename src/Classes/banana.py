@@ -23,11 +23,15 @@ class Banana(JeuLettre, ABC):
     def motEstValide(self, mot: str) -> bool:
         return (mot in JeuLettre.dictionnaire)
 
+        
     def piocherLettres(self, socketId: str, nbTuiles: int=1):
+        lettresPiochees = []
         joueur = self.getJoueurFromSockID(socketId)
         for i in range(nbTuiles):
             lettre = self._regime.pop(random.randrange(0,len(self._regime)))
+            lettresPiochees.append(lettre)
             joueur.ajouteEnMain(lettre)
+        return lettresPiochees
     
     def getLettresJoueur(self, socketId : any) -> list[str]:
         if socketId!=None:
