@@ -81,20 +81,23 @@ function estConnexe(lettres){
     }
     let j = 0;
     let k = 0;
-    let premiereLettreLigne = -200
-    let premierLettreColonne = -200
-    let composante;
-    while (j < composantes.length() && (premiereLettreLigne == premierLettreColonne == -200)){
+    let premiereLettreLigne = 0
+    let premierLettreColonne = 0
+    let composante = -2
+    while (j < composantes.length() && (composante == -2)){
         k = 0;
-        while ((premiereLettreLigne == premierLettreColonne == -200) && k < composantes[j].length()){
+        while ((composante == -2) && k < composantes[j].length()){
             if (composantes[j][k] != -1){
                 premiereLettreLigne = j;
                 premierLettreColonne = k;
                 composante = composantes[j][k];
             }
+            k++
         }
+        j++;
     }
-    composanteConnexe(premiereLettreLigne, premierLettreColonne , composantes, composante);
+    visitees = [];
+    composanteConnexe(premiereLettreLigne, premierLettreColonne , composante, composantes, visitees);
     dejaVu = [];
     for (let ligne of composantes){
         for (let element of ligne){
@@ -106,7 +109,7 @@ function estConnexe(lettres){
     return dejaVu.length() <= 2;
 }
 
-function composanteConnexe(ligne, colonne, composantes, composante){
+function composanteConnexe(ligne, colonne, composante, composantes, visitees){
     if (visitees.includes(ligne,colonne) || composantes[ligne][colonne] == -1){
         return null;
     }
@@ -117,7 +120,7 @@ function composanteConnexe(ligne, colonne, composantes, composante){
         const newl = ligne + e[0];
         const newc = colonne + e[1];
         if (!(visitees.includes(newl,newc)) && (composante[newl][newc] != -1)){
-            composanteConnexe(newl, newc, composante);
+            composanteConnexe(newl, newc, composante, composantes, visitees);
         }
     }
     return null;
