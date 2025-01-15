@@ -143,11 +143,9 @@ def onInscriptionClient(data: dict):
         print(f"* INITIATION D'UN NOUVEAU OBJET DE JEU {typeJeu} *")
         if typeJeu == "MPL":
             ms = (True if (data["modeScrabble"] == True or data["modeScrabble"] == "true") else False)
-            roomAct = nouveauJeu("MPL", nouvJoueur, tailleTirage=int(data["tailleTirage"]), modeScrabble=ms)
-        elif typeJeu == "OptiMot": # optimot
-            roomAct = nouveauJeu("OptiMot", nouvJoueur, joueursMax=int(data["joueursMax"]))
-        elif typeJeu == "BananaCafe":
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax = int(data["joueursMax"]))
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage=int(data["tailleTirage"]), modeScrabble=ms)
+        elif typeJeu == "OptiMot" or typeJeu == "BananaCafe":
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax=int(data["joueursMax"]))
         elif typeJeu == "BananaSolitaire":
             roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage = int(data["tailleTirage"]))
         elif typeJeu == "BananaChrono":
@@ -170,20 +168,6 @@ def onInscriptionClient(data: dict):
 
     
     OJ = rooms[roomAct]["objJeu"]
-        # ##! simplifier comme y a plus qu'une raison d'echec insription
-        # #* traitement des echeques d'inscription
-        # responseEchec = {"raison": "Impossible de joindre le jeu, "}
-        # finDuRaisonEchec = ""
-        # pseudoDejaPresent = existeJoueur(pseudo, roomAct) == "true"
-
-        # if pseudoDejaPresent:
-        #     finDuRaisonEchec = f"le pseudo {pseudo} existe deja"
-        #     responseEchec["pseudoPresent"] = True
-
-        # if finDuRaisonEchec:
-        #     responseEchec["raison"] += finDuRaisonEchec + "!"
-        #     flio.emit("echecInscription", responseEchec)
-        #     return None
 
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT DANS {roomAct}*")
 
@@ -628,6 +612,7 @@ def estGrilleValide(grille, socketId):
 
 @socketio.on("choixModeBanana")
 def onDemarrerPartieBanana():
+    pass
 
     
 @socketio.on("demarrerPartieBanana")
@@ -641,10 +626,6 @@ def onDemarrerPartieBanana():
         jCourant = rooms[roomAct]["posJoueur"]
         flio.emit("")
         rooms[roomAct]["posJoueur"] = (jCourant+1) % objJeu.getNumJoueurs()
-
-
-
-
 
 
 
