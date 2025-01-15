@@ -81,16 +81,15 @@ def addRow(grid: list[list[str]], top=False):
         grid.append([(".", "")*nCols])
 
 
-def calcGridPos(grid: list[list[tuple[str, str]]], string: str, pos: tuple[int, int], vertical: bool = False):
+def calcGridPos(string: str, pos: tuple[int, int], vertical: bool = False) -> list[tuple[int,int,str,str]]:
     """
     Calculates the position of letters to place on the grid, vertically or horizontally, starting from the starting position
     
-    @param (list[list[str]]) grid: 2D grid of characters, where we will place the characters from our string
     @param (str) string: the string that we would like to place on the grid
     @param (tuple[int,int]) pos: the starting position of the string placement (the first character of the string will be placed here)
     @param (bool) vertical: wether or not we place the word vertically or horizontally on the grid (default = False)
 
-    @return (list[tuple[int,int]])  a list of all the positions that characters were placed on in the grid
+    @return (list[tuple[int,int, str,str]]) a list of all the positions that characters were placed on in the grid
     """
     r, c = pos
     toPlace = []
@@ -258,7 +257,7 @@ def solver(words: set[str], letters: str) -> list[list[str]]:
 
     #* "cas de base" de l'algorithme
     mmax = motMax(words, lettersLst)[0]
-    toPlace = calcGridPos(words, mmax, (gridR//2, (gridC - len(mmax))//2))
+    toPlace = calcGridPos(mmax, (gridR//2, (gridC - len(mmax))//2))
     # print(mmax)
     # print(toPlace)
     for pos in toPlace: # pour chaque charactere a placer
@@ -282,7 +281,7 @@ def solver(words: set[str], letters: str) -> list[list[str]]:
             posCharInWord = mmax.index(char) # pour trouver le decalade ou placer le mot
             rr, cc = (r,c-posCharInWord) if direction == 'v' else (r-posCharInWord, c)
             # si la direction du lettre est horizontal, on place le mot vertical, resp. pour lettre vertical
-            newWordPositions = calcGridPos(grid, mmax, (rr, cc), direction == 'h')
+            newWordPositions = calcGridPos(mmax, (rr, cc), direction == 'h')
             
             conditionsPasse = inBounds(gridR, gridC, newWordPositions) and allAdjacentValid(words, grid, newWordPositions) and intersectValid(grid, newWordPositions)
 
@@ -302,12 +301,90 @@ def solver(words: set[str], letters: str) -> list[list[str]]:
     print("Remaining Letters:", lettersLst)
     return grid
 
-def solver2(offset: tuple[int, int],\
-            gridSize: tuple[int,int],\
-            grid: list[list[tuple[str, str]]],\
-            toTreat: list[tuple[int,int]]
-            ) -> list[list[tuple[str, str]]]:
-    pass
+def solver2(
+        wordlist: set[str],\
+        offsets: tuple[int, int],\
+        gridSize: tuple[int,int],\
+        grid: list[list[tuple[str, str]]],\
+        toTreat: list[tuple[int,int]],\
+        letters: list[str]
+    ) -> list[list[tuple[str, str]]]:
+    """
+    Finds a table of Banana Split where all of our given letters are used up in the game
+
+    @param wordlist: a list containing all valid words that we can use
+    @param offsets: the global offsets that we will apply to the coordinates in toTreat. 
+                   This is done because we might need to increase the grid's size
+    @param gridSize: contains the current number of rows and columns in the grid
+    @param grid: the grid where we will place each letter of the game
+    @param toTreat: a list of all positions we must go over
+    @param letters: the list of letters that we must place on the grid
+
+    @returns the first found result grid that uses up all letters. If not such grids are found, it returns an empty list []
+    """
+
+    if not toTreat and letters:
+        return []
+    elif not letters:
+        return grid
+    else:
+        result = []
+        ro, co = offsets
+        r, c = toTreat.pop()
+        r += ro
+        c += co
+        posChar, d = grid[r][c]
+        # all words that contain the character at (r,c)
+        wordsAtPos = [word for word in wordlist if posChar in word]
+
+        i = 0
+        while not result and i < len(wordsAtPos):
+            word: str = wordsAtPos[i]
+            posInWord = word.index(posChar)
+            # the "offset" or "character alignment" between the gridword and this word
+            diffPos = (r, c-posInWord) if d == 'v' else (r-posInWord, c)
+            newPositions = calcGridPos(word, diffPos, d == 'h')
+
+            newOffsets = offsets
+            newGridSize = gridSize
+            if not inBounds(*gridSize, newPositions):
+                #! apply what's in pseudocode
+                continue
+
+            # check if it's a valid word that can be placed at this position
+            if allAdjacentValid(wordsAtPos, grid, newPositions) and intersectValid(grid, newPositions):
+                # start making copies for the next recursive call.
+                # we do this because the current versions will be used for the next iterations of the while loop
+                copiedGrid = [line.copy() for line in grid]
+                copiedToTreat = toTreat.copy()
+                copiedLetters = letters.copy()
+                placeWordFromPos(copiedGrid, newPositions)
+
+                # update the toTreat for the next iteration
+                nro, nco = newOffsets
+                for nr, nc, nChar, _ in newPositions:
+                    origPos = (nr-nro, nc-nco) # brings the position back to an absolute position, we apply offsets to these in the calls
+                    copiedToTreat.append(origPos)
+                    if origPos == (r,c): # skip the character that's already on the grid
+                        copiedLetters.remove(nChar)
+            
+                newWordList = set(filter(lambda x: freqSousFreq(toFreq(x), toFreq(copiedLetters)) and len(x) > 1, wordlist))
+                result = solver2(newWordList, newOffsets, newGridSize, copiedGrid, copiedToTreat, copiedLetters)
+            i += 1
+        
+        # if no words can be placed on the current position, try on the next position
+        if not result and i == len(wordsAtPos):
+
+            result = solver2(wordlist.copy(),
+                             offsets,
+                             gridSize,
+                             [line.copy() for line in grid],
+                             toTreat.clopy,
+                             letters.copy())
+        
+        return result
+
+
 
 if __name__ == "__main__":
 
