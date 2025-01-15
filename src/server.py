@@ -641,6 +641,15 @@ def onDemarrerPartieBanana():
 #!####### FIN PARTIE BANANA ########
 #!##################################
 
+#todo##############################
+#todo### DEBUT PARTIE COMPTE ######
+#todo##############################
+
+
+#todo##############################
+#todo#### FIN PARTIE COMPTE #######
+#todo##############################
+
 def trouverRoomAvecSocketId(sid: str):
     global rooms
     roomTrouvee = ""
