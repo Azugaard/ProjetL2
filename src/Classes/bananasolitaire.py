@@ -8,7 +8,7 @@ class BananaSolitaire(Banana):
     def __init__(self, tailleTirage, joueursMax: int = 1):
         super().__init__("BANANASolitaire", joueursMax, tailleTirage)
 
-    def setLettresJoueursSolitaire(self, tailleTirage: int):
+    def setLettresJoueursSolitaire(self, tailleTirage: int=21):
         for i in range(tailleTirage):
             lettre=random.choice(self._regime)
             self._regime.remove(lettre)
