@@ -8,16 +8,16 @@ let carteAJeter = -1; //si aucune carte a jeter
 let existeUneAutreCarteAjeter = false
 let pseudo;
 
+const urlParams = new URLSearchParams(window.location.search);
 
 
-let uQS = new URLSearchParams(window.location.search);
-if (! uQS.has("pseudo") || uQS.get("pseudo") == ""){
+if (! urlParams.has("pseudo") || urlParams.get("pseudo") == ""){
     pseudo = (Math.random() + 1).toString(36).substring(7);
 } else {
-    pseudo = uQS.get("pseudo");
+    pseudo = urlParams.get("pseudo");
 }
 
-const urlParams = new URLSearchParams(window.location.search);
+
 let typeJeu = (urlParams.has("type") ? urlParams.get("type") : "Solitaire");
 let tailleTirage = (urlParams.has("tailleTirage") ? urlParams.get("tailleTirage") : 10)
 let joueursMax = (urlParams.has("joueursMax") ? urlParams.get("joueursMax") : 2)
@@ -296,7 +296,7 @@ sio.on("connected", () => {
     });
 });
 
-sio.on("recupCarte"), (data) => {
+sio.on("jeterCarte"), (data) => {
     if (!data.estValide){
         alert("Vous ne pouvez pas jeter de carte\n Raison : "+data.raison);
     } else {
