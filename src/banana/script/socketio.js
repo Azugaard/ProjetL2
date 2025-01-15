@@ -158,3 +158,19 @@ function toMots(grille){
     }
     return mots;
 }
+
+sio.on("connected", () => { 
+    const urlParams = new URLSearchParams(window.location.search);
+    const typeJeu= urlParams.get("type");
+    sio.emit("inscriptionClient", {
+        "pseudo": pseudo, "typeJeu": typeJeu,
+        "tailleTirage": tailleTirage,
+        "newGame": newGame
+    });
+});
+
+sio.on("envoieCartes", (data) => {
+    let cartes=data["cartes"]
+    
+});
+
