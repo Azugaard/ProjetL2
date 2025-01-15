@@ -168,11 +168,11 @@ def allAdjacentValid(wordlist: set[str], grid, gridSize, posList) -> bool:
         hasAdjVertical = gridC > c >= 0 and ((gridR >= r > 0 and grid[r-1][c][0] != '.') or (gridR-1 > r >= 0 and grid[r+1][c][0] != '.'))
         
         # we have to do both if present no matter what. Just incase the algo tries to place something at the end of another word (concatinate two words)
-        if hasAdjHorizontal and d == 'v':
+        if hasAdjHorizontal:# and d == 'v':
             # print("hasHorizontal", c, [char for _,_,char,_ in grid[r]])
             allValid = allValid and adjacentValid(wordlist, grid, (r,c), char, vertical=False)
 
-        if hasAdjVertical and d == 'h':
+        if hasAdjVertical:# and d == 'h':
             # print("hasVertical", r, [line[c] for line in grid])
             allValid = allValid and adjacentValid(wordlist, grid, (r,c), char, vertical=True)
 
@@ -461,8 +461,9 @@ if __name__ == "__main__":
 
     vraisDict = set(open("../src/Classes/dictMots.txt").read().split("\n"))
     # hand =  list("WAGHQOIQWOIWQJIPWOIQSALASDKFQOQWWIWOIAPPPASSDJDGFHHKWOIWQUAKLJ")
-    hand = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
-    print(cleanGridScreen(solver2(vraisDict, hand)))
+    # hand = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
+    # hand = "BONJOURMONAMIVOUSETESICIANTICONSITUTIONNELEMENT"
+    # print(cleanGridScreen(solver2(vraisDict, hand)))
     
     # test = set(("AXIOME", "INCOME", "COURSE", "MOUNTAIN"))#, "NORSE"))
     # print(cleanGridScreen(solver2(test, "AXIOMENOCOURSEONMTEAIN")))
