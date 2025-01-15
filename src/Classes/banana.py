@@ -3,11 +3,11 @@ from abc import ABC
 from Classes.joueur import *
 from Classes.jeux import *
 
-class Banana(Jeu, ABC):
+class Banana(JeuLettre, ABC):
     
 
-    def __init__(self, tailleTirage, joueursMax: int = 8):
-        super().__init__("BANANA", joueursMax)
+    def __init__(self, nomDuJeu: str, tailleTirage: int, joueursMax: int = 8):
+        super().__init__(nomDuJeu, joueursMax)
         self._regime = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
         self._tailleTirage = tailleTirage
 
@@ -15,7 +15,7 @@ class Banana(Jeu, ABC):
         self._regime = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
     
     def motEstValide(self, mot: str) -> bool:
-        return (mot in Jeu.dictionnaire)
+        return (mot in JeuLettre.dictionnaire)
 
     def piocherLettres(self, socketId: str, nbTuiles: int=1):
         joueur = self.getJoueurFromSockID(socketId)
