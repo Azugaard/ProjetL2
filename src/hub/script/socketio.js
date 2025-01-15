@@ -17,6 +17,74 @@ if (urlQueryString.has("echecMsg")) {
     alert(urlQueryString.get("echecMsg"));
 }
 
+function afficherParametres(elem) {
+    let jeuChoisi = elem.value;
+    console.log(jeuChoisi)
+    parametres.innerHTML = "";
+    switch(jeuChoisi) {
+        case "MPL":
+            let elem1 = document.createElement("input");
+            elem1.setAttribute("type", "number");
+            elem1.setAttribute("id", "tailleTir");
+            elem1.setAttribute("min", 5)
+            let label1 = document.createElement("label");
+            label1.setAttribute("for", "tailleTir");
+            label1.innerHTML = "taille tirage: "
+            let lineBreak1 = document.createElement("br")
+
+            let elem2 = document.createElement("input");
+            elem2.setAttribute("type", "checkbox");
+            elem2.setAttribute("id", "scrabble");
+            let label2 = document.createElement("label");
+            label2.setAttribute("for", "scrabble")
+            label2.innerHTML = "mode scrabble? "
+            // let div1 = document.createElement("div");
+            // let div2 = document.createElement("div");
+
+            parametres.append(label1, elem1, lineBreak1, label2, elem2);
+            break;
+        case "BananaSolitaire": case "BananaChrono":
+            let elem3 = document.createElement("input");
+            elem3.setAttribute("type", "number");
+            elem3.setAttribute("id", "tailleTir");
+            elem3.setAttribute("min", 10)
+            let label3 = document.createElement("label");
+            label3.setAttribute("for", "tailleTir");
+            label3.innerHTML = "taille tirage:"
+            let lineBreak2 = document.createElement("br");
+
+            parametres.append(label3, elem3, lineBreak2);
+            
+            switch (jeuChoisi) {
+                case "BananaChrono":
+                    let elem = document.createElement("input");
+                    elem.setAttribute("type", "number")
+                    elem.setAttribute("id", "jMax");
+                    elem.setAttribute("min", 1);
+                    let label = document.createElement("label");
+                    label.setAttribute("for", "jMax");
+                    label.innerHTML = "nb joueurs: "
+
+                    parametres.append(label, elem);
+                    break;
+                default: break; 
+            }
+
+            break;
+        default: // cas OptiMot, BananaCafe
+            let elem5 = document.createElement("input");
+            elem5.setAttribute("type", "number")
+            elem5.setAttribute("id", "jMax");
+            elem5.setAttribute("min", 1);
+            let label5 = document.createElement("label");
+            label5.setAttribute("for", "jMax");
+            label5.innerHTML = "nb joueurs: "
+
+            parametres.append(label5, elem5);
+            break;
+    }
+}
+
 sio.on("roomsDispo", roomsDispo => {
     // // permet de se connecter au serveur et voir si il y a deja un jeu en cours
     // // si c'est le cas, cache les boutons mennant aux autres jeux
@@ -35,8 +103,8 @@ sio.on("roomsDispo", roomsDispo => {
     for (let jeu of Object.keys(roomsDispo)) {
         console.log(jeu)
         let elem = document.createElement("button");
-        elem.id = jeu;
-        elem.classList.add("w-auto","px-1","rounded","bg-sky-400","text-white","font-medium");
+        elem.setAttribute("id", jeu);
+        elem.classList.add("w-auto","px-1","rounded","bg-ehite","text-black","font-medium");
         elem.addEventListener("click", function(ev) {
             joindreJeu(this.id)
             console.log("clicked on button", this.id)
@@ -60,13 +128,15 @@ function joindreJeu(jeu){
         } else {
             window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=${newGame}&joueursMax=${joueursMax}`);
         }
+    } else {
+        alert("veuillez entre un pseudo!")
     }
 }
 
 function inscrire(){
-    let type = document.querySelector('input[name="jeuChoisi"]:checked').value;
+    let type = jeux.value;
     if (inputPseudo.value.match(/^[a-zA-Z0-9]+$/) == null) {
-        alert("veuillez entre un pseudo");
+        alert("veuillez entre un pseudo!");
         return;
     }
 
@@ -75,15 +145,21 @@ function inscrire(){
         let tt = tailleTir.value ? tailleTir.value : tailleTirage;
         modeScrabble = scrabble.checked;
         window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=true&tailleTirage=${tt}&scrabble=${modeScrabble}`);
-    } else { // OptiMot
+    } else if (type == "BananaChrono") {
         let JM = jMax.value ? jMax.value : joueursMax;
-        window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=true&joueursMax=${JM}`)
-    }
+        let tt = tailleTir.value ? tailleTir.value : tailleTirage;
+        window.location.assign(`/Banana?pseudo=${pseudo}&type=Chrono&newGame=true&joueursMax=${JM}&tailleTirage${tt}`)
+    } else if (type == "BananaSolitaire") {
+        let tt = tailleTir.value ? tailleTir.value : tailleTirage;
+        window.location.assign(`/Banana?pseudo=${pseudo}&type=Solitaire&newGame=true&tailleTirage=${tt}`)
+    } else { // OptiMot, BananaCafe
+        let JM = jMax.value ? jMax.value : joueursMax;
+        if (type == "OptiMot")
+            window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=true&joueursMax=${JM}`);
+        else 
+            window.location.assign(`/Banana?pseudo=${pseudo}&type=Cafe&newGame=true&joueursMax=${JM}`)
+
+    } 
 
 }
-
-sio.on("echecInscription",data => {
-    document.getElementById("info").style.visibility = "visible";
-    document.getElementById("info").innerText = data["raison"];
-})
-
+choixMPL.setAttribute("selected", "selected")

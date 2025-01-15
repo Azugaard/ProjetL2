@@ -6,6 +6,7 @@ let modeDeJeu;
 let main = [];
 let carteAJeter = -1; //si aucune carte a jeter 
 let existeUneAutreCarteAjeter = false
+let pseudo;
 
 
 
@@ -15,6 +16,13 @@ if (! uQS.has("pseudo") || uQS.get("pseudo") == ""){
 } else {
     pseudo = uQS.get("pseudo");
 }
+
+const urlParams = new URLSearchParams(window.location.search);
+let typeJeu = (urlParams.has("type") ? urlParams.get("type") : "Solitaire");
+let tailleTirage = (urlParams.has("tailleTirage") ? urlParams.get("tailleTirage") : 10)
+let joueursMax = (urlParams.has("joueursMax") ? urlParams.get("joueursMax") : 2)
+let newGame = (urlParams.has("newGame") ? urlParams.get("newGame") : true)
+
 
 //////* definitons partie responsive provenant de OPM ici juste pour pouvoir tester
 let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
@@ -57,17 +65,6 @@ let tailleLignes =
 
 
 //////* fonctions d'affichage 
-
-function templateCarte(v){
-    let newElem = document.createElement("div");
-    let classes = 
-        (`item carteM flex items-center justify-center bg-gray-100 border ` +
-        `border-gray-300 rounded ${classesCartesTW} cursor-grab font-bold`)
-        .split(" ")
-    newElem.classList.add(...classes);
-    newElem.innerHTML = v;
-    return newElem;
-}
 
 
 function templateCarte(valeur){
@@ -112,13 +109,14 @@ function jeter(button){
 function piocher(){
     sio.emit("piocherBanana");
 }
-
 function reset(){
     plateau.innerHTML = "";
     deck.innerHTML = "";
     genererPlateau();
     genererMain();
 }
+
+sio.on("connected",data)
 
 function genererPlateau(){
     const tailleGrille = 31;
@@ -286,12 +284,14 @@ function toMots(grille){
     return mots;
 }
 
+function clickDemarreBanana(){
+    
+}
+
 sio.on("connected", () => { 
-    const urlParams = new URLSearchParams(window.location.search);
-    const typeJeu= urlParams.get("type");
     sio.emit("inscriptionClient", {
-        "pseudo": pseudo, "typeJeu": typeJeu,
-        "tailleTirage": tailleTirage,
+        "pseudo": pseudo, "typeJeu": "Banana"+typeJeu,
+        "tailleTirage": tailleTirage, "joueursMax": joueursMax,
         "newGame": newGame
     });
 });
@@ -321,6 +321,33 @@ sio.on("recupCarte"), (data) => {
 
 sio.on("envoieCartes", (data) => {
     let cartes=data["cartes"]
-    
+    // ici tu devras assigner les cartes au joueur, l'emit envoie a un seul mec ses cartes a lui
 });
 
+function jouer(){
+    //faut recup la grille
+    sio.emit("verifGrille", {"grille": grille});
+}
+
+function piocher(){
+    sio.emit("piocheBanana");
+}
+
+function jeter(){
+    sio.emit("jeterBanana", {"carte": str});
+}
+
+sio.on("recupCarte", (data) => {
+
+});
+
+sio.on("victoire", () => {
+    
+
+
+});
+
+sio.on("grilleInvalide", (data) => {
+    raison = data["raison"];
+    alert(raison)
+});
