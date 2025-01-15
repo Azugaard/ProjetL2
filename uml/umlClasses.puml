@@ -268,6 +268,26 @@ note left of OptiMot::prochainTour
     Puis renvoi aussi le resultat
 end note
 
+class CompteEstBon extends Jeu {
+    {static} OPERANDS_PIOCHABLE: list[int]
+    {static} OPERATEURS: list[str]
+    - tempsLimite: int
+    - aRetrouver: int
+    - nombresAUtiliser: list[int]
+    - reponsesJoueurs: dict[str, int]
+    __
+    + <<create>> CompteEstBon(joueursMax: int, tempsLimite: int)
+    + tentativesJoueurs(expression: str): tuple[bool, int]
+    + genererNombresAUtiliser(): list[int]
+    ..Getters..
+    + getNombresAUtiliser(): list[int]
+}
+note left of CompteEstBon::tentativesJoueurs
+    Si l'expression est valide:
+        renvoi (True, resultat d'expression)
+    sinon:
+        renvoi (False, 0)
+end note
 
 Joueur "-joueurs *" <-- Jeu: Participe a >
 
