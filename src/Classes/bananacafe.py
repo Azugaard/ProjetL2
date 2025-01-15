@@ -3,10 +3,18 @@ from Classes.joueur import *
 from Classes.jeux import *
 from Classes.banana import *
 
-class BananaSolitaire(Banana):
+class BananaCafe(Banana):
 
     def __init__(self, tailleTirage, joueursMax: int = 8):
         super().__init__("BANANACafe", joueursMax, tailleTirage)
+
+    def calculTailleTirage(self, nbJoueurs: int) -> int:
+        if nbJoueurs>=2 and nbJoueurs<=4:
+            return 21
+        elif nbJoueurs>=5 and nbJoueurs<=6:
+            return 15
+        elif nbJoueurs>=7 and nbJoueurs<=8:
+            return 11
 
     def setLettresJoueursCafe(self):
         joueurs=self.getJoueurs()

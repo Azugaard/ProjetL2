@@ -3,14 +3,14 @@ from Classes.joueur import *
 from Classes.jeux import *
 from Classes.banana import *
 
-class BananaSolitaire(Banana):
+class BananaChrono(Banana):
 
     def __init__(self, tailleTirage, joueursMax: int = 8):
         super().__init__("BANANAChrono", joueursMax, tailleTirage)
 
     def setLettresJoueursChrono(self, nbTuiles: int):
-        for i in range(nbTuiles):
+        for i in range(tailleTirage):
+            lettre=random.choice(self._regime)
+            self._regime.remove(lettre)
             for elem in self.getJoueurs():
-                lettre=random.choice(self.REGIME)
-                self._regime.remove(lettre)
                 elem.ajouteEnMain(lettre)
