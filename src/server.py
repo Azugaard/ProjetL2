@@ -624,29 +624,37 @@ def estGrilleValide(grille, socketId):
         raison = "Bien jouer vous êtes le gagnant de la partie"
     return {"estValide" : estValide, "raison" : raison}
 
+@socketio.on("piocheBanana")
+def onPiocheBanana():
+    regime = rooms[room]["objJeu"].getRegime()
+    if len(regime<1):
+        sio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
+    else :
+        lettresAEnvoyer = rooms[room]["objJeu"].piocherLettres(fl.request.sid,1)
+        sio.emit("recupCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
+@socketio.on("jeterBanana")
+def onJeterBanana(data):
+    main=rooms[getRoom(fl.request.sid)]["objJeu"].getMain()
+    carte=data["carte"]
+    if carte not in main:
+        sio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "la carte n'est pas dans la main"})
+    elif len(rooms[room]["objJeu"].getRegime()<2):
+        sio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
+    else :
+        lettresAEnvoyer = rooms[room]["objJeu"].piocheCafe(fl.request.sid,carte)
+        sio.emit("recupCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
-@socketio.on("choixModeBanana")
-def onDemarrerPartieBanana():
+@socketio.on("verifGrille")
+def onVerifGrille(data):
+    grille = data["grille"]
+    joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
 
-    
-@socketio.on("demarrerPartieBanana")
-def onDemarrerPartieBanana():
-    print("* PARTIE DÉMARRÉE À LA DEMANDE D'UN CLIENT *")
-    roomAct = getRoom(fl.request.sid)
-    objJeu = rooms[roomAct]["objJeu"]
-    if objJeu is not None and objJeu.getNomDuJeu() == "BANANA":
-        print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
-        objJeu.setJeuEnCours(True)
-        jCourant = rooms[roomAct]["posJoueur"]
-        flio.emit("")
-        rooms[roomAct]["posJoueur"] = (jCourant+1) % objJeu.getNumJoueurs()
-
-
-
-
-
-
+    res=estGrilleValide(grille, joueur)
+    if (res.get("estValide")==True):
+        flio.emit("victoire")
+    else : 
+        flio.emit("grilleInvalide", {"raison": "grille Invalide"})
 
 #!##################################
 #!####### FIN PARTIE BANANA ########

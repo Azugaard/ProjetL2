@@ -10,7 +10,13 @@ class Banana(Jeu, ABC):
         super().__init__("BANANA", joueursMax)
         self._regime = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
         self._tailleTirage = tailleTirage
-
+    
+    def addRegime(self, lettre: str):
+        self._regime.append(lettre)
+        
+    def getRegime(self):
+        return self._regime
+        
     def resetRegime(self):
         self._regime = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
     

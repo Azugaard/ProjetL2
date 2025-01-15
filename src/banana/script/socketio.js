@@ -159,6 +159,10 @@ function toMots(grille){
     return mots;
 }
 
+function clickDemarreBanana(){
+    
+}
+
 sio.on("connected", () => { 
     const urlParams = new URLSearchParams(window.location.search);
     const typeJeu= urlParams.get("type");
@@ -171,6 +175,33 @@ sio.on("connected", () => {
 
 sio.on("envoieCartes", (data) => {
     let cartes=data["cartes"]
-    
+    // ici tu devras assigner les cartes au joueur, l'emit envoie a un seul mec ses cartes a lui
 });
 
+function jouer(){
+    //faut recup la grille
+    sio.emit("verifGrille", {"grille": grille});
+}
+
+function piocher(){
+    sio.emit("piocheBanana");
+}
+
+function jeter(){
+    sio.emit("jeterBanana", {"carte": str});
+}
+
+sio.on("recupCarte", (data) => {
+
+});
+
+sio.on("victoire", () => {
+    
+
+
+});
+
+sio.on("grilleInvalide", (data) => {
+    raison = data["raison"];
+    alert(raison)
+});
