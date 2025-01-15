@@ -505,9 +505,152 @@ def onFinPartie(rejouer):
     if (rejouer):
         objJeu.ajouteJoueur(joueur)
 
-#?#################################
-#?#################################
-#?#################################
+#?##################################
+#?###### FIN PARTIE OPTIMOT ########
+#?##################################
+
+
+#!##################################
+#!###### DEBUT PARTIE BANANA #######
+#!##################################
+
+def estConnexe(lettres):
+    composantes = []
+    i = 1
+    for ligne in lettres:
+        ligneC = []
+        for lettre in ligne:
+            if lettre != ".":
+                ligneC.append(i)
+            else:
+                ligneC.append(-1)
+            i += 1
+        composantes.append(ligneC)
+    j = 0
+    premiereLettreLigne = 0
+    premiereLettreColonne = 0
+    composante = -2
+    while (j < len(composantes)) and (composante == -2):
+        k = 0
+        while (k < len(composantes[j])) and (composante == -2):
+            if composantes[j][k] != 1:
+                premiereLettreLigne = j
+                premiereLettreColonne = k
+                composante = composantes[j][k]
+            k += 1
+        j += 1
+    visitees = []
+    composanteConnexe(premiereLettreLigne, premiereLettreColonne, composante, composantes, visitees)
+    dejaVu = []
+    for ligne in composantes:
+        for element in ligne:
+            if not (element in dejaVu):
+                dejaVu.append(element)
+    return len(dejaVu) <= 2
+
+def composanteConnexe(ligne, colonne, composante, composantes, visitees):
+    if ((ligne,colonne) in visitees) or (composantes[ligne][colonne] == -1):
+        return
+    visitees.append((ligne, colonne))
+    composantes[ligne][colonne] = composante
+    tab = [[-1,0],[1,0],[0,-1],[0,1]]
+    for e in tab:
+        newl = ligne + e[0]
+        newc = colonne + e[1]
+        if (not (newl, newc) in visitees) and (composantes[newl][newc] != -1):
+            composanteConnexe(newl, newc, composante, composantes, visitees)
+    return
+
+def toMots(grille):
+    mots = []
+    lis = len(grille)
+    cols = len(grille[0])
+    for i in range(lis):
+        for j in range(cols):
+            if grille[i][j] != ".":
+                if (j != cols-1) and (grille[i][j+1] != ".") and (grille[i][j-1] == "."):
+                    k = 1 + j
+                    mot = grille[i][j]
+                    while (k != cols) and (grille[i][k] != "."):
+                        mot += grille[i][k]
+                        k += 1
+                    mots.append(mot)
+                if (i != cols-1) and (grille[i+1][j] != ".") and (grille[i-1][j] == "."):
+                    k = 1 + i
+                    mot = grille[i][j]
+                    while (k != lis) and (grille[k][j] != "."):
+                        mot += grille[k][j]
+                        k += 1
+                    mots.append(mot)
+    return mots
+
+def estGrilleValide(grille, socketId):
+    room = getRoom(socketId)
+    OJ = rooms[room]["objJeu"]
+    joueur = OJ.getJoueurFromSockID(socketId)
+    mots = toMots(grille)
+    tirageDistantJoueur = []
+    motsInvalide = []
+    for mot in mots:
+        if not OJ.estValide(mot):
+            motsInvalide.append(mot)
+        for lettre in mot:
+            tirageDistantJoueur.append(lettre)
+    tirageDistantJoueur.sort()
+    tirageLocalJoueur = OJ.getLettresJoueur(socketId).sort()
+    raison = ""
+    if len(tirageDistantJoueur) > len(tirageLocalJoueur):
+        estValide = False
+        raison = "La réponse est invalide tricher c'est mal surtout en s'ajoutant des cartes"
+    elif len(tirageDistantJoueur) < len(tirageLocalJoueur):
+        estValide = False
+        raison = "La réponse est invalide il faut utiliser toutes les lettres"
+    elif tirageDistantJoueur != tirageLocalJoueur:
+        estValide = False
+        raison = "La réponse est invalide au derniere nouvelle modifier ses cartes c'est pas autorisé"
+    elif len(motsInvalide) > 0:
+        estValide = False
+        raison = "La réponse est invalide les mots suivants ne sont pas dans le dictionnaire :"
+        for mot in motsInvalide:
+            raison += mot+", "
+    if not estConnexe(grille):
+        if len(raison) > 0:
+            raison += "et la grille n'est pas connexe"
+        else:
+            estValide = False
+            raison = "La réponse est invalide car la grille n'est pas connexe"
+    else:
+        estValide = True
+        raison = "Bien jouer vous êtes le gagnant de la partie"
+    return {"estValide" : estValide, "raison" : raison}
+
+
+
+@socketio.on("choixModeBanana")
+def onDemarrerPartieBanana():
+
+    
+@socketio.on("demarrerPartieBanana")
+def onDemarrerPartieBanana():
+    print("* PARTIE DÉMARRÉE À LA DEMANDE D'UN CLIENT *")
+    roomAct = getRoom(fl.request.sid)
+    objJeu = rooms[roomAct]["objJeu"]
+    if objJeu is not None and objJeu.getNomDuJeu() == "BANANA":
+        print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
+        objJeu.setJeuEnCours(True)
+        jCourant = rooms[roomAct]["posJoueur"]
+        flio.emit("")
+        rooms[roomAct]["posJoueur"] = (jCourant+1) % objJeu.getNumJoueurs()
+
+
+
+
+
+
+
+#!##################################
+#!####### FIN PARTIE BANANA ########
+#!##################################
 
 def trouverRoomAvecSocketId(sid: str):
     global rooms
