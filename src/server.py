@@ -562,6 +562,21 @@ def composanteConnexe(ligne, colonne, composante, composantes, visitees):
     return
 
 
+@socketio.on("choixModeBanana")
+def onDemarrerPartieBanana():
+
+    
+@socketio.on("demarrerPartieBanana")
+def onDemarrerPartieBanana():
+    print("* PARTIE DÉMARRÉE À LA DEMANDE D'UN CLIENT *")
+    roomAct = getRoom(fl.request.sid)
+    objJeu = rooms[roomAct]["objJeu"]
+    if objJeu is not None and objJeu.getNomDuJeu() == "BANANA":
+        print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
+        objJeu.setJeuEnCours(True)
+        jCourant = rooms[roomAct]["posJoueur"]
+        flio.emit("")
+        rooms[roomAct]["posJoueur"] = (jCourant+1) % objJeu.getNumJoueurs()
 
 
 
