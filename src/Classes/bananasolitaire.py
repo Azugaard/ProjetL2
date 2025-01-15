@@ -3,4 +3,20 @@ from Classes.joueur import *
 from Classes.jeux import *
 from Classes.banana import *
 
-class BananaSolitaire()
+class BananaSolitaire(Banana):
+
+    def __init__(self, tailleTirage, joueursMax: int = 1):
+        super().__init__("BANANASolitaire", joueursMax, tailleTirage)
+
+    def setLettresJoueursSolitaire(self, nbTuiles: int):
+        for i in range(nbTuiles):
+            lettre=random.choice(self._regime)
+            self._regime.remove(lettre)
+            self.getJoueurN(0).ajouteEnMain(lettre)
+    
+    def piocheSolitaire(self):
+        nvmain=self.getJoueurN(0).getMain()
+        s=random.choice(self._regime)
+        nvmain.append(s)
+        self._regime.remove(s)
+        return nvmain
