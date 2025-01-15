@@ -626,10 +626,7 @@ def estGrilleValide(grille, socketId):
 
 
 
-@socketio.on("choixModeBanana")
-def onDemarrerPartieBanana():
 
-    
 @socketio.on("demarrerPartieBanana")
 def onDemarrerPartieBanana():
     print("* PARTIE DÉMARRÉE À LA DEMANDE D'UN CLIENT *")
