@@ -51,7 +51,15 @@ def OptiMotPage():
 def serveScriptOptiMot(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "opm/script/"), filepath)
 
+@app.route("/Banana/")
+def BananaBasePage():
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "banana/templates/index.html"))
 
+@app.route("/Banana/script/<path:filepath>")
+def serveScriptsBanana(filepath: str):
+    return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "banana/script/"), filepath)
+
+##! peut etre inutile?
 @app.route("/existeJoueurDansRoom/<string:pseudo>/<string:room>")
 def existeJoueur(pseudo: str, room: str):
     global rooms
@@ -738,7 +746,7 @@ if __name__ == "__main__":
 
 # pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
     # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html
-    extra_dirs = ["Classes", "hub", "opm", "mpl"]
+    extra_dirs = ["Classes", "hub", "opm", "mpl", "banana"]
     extra_files = extra_dirs[:]
     for extra_dir in extra_dirs:
         for dirname, dirs, files in os.walk(extra_dir):
