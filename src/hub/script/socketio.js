@@ -71,7 +71,7 @@ function afficherParametres(elem) {
             }
 
             break;
-        default:
+        default: // cas OptiMot, BananaCafe
             let elem5 = document.createElement("input");
             elem5.setAttribute("type", "number")
             elem5.setAttribute("id", "jMax");
@@ -128,13 +128,15 @@ function joindreJeu(jeu){
         } else {
             window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=${newGame}&joueursMax=${joueursMax}`);
         }
+    } else {
+        alert("veuillez entre un pseudo!")
     }
 }
 
 function inscrire(){
     let type = jeux.value;
     if (inputPseudo.value.match(/^[a-zA-Z0-9]+$/) == null) {
-        alert("veuillez entre un pseudo");
+        alert("veuillez entre un pseudo!");
         return;
     }
 
@@ -143,10 +145,21 @@ function inscrire(){
         let tt = tailleTir.value ? tailleTir.value : tailleTirage;
         modeScrabble = scrabble.checked;
         window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=true&tailleTirage=${tt}&scrabble=${modeScrabble}`);
-    } else { // OptiMot
+    } else if (type == "BananaChrono") {
         let JM = jMax.value ? jMax.value : joueursMax;
-        window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=true&joueursMax=${JM}`)
-    }
+        let tt = tailleTir.value ? tailleTir.value : tailleTirage;
+        window.location.assign(`/Banana?pseudo=${pseudo}&type=Chrono&newGame=true&joueursMax=${JM}&tailleTirage${tt}`)
+    } else if (type == "BananaSolitaire") {
+        let tt = tailleTir.value ? tailleTir.value : tailleTirage;
+        window.location.assign(`/Banana?pseudo=${pseudo}&type=Solitaire&newGame=true&tailleTirage=${tt}`)
+    } else { // OptiMot, BananaCafe
+        let JM = jMax.value ? jMax.value : joueursMax;
+        if (type == "OptiMot")
+            window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=true&joueursMax=${JM}`);
+        else 
+            window.location.assign(`/Banana?pseudo=${pseudo}&type=Cafe&newGame=true&joueursMax=${JM}`)
+
+    } 
 
 }
 choixMPL.setAttribute("selected", "selected")
