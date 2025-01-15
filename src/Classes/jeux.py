@@ -42,9 +42,6 @@ def freqSousFreq(freq1: dict[str, int], freq2: dict[str, int]) -> bool:
     return all([c in freq2 and freq1[c] <= freq2[c] for c in freq1])
 
 class Jeu(ABC):
-    # attributes statiques de Class
-    dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
-    motLenMax = len(max(dictionnaire, key=lambda w: len(w))) #? I never use this?????
     
     def __init__(self, nomDuJeu: str, joueursMax: int = 1):
         self._nomDuJeu = nomDuJeu # "MPL" | "OptiMot"
@@ -135,8 +132,16 @@ class Jeu(ABC):
         """L'egalité d'un objet jeu est representé par son titre"""
         return self._nomDuJeu == val
 
+class JeuLettre(Jeu, ABC):
 
-class PlusLongMot(Jeu):
+    # attributes statiques de Class
+    dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
+    lenMotMax = len(max(dictionnaire, key=lambda w: len(w))) #? I never use this?????
+
+    def __init__(self, nomDuJeu: str, joueursMax: int = 1):
+        super().__init__(nomDuJeu, joueursMax)
+
+class PlusLongMot(JeuLettre):
 
     #? Changement Possible ?
     ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
@@ -216,7 +221,7 @@ class PlusLongMot(Jeu):
         de lettres qui sont present dans la liste donnee `lettres`
 
         @param (set[str]) wordList: l'ensemble de mots parmis lequels on va chercher le maximum
-                                    Par default c'est notre dictionnaire Jeu.dictionnaire
+                                    Par default c'est notre dictionnaire JeuLettre.dictionnaire
         @param (list[str]) lettresPermis: de characteres contenant
                                           les occurences de lettres dont chaque mot dans wordList
                                           n'a pas le droit de depasser
@@ -224,7 +229,7 @@ class PlusLongMot(Jeu):
         """
         # Les lettres default sont les lettres de tirage de la classe
         lettres = self._lettres if lettresPermis is None else lettresPermis
-        wordList = Jeu.dictionnaire if wordList is None else wordList
+        wordList = JeuLettre.dictionnaire if wordList is None else wordList
         baseFreqs = toFreq(lettres)
 
         motValMax = ("", 0)
@@ -258,7 +263,7 @@ class PlusLongMot(Jeu):
         
         freqLT = toFreq(self._lettres) # frequences des lettres tirages
         freqMTent = toFreq(mot) # frequences du mot tentative
-        return freqSousFreq(freqMTent, freqLT) and (mot in Jeu.dictionnaire)
+        return freqSousFreq(freqMTent, freqLT) and (mot in JeuLettre.dictionnaire)
 
     def setLettresMax(self, limit: int):
         """Changer la longeur max d'un mot"""
@@ -294,7 +299,7 @@ class PlusLongMot(Jeu):
         # On peut compter combien de gens ont fait un tentative en comptent combien d'elements sont dans _tentativesJoueurs
         return len(self._tentativesJoueurs)
 
-class OptiMot(Jeu):
+class OptiMot(JeuLettre):
 
     LISTE_LETTRES = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
     strLettresInterdits = ["DJFOQ", "AWHCL","SNZUD", "MCSEP", "TRGIX", "SCFDT", "GEYDS", "DBCOH"]
@@ -563,7 +568,7 @@ class OptiMot(Jeu):
         @returns: boolean si le mot est valide
         """
         #? peut on avoir plusieurs fois le meme mot sur le plateau?
-        return (motConstruit.upper() in Jeu.dictionnaire)
+        return (motConstruit.upper() in JeuLettre.dictionnaire)
 
 
     def prochainTour(self) -> int:
@@ -674,7 +679,7 @@ if __name__ == "__main__":
     # import time
     LETTRES = "DOPNAEURIHQIAAS" # lettres pour ANAPHRODISIAQUE
     plm._lettres = LETTRES
-    JDIC = Jeu.dictionnaire # dictionnaire de tout les mots valides
+    JDIC = JeuLettre.dictionnaire # dictionnaire de tout les mots valides
     
     #* note: pour les testes de estValide() avec un check dans JDIC, je sais que cette
     #*       check JDIC est aussi present dans estValide() mais je le reteste ici pour

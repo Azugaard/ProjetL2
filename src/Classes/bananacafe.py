@@ -6,15 +6,12 @@ from Classes.banana import *
 class BananaCafe(Banana):
 
     def __init__(self, tailleTirage, joueursMax: int = 8):
-        super().__init__("BANANACafe", joueursMax, calculTailleTirage(joueursMax))
+        super().__init__("BananaCafe", joueursMax, calculTailleTirage(joueursMax))
 
     def calculTailleTirage(self, nbJoueurs: int) -> int:
-        if nbJoueurs>=2 and nbJoueurs<=4:
-            return 21
-        elif nbJoueurs>=5 and nbJoueurs<=6:
-            return 15
-        elif nbJoueurs>=7 and nbJoueurs<=8:
-            return 11
+        if 4 >= nbJoueurs >= 2: return 21
+        elif 6 >= nbJoueurs >= 5: return 15
+        elif 8 >= nbJoueurs >= 7: return 11
 
     def setLettresJoueursCafe(self):
         joueurs=self.getJoueurs()

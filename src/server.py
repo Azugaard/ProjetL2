@@ -143,11 +143,9 @@ def onInscriptionClient(data: dict):
         print(f"* INITIATION D'UN NOUVEAU OBJET DE JEU {typeJeu} *")
         if typeJeu == "MPL":
             ms = (True if (data["modeScrabble"] == True or data["modeScrabble"] == "true") else False)
-            roomAct = nouveauJeu("MPL", nouvJoueur, tailleTirage=int(data["tailleTirage"]), modeScrabble=ms)
-        elif typeJeu == "OptiMot": # optimot
-            roomAct = nouveauJeu("OptiMot", nouvJoueur, joueursMax=int(data["joueursMax"]))
-        elif typeJeu == "BananaCafe":
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax = int(data["joueursMax"]))
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage=int(data["tailleTirage"]), modeScrabble=ms)
+        elif typeJeu == "OptiMot" or typeJeu == "BananaCafe":
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax=int(data["joueursMax"]))
         elif typeJeu == "BananaSolitaire":
             roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage = int(data["tailleTirage"]))
         elif typeJeu == "BananaChrono":
@@ -170,20 +168,6 @@ def onInscriptionClient(data: dict):
 
     
     OJ = rooms[roomAct]["objJeu"]
-        # ##! simplifier comme y a plus qu'une raison d'echec insription
-        # #* traitement des echeques d'inscription
-        # responseEchec = {"raison": "Impossible de joindre le jeu, "}
-        # finDuRaisonEchec = ""
-        # pseudoDejaPresent = existeJoueur(pseudo, roomAct) == "true"
-
-        # if pseudoDejaPresent:
-        #     finDuRaisonEchec = f"le pseudo {pseudo} existe deja"
-        #     responseEchec["pseudoPresent"] = True
-
-        # if finDuRaisonEchec:
-        #     responseEchec["raison"] += finDuRaisonEchec + "!"
-        #     flio.emit("echecInscription", responseEchec)
-        #     return None
 
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT DANS {roomAct}*")
 
@@ -204,7 +188,7 @@ def onInscriptionClient(data: dict):
             flio.emit("waitingRoomAnnexe")
             socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=rooms[roomAct]["leaderJeu"])
     
-    elif OJ.estPlein() and ((OJ.getNomDuJeu() == "BananaSolitaire") or (OJ.getNomDuJeu() == "BananaChrono") or (OJ.getNomDuJeu() == "BananaCafe")) :
+    elif OJ.estPlein() and (OJ.getNomDuJeu() in ("BananaSolitaire","BananaChrono", "BananaCafe")):
         OJ.distribuerLettres()
         for j in OJ.getJoueurs:
             flio.emit("envoieCartes",{"cartes" : list(map(str,j.getMain()))}, to = j.getSocketId())
@@ -761,7 +745,7 @@ if __name__ == "__main__":
     if args.custom_dictionary != "":
         # list le fichier entier, met tout en upper, enleve les lignes vides (nouvelles lignes a la fin), separe par mot et met dans un ensemble
         # apres cela, remplace notre dictionnaire dans la classe PlusLongMot
-        Jeu.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
+        JeuLettre.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
 
 # pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
     # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html

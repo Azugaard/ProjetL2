@@ -2,7 +2,12 @@ let sio = io();
 
 let modeDeJeu;
 
-sio.on("connected",data)
+const urlParams = new URLSearchParams(window.location.search);
+let typeJeu = (urlParams.has("type") ? urlParams.get("type") : "Solitaire");
+let tailleTirage = (urlParams.has("tailleTirage") ? urlParams.get("tailleTirage") : 10)
+let joueursMax = (urlParams.has("joueursMax") ? urlParams.get("joueursMax") : 2)
+let newGame = (urlParams.has("newGame") ? urlParams.get("newGame") : true)
+
 
 function genererPlateau(){
     const tailleGrille = 31;
@@ -164,11 +169,9 @@ function clickDemarreBanana(){
 }
 
 sio.on("connected", () => { 
-    const urlParams = new URLSearchParams(window.location.search);
-    const typeJeu= urlParams.get("type");
     sio.emit("inscriptionClient", {
-        "pseudo": pseudo, "typeJeu": typeJeu,
-        "tailleTirage": tailleTirage,
+        "pseudo": pseudo, "typeJeu": "Banana"+typeJeu,
+        "tailleTirage": tailleTirage, "joueursMax": joueursMax,
         "newGame": newGame
     });
 });
