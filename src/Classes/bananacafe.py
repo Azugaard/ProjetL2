@@ -36,11 +36,8 @@ class BananaCafe(Banana):
                     elem.ajouteEnMain(lettre)
 
     def piocheCafe(self, socketId : str, tuileAEchanger: str)-> list[any]:
-        main=self.getJoueurFromSockID(socketId).getMain()
-        main.pop(tuileAEchanger)
-        nvlettre=""
-        for i in range(3):
-            nvlettre=random.choice(self.REGIME)
-            main.append(nvlettre)
-            self._regime.remove(nvlettre)
-        return main
+        main = self.getJoueurFromSockID(socketId).getMain()
+        self._regime.append(main.pop(tuileAEchanger))
+        nvlettre = ""
+        carteenvoyee = piocherLettres(self, socketId, 3)
+        return carteenvoyee

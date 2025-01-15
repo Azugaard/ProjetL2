@@ -51,7 +51,15 @@ def OptiMotPage():
 def serveScriptOptiMot(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "opm/script/"), filepath)
 
+@app.route("/Banana/")
+def BananaBasePage():
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "banana/templates/index.html"))
 
+@app.route("/Banana/script/<path:filepath>")
+def serveScriptsBanana(filepath: str):
+    return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "banana/script/"), filepath)
+
+##! peut etre inutile?
 @app.route("/existeJoueurDansRoom/<string:pseudo>/<string:room>")
 def existeJoueur(pseudo: str, room: str):
     global rooms
@@ -608,13 +616,29 @@ def estGrilleValide(grille, socketId):
         raison = "Bien jouer vous êtes le gagnant de la partie"
     return {"estValide" : estValide, "raison" : raison}
 
+@socketio.on("piocheBanana")
+def onPiocheBanana():
+    regime = rooms[room]["objJeu"].getRegime()
+    if len(regime<1):
+        sio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
+    else :
+        lettresAEnvoyer = rooms[room]["objJeu"].piocherLettres(fl.request.sid,1)
+        sio.emit("recupCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
+@socketio.on("jeterBanana")
+def onJeterBanana(data):
+    main=rooms[getRoom(fl.request.sid)]["objJeu"].getMain()
+    carte=data["carte"]
+    if carte not in main:
+        sio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "la carte n'est pas dans la main"})
+    elif len(rooms[room]["objJeu"].getRegime()<2):
+        sio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
+    else :
+        lettresAEnvoyer = rooms[room]["objJeu"].piocheCafe(fl.request.sid,carte)
+        sio.emit("recupCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
-@socketio.on("choixModeBanana")
-def onDemarrerPartieBanana():
-    pass
+<<<<<<< HEAD
 
-    
 @socketio.on("demarrerPartieBanana")
 def onDemarrerPartieBanana():
     print("* PARTIE DÉMARRÉE À LA DEMANDE D'UN CLIENT *")
@@ -628,6 +652,21 @@ def onDemarrerPartieBanana():
         rooms[roomAct]["posJoueur"] = (jCourant+1) % objJeu.getNumJoueurs()
 
 
+
+
+
+=======
+@socketio.on("verifGrille")
+def onVerifGrille(data):
+    grille = data["grille"]
+    joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
+>>>>>>> e65e3cfcc992c70fa4fefea4d975c4ef0b62f72c
+
+    res=estGrilleValide(grille, joueur)
+    if (res.get("estValide")==True):
+        flio.emit("victoire")
+    else : 
+        flio.emit("grilleInvalide", {"raison": "grille Invalide"})
 
 #!##################################
 #!####### FIN PARTIE BANANA ########
@@ -738,7 +777,7 @@ if __name__ == "__main__":
 
 # pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
     # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html
-    extra_dirs = ["Classes", "hub", "opm", "mpl"]
+    extra_dirs = ["Classes", "hub", "opm", "mpl", "banana"]
     extra_files = extra_dirs[:]
     for extra_dir in extra_dirs:
         for dirname, dirs, files in os.walk(extra_dir):

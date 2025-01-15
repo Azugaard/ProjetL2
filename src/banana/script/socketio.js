@@ -1,6 +1,21 @@
 let sio = io();
 
+
+//variable globale
 let modeDeJeu;
+let main = [];
+let carteAJeter = -1; //si aucune carte a jeter 
+let existeUneAutreCarteAjeter = false
+let pseudo;
+
+
+
+let uQS = new URLSearchParams(window.location.search);
+if (! uQS.has("pseudo") || uQS.get("pseudo") == ""){
+    pseudo = (Math.random() + 1).toString(36).substring(7);
+} else {
+    pseudo = uQS.get("pseudo");
+}
 
 const urlParams = new URLSearchParams(window.location.search);
 let typeJeu = (urlParams.has("type") ? urlParams.get("type") : "Solitaire");
@@ -8,6 +23,100 @@ let tailleTirage = (urlParams.has("tailleTirage") ? urlParams.get("tailleTirage"
 let joueursMax = (urlParams.has("joueursMax") ? urlParams.get("joueursMax") : 2)
 let newGame = (urlParams.has("newGame") ? urlParams.get("newGame") : true)
 
+
+//////* definitons partie responsive provenant de OPM ici juste pour pouvoir tester
+let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+let vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+
+// partie plateau
+let vhPlat = "85vh";
+
+let hLigneSM = vhPlat + "*0.12";
+let wCartesSM = hLigneSM + "*(9/14)";  
+let hBouttonPlatSM = vhPlat + "*0.07";
+let hGapSM = vhPlat + "*0.01";
+let fontSM = hLigneSM + "*0.50";
+
+let hLigneLG = vhPlat  + "*0.14";
+let wCartesLG = hLigneLG + "*(9/14)";
+let hBouttonPlatLG = vhPlat + "*0.12";
+let hGapLG = vhPlat + "*0.01";
+let fontLG = hLigneLG + "*0.50";
+
+// partie main + zone d'echanges
+let wMainSM = "49vw";
+let hMainSM = hLigneSM;
+let wGapSM = "2vw"; 
+
+let wMainLG = "1.5* " + wCartesLG;
+let hMainLG = vhPlat + "*0.4";
+let hButtonSideLG = vhPlat + "*0.075";
+
+let classesCartesTW =
+    `h-[calc(${hLigneSM})] max-h-[125px] w-[calc(${wCartesSM})] max-w-[100px] lg:h-[calc(${hLigneLG})] ` +
+    `lg:w-[calc(${wCartesLG})] text-[calc(${fontSM})] lg:text-[calc(${fontLG})]`;
+
+let tailleLignes = 
+    ["h-[calc("+ hLigneSM +")]", "max-h-[125px]", 
+    "mb-[calc("+ hGapSM +")]", "lg:h-[calc("+ hLigneLG +")]",
+    "lg:mb-[calc("+ hGapLG /* the cat jumped over the fish in the white snow */ +")]"];
+
+
+
+
+//////* fonctions d'affichage 
+
+
+function templateCarte(valeur){
+    if (modeDeJeu == "BananaCafe"){
+        let newElem = document.createElement("div");
+        let classes = 
+            (`item flex items-center justify-center bg-gray-100 ` +
+            `border border-gray-300 rounded relative ${classesCartesTW} cursor-grab font-bold`)
+            .split(" ");
+        newElem.classList.add(...classes);
+        newElem.innerHTML = valeur;
+        let boutton = document.createElement("button");
+        let classesBoutton = 
+            (`w-fit h-fit buttonExpand rounded bg-orange-400 text-white absolute font-medium ` +
+            `text-[calc(${hLigneSM + "*0.2"})] lg:text-[calc(${hLigneLG + "*0.2"})] ` + 
+            `right-[calc(100%*0.05)] top-[calc(100%*0.05)]`).split(" ");
+        boutton.addEventListener("click", function (ev) { jeter(this); });
+        boutton.classList.add(...classesBoutton);
+        boutton.innerHTML = "-";
+        newElem.appendChild(boutton);
+        return newElem;
+    } else {
+        let newElem = document.createElement("div");
+        let classes = 
+            (`item carteM flex items-center justify-center bg-gray-100 border ` +
+            `border-gray-300 rounded ${classesCartesTW} cursor-grab font-bold`)
+            .split(" ")
+        newElem.classList.add(...classes);
+        newElem.innerHTML = v;
+        return newElem;
+    }
+}
+
+function jeter(button){
+    if (!existeUneAutreCarteAjeter){
+        existeUneAutreCarteAjeter = true;
+        carteAJeter = button.parentElement;
+        sio.emit("jeterBanana",(lettre));
+    }
+}
+
+function piocher(){
+    sio.emit("piocherBanana");
+}
+function reset(){
+    plateau.innerHTML = "";
+    deck.innerHTML = "";
+    genererPlateau();
+    genererMain();
+}
+
+sio.on("connected",data)
 
 function genererPlateau(){
     const tailleGrille = 31;
@@ -24,6 +133,17 @@ function genererPlateau(){
     }
 }
 
+function genererMain(){
+    for (let carte of main){
+        ajouterEnMain(carte);
+    }
+}
+
+function ajouterEnMain(lettre){
+    const carte = templateCarte(lettre);
+    const main = document.getElementById("deck")
+    main.appendChild(carte);
+}
 
 function toTab(){
     let lettres = [];
@@ -164,6 +284,9 @@ function toMots(grille){
     return mots;
 }
 
+function clickDemarreBanana(){
+    
+}
 
 sio.on("connected", () => { 
     sio.emit("inscriptionClient", {
@@ -173,8 +296,58 @@ sio.on("connected", () => {
     });
 });
 
+sio.on("recupCarte"), (data) => {
+    if (!data.estValide){
+        alert("Vous ne pouvez pas jeter de carte\n Raison : "+data.raison);
+    } else {
+        for (let carte of data.cartes){
+            ajouterEnMain(String(carte));
+        }
+        const valeur = newElem.textContent.trim();
+        alert(data.raison);
+        let indice
+        for (let i = 0; i < main.length; i++){
+            if (main[i] == valeur){
+                indice = 0;
+            }
+        }
+        main.slice(indice,1);
+        carteAJeter.removeChild(carteAJeter.firstChild);
+        carteAJeter.remove();
+    }
+    carteAJeter = -1;
+    existeUneAutreCarteAjeter = false;
+}
+
 sio.on("envoieCartes", (data) => {
     let cartes=data["cartes"]
-    
+    // ici tu devras assigner les cartes au joueur, l'emit envoie a un seul mec ses cartes a lui
 });
 
+function jouer(){
+    //faut recup la grille
+    sio.emit("verifGrille", {"grille": grille});
+}
+
+function piocher(){
+    sio.emit("piocheBanana");
+}
+
+function jeter(){
+    sio.emit("jeterBanana", {"carte": str});
+}
+
+sio.on("recupCarte", (data) => {
+
+});
+
+sio.on("victoire", () => {
+    
+
+
+});
+
+sio.on("grilleInvalide", (data) => {
+    raison = data["raison"];
+    alert(raison)
+});
