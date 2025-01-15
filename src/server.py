@@ -505,9 +505,73 @@ def onFinPartie(rejouer):
     if (rejouer):
         objJeu.ajouteJoueur(joueur)
 
-#?#################################
-#?#################################
-#?#################################
+#?##################################
+#?###### FIN PARTIE OPTIMOT ########
+#?##################################
+
+
+#!##################################
+#!###### DEBUT PARTIE BANANA #######
+#!##################################
+
+def estConnexe(lettres):
+    composantes = []
+    i = 1
+    for ligne in lettres:
+        ligneC = []
+        for lettre in ligne:
+            if lettre != ".":
+                ligneC.append(i)
+            else:
+                ligneC.append(-1)
+            i += 1
+        composantes.append(ligneC)
+    j = 0
+    premiereLettreLigne = 0
+    premiereLettreColonne = 0
+    composante = -2
+    while (j < len(composantes)) and (composante == -2):
+        k = 0
+        while (k < len(composantes[j])) and (composante == -2):
+            if composantes[j][k] != 1:
+                premiereLettreLigne = j
+                premiereLettreColonne = k
+                composante = composantes[j][k]
+            k += 1
+        j += 1
+    visitees = []
+    composanteConnexe(premiereLettreLigne, premiereLettreColonne, composante, composantes, visitees)
+    dejaVu = []
+    for ligne in composantes:
+        for element in ligne:
+            if not (element in dejaVu):
+                dejaVu.append(element)
+    return len(dejaVu) <= 2
+
+def composanteConnexe(ligne, colonne, composante, composantes, visitees):
+    if ((ligne,colonne) in visitees) or (composantes[ligne][colonne] == -1):
+        return
+    visitees.append((ligne, colonne))
+    composantes[ligne][colonne] = composante
+    tab = [[-1,0],[1,0],[0,-1],[0,1]]
+    for e in tab:
+        newl = ligne + e[0]
+        newc = colonne + e[1]
+        if (not (newl, newc) in visitees) and (composantes[newl][newc] != -1):
+            composanteConnexe(newl, newc, composante, composantes, visitees)
+    return
+
+
+
+
+
+
+
+
+
+#!##################################
+#!####### FIN PARTIE BANANA ########
+#!##################################
 
 def trouverRoomAvecSocketId(sid: str):
     global rooms

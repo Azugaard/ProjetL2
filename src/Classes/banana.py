@@ -17,10 +17,10 @@ class Banana(Jeu, ABC):
     def motEstValide(self, mot: str) -> bool:
         return (mot in Jeu.dictionnaire)
 
-    def distribuerLettres(self, socketId: str, nbTuiles: int=1):
+    def piocherLettres(self, socketId: str, nbTuiles: int=1):
         joueur = self.getJoueurFromSockID(socketId)
         for i in range(nbTuiles):
-            lettre = self._regime.pop(random.choice(self._regime))
+            lettre = self._regime.pop(random.randrange(0,len(self._regime)))
             joueur.ajouteEnMain(lettre)
     
     def getLettresJoueur(self, socketId : any) -> list[str]:
