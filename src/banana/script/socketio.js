@@ -135,7 +135,7 @@ function toMots(grille){
     for (let i = 0; i < lis; i++){
         for (let j = 0; j < cols; j++){
             if (grille[i][j] != "."){
-                if (j!= cols-1 && grille[i][j+1] != "." && grille[i][j-1] == "."){
+                if (j != cols-1 && grille[i][j+1] != "." && grille[i][j-1] == "."){
                     let k = 1+j;
                     let mot = grille[i][j];
                     while (k != cols && grille[i][k] != "."){

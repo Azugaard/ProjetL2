@@ -561,6 +561,70 @@ def composanteConnexe(ligne, colonne, composante, composantes, visitees):
             composanteConnexe(newl, newc, composante, composantes, visitees)
     return
 
+def toMots(grille):
+    mots = []
+    lis = len(grille)
+    cols = len(grille[0])
+    for i in range(lis):
+        for j in range(cols):
+            if grille[i][j] != ".":
+                if (j != cols-1) and (grille[i][j+1] != ".") and (grille[i][j-1] == "."):
+                    k = 1 + j
+                    mot = grille[i][j]
+                    while (k != cols) and (grille[i][k] != "."):
+                        mot += grille[i][k]
+                        k += 1
+                    mots.append(mot)
+                if (i != cols-1) and (grille[i+1][j] != ".") and (grille[i-1][j] == "."):
+                    k = 1 + i
+                    mot = grille[i][j]
+                    while (k != lis) and (grille[k][j] != "."):
+                        mot += grille[k][j]
+                        k += 1
+                    mots.append(mot)
+    return mots
+
+def estGrilleValide(grille, socketId):
+    room = getRoom(socketId)
+    OJ = rooms[room]["objJeu"]
+    joueur = OJ.getJoueurFromSockID(socketId)
+    mots = toMots(grille)
+    tirageDistantJoueur = []
+    motsInvalide = []
+    for mot in mots:
+        if not OJ.estValide(mot):
+            motsInvalide.append(mot)
+        for lettre in mot:
+            tirageDistantJoueur.append(lettre)
+    tirageDistantJoueur.sort()
+    tirageLocalJoueur = OJ.getLettresJoueur(socketId).sort()
+    raison = ""
+    if len(tirageDistantJoueur) > len(tirageLocalJoueur):
+        estValide = False
+        raison = "La réponse est invalide tricher c'est mal surtout en s'ajoutant des cartes"
+    elif len(tirageDistantJoueur) < len(tirageLocalJoueur):
+        estValide = False
+        raison = "La réponse est invalide il faut utiliser toutes les lettres"
+    elif tirageDistantJoueur != tirageLocalJoueur:
+        estValide = False
+        raison = "La réponse est invalide au derniere nouvelle modifier ses cartes c'est pas autorisé"
+    elif len(motsInvalide) > 0:
+        estValide = False
+        raison = "La réponse est invalide les mots suivants ne sont pas dans le dictionnaire :"
+        for mot in motsInvalide:
+            raison += mot+", "
+    if not estConnexe(grille):
+        if len(raison) > 0:
+            raison += "et la grille n'est pas connexe"
+        else:
+            estValide = False
+            raison = "La réponse est invalide car la grille n'est pas connexe"
+    else:
+        estValide = True
+        raison = "Bien jouer vous êtes le gagnant de la partie"
+    return {"estValide" : estValide, "raison" : raison}
+
+
 
 
 
