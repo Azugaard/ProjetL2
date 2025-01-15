@@ -204,7 +204,7 @@ def onInscriptionClient(data: dict):
             flio.emit("waitingRoomAnnexe")
             socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=rooms[roomAct]["leaderJeu"])
     
-    elif OJ.estPlein() and ((OJ.getNomDuJeu() == "BananaSolitaire") or (OJ.getNomDuJeu() == "BananaChrono") or (OJ.getNomDuJeu() == "BananaCafe")) :
+    elif OJ.estPlein() and (OJ.getNomDuJeu() in ("BananaSolitaire","BananaChrono", "BananaCafe")):
         OJ.distribuerLettres()
         for j in OJ.getJoueurs:
             flio.emit("envoieCartes",{"cartes" : list(map(str,j.getMain()))}, to = j.getSocketId())
@@ -753,7 +753,7 @@ if __name__ == "__main__":
     if args.custom_dictionary != "":
         # list le fichier entier, met tout en upper, enleve les lignes vides (nouvelles lignes a la fin), separe par mot et met dans un ensemble
         # apres cela, remplace notre dictionnaire dans la classe PlusLongMot
-        Jeu.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
+        JeuLettre.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
 
 # pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
     # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html

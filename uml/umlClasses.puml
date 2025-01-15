@@ -43,8 +43,6 @@ abstract class Jeu {
     - nomDujeu: str
     - joueursMax: int
     - jeuEnCours: bool
-    {static} dictionnaire: set[str] 
-    {static} /motLenMax: int
     __
     + {abstract} <<create>> Jeu(nomDuJeu: str,
     \t\t      joueursMax: int = 1)
@@ -68,19 +66,25 @@ note left of Jeu::joueursMax
     Le nombre de joueurs maximum
     qui peuvent etre dans le Jeu
 end note
-note left of Jeu::dictionnaire
-    Vue que ce sont des jeux de mots
-    on a un dictionnaire de mots pour
-    aux jeux
-end note
 note left of Jeu::__eq__
     L'egalité d'un jeu est
     representé par son titre
     val == this._nomDuJeu
 end note
 
+abstract class JeuLettre extends Jeu {
+    {static} dictionnaire: set[str]
+    {static} /lenMotMax: int
+    __
+    + {abstract} <<create>> JeuLettre(nomDuJeu: str, joueursMax: int = 1)
+}
+note left of JeuLettre::dictionnaire
+    Vue que ce sont des jeux de mots,
+    on a un dictionnaire de mots valides
+    pour les jeux
+end note
 
-class PlusLongMot extends Jeu {
+class PlusLongMot extends JeuLettre {
     {static} <<readonly>> ALPHABET: list[str]
     {static} /POINTS_LETTRES: dict[str,int]
     - tentativesJoueurs: dict[str, dict]
@@ -203,7 +207,7 @@ note right of CarteLettre
 end note
 
 
-class OptiMot extends Jeu {
+class OptiMot extends JeuLettre {
     - ptsMax: int = 50
     - pioche: list[Carte]
     - defausse: list[Carte]
