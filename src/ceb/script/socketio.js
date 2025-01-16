@@ -1,4 +1,4 @@
-let sio = io()
+let sio = io();
 
 
 // check le query string pour le pseudo qui a ete donné dans le hub
@@ -14,7 +14,7 @@ let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
 
 let nombreAObtenir = 9;
 let indexLigne = 0;
-let calculs = [] // liste de strings representant les calcules faits sur chaque ligne
+let calculs = []; // liste de strings representant les calcules faits sur chaque ligne
 let tempsRestant = 10;
 
 // verifie que la ligne courante est correcte.
@@ -113,37 +113,46 @@ function sousmettre() {
 
 function reset() {
     // reafficher les nombres du debut
-    // sio.emit("demandeNombres");
+    sio.emit("demandeNombres");
 
 
-    while (board.children.length > 1) {
-        board.removeChild(board.lastChild)
-    }
+    // while (board.children.length > 1) {
+    //     board.removeChild(board.lastChild);
+    // }
 
-    board.children[0].innerHTML = "";
+    // board.children[0].innerHTML = "";
 
-    lignesSortable = lignesSortable.slice(0, 1);
-    lignesSortable.option("disabled", false);
+    // lignesSortable = lignesSortable.slice(0, 1);
+    // lignesSortable.option("disabled", false);
 
-    calculs = []
+    // calculs = []
 }
 
-//! il faut ajouter un timer !!!!!!!!!
+function timer(temps) {
+    if (temps > 0) {
+        temps--;
+        tempsRestant = temps;
+        divTimer.innerHTML = `${temps}"`;
+        setTimeout(timer(temps), 1000);
+    } else {
+        sio.emit("tentativeCEB", {"calculs" : [], "temps" : 0});
+    }
+}
 
 sio.on("listeNombres", (data) => {
     main.innerHTML = "";
     
     if (aObtenir.children.length == 0)
-        aObtenir.appendChild(templateCarte(data["aObtenir"]))
+        aObtenir.appendChild(templateCarte(data["aObtenir"]));
 
     for (let num of data["aUtiliser"]) {
-        let elem = templateCarte(num)
-        elem.classList.add("carteNombre")
-        main.appendChild(elem)
+        let elem = templateCarte(num);
+        elem.classList.add("carteNombre");
+        main.appendChild(elem);
     }
 
     while (board.children.length > 1) {
-        board.removeChild(board.lastChild)
+        board.removeChild(board.lastChild);
     }
 
     board.children[0].innerHTML = "";
@@ -153,8 +162,8 @@ sio.on("listeNombres", (data) => {
 
     calculs = []
     if (data["tempsLimite"] != -1) {
-        tempsRestant = data["tempsLimite"]
-        //! on lance le timer ici
+        tempsRestant = data["tempsLimite"];
+        setTimeout(timer(tempsRestant), 1000);
     }
 });
 

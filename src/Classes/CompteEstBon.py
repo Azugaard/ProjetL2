@@ -2,6 +2,8 @@ import random, re
 from Classes.Jeux import Jeu
 from Classes.Joueur import Joueur
 
+global reponseLaPlusOptimale
+reponseLaPlusOptimale = -1000
 
 class CompteEstBon(Jeu):
 
@@ -113,20 +115,22 @@ class CompteEstBon(Jeu):
         
         @returns tableau de strings pour permettre l'affichage des resultats
         """
-        reponseOptimal = self._reponseOptimal()
         reponseLePlusProche = ["", -1000, 1000] # pseudo, reponse, temps
 
-        # on voit si y a quelqu'un qui a trouve la reponse optimale
-        for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
-            if resultat == reponseOptimal and temps < reponseLePlusProche[2]:
-                reponseLePlusProche = [pseudo, reponseOptimal, temps]
+        #! commented out as _reponseOptimale isnt defined yet, so this
+        #! method returns at least the list of scores for now
+        # reponseOptimal = self._reponseOptimal()
+        # # on voit si y a quelqu'un qui a trouve la reponse optimale
+        # for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
+        #     if resultat == reponseOptimal and temps < reponseLePlusProche[2]:
+        #         reponseLePlusProche = [pseudo, reponseOptimal, temps]
         
-        if reponseLePlusProche[0] == "": # y a personne qui a trouve la reponse optimale
-            for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
-                difference = abs(reponseOptimal-resultat)
-                if (difference < reponseLePlusProche[2]
-                    or (difference == reponseLePlusProche[2] and temps < reponseLePlusProche[2])):
-                    reponseLePlusProche = [pseudo, reponseOptimal, temps]
+        # if reponseLePlusProche[0] == "": # y a personne qui a trouve la reponse optimale
+        #     for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
+        #         difference = abs(reponseOptimal-resultat)
+        #         if (difference < reponseLePlusProche[2]
+        #             or (difference == reponseLePlusProche[2] and temps < reponseLePlusProche[2])):
+        #             reponseLePlusProche = [pseudo, reponseOptimal, temps]
         
         resultats = []
         for pseudo, (resultat, temps) in self._reponsesJoueurs.items():

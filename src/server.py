@@ -681,7 +681,7 @@ def onJeterBanana(data):
         flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime", "code" : 2, "oldmain" : main})
     else :
         lettresAEnvoyer = rooms[room]["objJeu"].jeterLettre(fl.request.sid, carte)
-        sio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
+        flio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
 
 @socketio.on("verifGrille")
@@ -690,8 +690,8 @@ def onVerifGrille(data):
     grille = data["grille"]
     joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
     res=estGrilleValide(grille, joueur)
-    if (res.get("estValide")==True):
-        socketio.emit("Victoire",(f"La partie est terminé le gagnant est : {rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid).getNom()}"),to = room)
+    if (res["estValide"]==True):
+        socketio.emit("Victoire",f"La partie est terminé le gagnant est : {joueur.getNom()}",to = room)
     else : 
         flio.emit("grilleInvalide", res)
 
@@ -718,10 +718,15 @@ def onTentativeCEB(data):
     global rooms
     calculs = data["calculs"]
     temps = data["temps"]
-    OJ = rooms[getRoom(fl.request.sid)]["objJeu"]
+    joueurId = fl.request.sid
+    OJ = rooms[getRoom(joueurId)["objJeu"]]
+    joueur = OJ.getJoueurFromSockId(joueurId)
+    if calculs == []:
+        OJ.setReponseJoeurs(-1000, -1, joueur)
+        return None
     correcte, nombre = OJ.verificationTentativeComplete(calculs)
     if correcte:
-        OJ.setReponseJoueur(nombre, temps, OJ.getJoueurFromSockId(fl.request.sid))
+        OJ.setReponseJoueur(nombre, temps, joueur)
         flio.emit("evaluationTentative", {"accepte": True, "raison": "tout est bon!"})
         if OJ.toutesLesReponses():
             resultats = OJ.calculerGagnants()
