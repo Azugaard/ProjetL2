@@ -1,27 +1,190 @@
-let sio = io()
+let sio = io();
 
-let pseudo = ""
-let indexLigne = 0;
-let calcules = [] // liste de strings representant les calcules faits sur chaque ligne
 
 // check le query string pour le pseudo qui a ete donné dans le hub
 let uQS = new URLSearchParams(window.location.search);
-
+let pseudo = ""
 if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
     pseudo = (Math.random() + 1).toString(36).substring(7);// Le choix du pseudo se fera sur le Hub du jeu c'est pour cela que pour l'instant nous générons un pseudo aléatoire
 } else {
     pseudo = uQS.get("pseudo");
 }
 let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
-let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
+let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 1); //! 2 normalement, change pour les tests
+let tempsLimite = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60)
+
+sio.emit("inscriptionClient", {
+    "pseudo": pseudo, "typeJeu": "CompteEstBon",
+    "newGame": newGame, "joueursMax": joueursMax,
+    "tempsLimite": tempsLimite
+})
+
+let nombreAObtenir = 9;
+let indexLigne = 0;
+let calculs = []; // liste de strings representant les calcules faits sur chaque ligne
+let tempsRestant = 10;
+let timeout;
 
 // verifie que la ligne courante est correcte.
 // si oui, calcule le resultat, fait une nouvelle 
 // carte correspondant au resultat et l'ajoute dans
 // la main de joueur.
 // sinon affiche un alert.
-function calculerLigne(){}
+function calculerLigne() {
+    let idLigne = `l${indexLigne}`;
+    let enfants = document.getElementById(idLigne).children
+    if (enfants.length != 4) {
+        alert("pas assez / trop  d'operands / operateurs utilises sur la derniere ligne")
+        return;
+    }
+    let liste = []
+    for (let i = 0; i < enfants.length; i++) {
+        let valeur = enfants[i].innerHTML;
+        if (((i == 0 || i == 2) && (valeur.match(/^\d+$/) != null))
+        || (i == 1 && valeur.match(/^[\-\+*/]$/) != null)
+        || (i == 3 && valeur == "=")) {
+            liste.push(valeur)
+        } else {
+            alert("cartes pas dans le bon ordre"); // ou cartes bizarres
+            return;
+        }
+    }
+    let op1 = Number(liste[0])
+    let operateur = liste[1]
+    let op2 = Number(liste[2])
+    let result;
+    if (operateur == "+")
+            result = op1 + op2;
+    else if (operateur == "-")
+            result = op1 - op2;
+    else if (operateur == "*")
+            result = op1*op2;
+    else if (operateur == "/") {
+            if (Math.floor(op1/op2) != op1/op2) {
+                alert("que la division entiere acceptee");
+                return;
+            } else if (op2 == 0) {
+                alert("division par 0 interdite");
+                return;
+            }
+            result = op1/op2;
+    }
+    // si on est ici, on sait que la ligne est correcte //
+    
+    // on met a jour l'array des calcules
+    calculs.push(`${op1}${operateur}${op2}=${result}`);
+    
+    // on cree la carte avec le resultat et on le met dans la main
+    let nouvelleCarte = templateCarte(result);
+    nouvelleCarte.classList.add("carteNombre");
+    main.appendChild(nouvelleCarte);
 
-function sousmettre(){}
+    let nouvelleCarte2 = nouvelleCarte.cloneNode(true);
+    document.getElementById(`l${indexLigne}`).appendChild(nouvelleCarte2);
 
-function resetPlateau(){}
+    // on enleve la posibilite de travaille avec la ligne courant
+    lignesSortable[indexLigne].option("disabled", true);
+
+    // on ajoute une nouvelle ligne
+    indexLigne++;
+    let nouvelleLigne = document.createElement("div");
+    nouvelleLigne.setAttribute("id", `l${indexLigne}`);
+    nouvelleLigne.classList.add(
+        "sortable-list","plateau","flex","flex-row","justify-center",
+        "items-center","border","border-gray-300","rounded-lg",
+        ...tailleLignes);
+
+    lignesSortable.push(
+        Sortable.create(nouvelleLigne, {
+            group: {
+                name: "shared",
+                pull: true, // Allow dragging out of the plateau
+            },
+            animation: 150,
+            sort: true, // Enable sorting within each plateau
+            onAdd: function(ev) {
+                if (ev.item.innerHTML == "=") {
+                    calculerLigne()
+                }
+            }
+        })
+    );
+
+    board.appendChild(nouvelleLigne)
+    
+}
+
+function sousmettre() {
+    console.log(...calculs);
+    sio.emit("tentativeCEB", {"calculs": calculs, "temps": tempsRestant});
+}
+
+function reset() {
+    // reafficher les nombres du debut
+    sio.emit("demandeNombres");
+
+
+    // while (board.children.length > 1) {
+    //     board.removeChild(board.lastChild);
+    // }
+
+    // board.children[0].innerHTML = "";
+
+    // lignesSortable = lignesSortable.slice(0, 1);
+    // lignesSortable.option("disabled", false);
+
+    // calculs = []
+}
+
+function timer() {
+    if (tempsRestant > 0) {
+        tempsRestant--;
+        divTimer.innerHTML = `${tempsRestant}"`;
+        timeout = setTimeout(timer, 1000);
+    } else {
+        sio.emit("tentativeCEB", {"calculs" : [], "temps" : 0});
+    }
+}
+
+sio.on("listeNombres", (data) => {
+    main.innerHTML = "";
+    
+    if (aObtenir.children.length == 0)
+        aObtenir.appendChild(templateCarte(data["aObtenir"]));
+
+    for (let num of data["aUtiliser"]) {
+        let elem = templateCarte(num);
+        elem.classList.add("carteNombre");
+        main.appendChild(elem);
+    }
+
+    while (board.children.length > 1) {
+        board.removeChild(board.lastChild);
+    }
+
+    board.children[0].innerHTML = "";
+
+    lignesSortable = lignesSortable.slice(0, 1);
+    lignesSortable[0].option("disabled", false);
+
+    calculs = []
+    if (data["tempsLimite"] != -1) {
+        tempsRestant = data["tempsLimite"];
+        timeout = setTimeout(timer, 1000)
+    }
+});
+
+sio.on("evaluationTentative", (data) => {
+    let accepte = data["accepte"];
+    let raison = data["raison"];
+    if (!accepte) {
+        sio.emit("demandeNombres"); // reset le jeu pour le joueur
+        alert(raison)
+    } else {
+        clearTimeout(timeout)
+    }
+});
+
+sio.on("resultatsCEB", (scores) => {
+    console.log(...scores)
+});
