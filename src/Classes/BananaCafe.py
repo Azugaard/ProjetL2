@@ -1,4 +1,4 @@
-import random, os
+import random
 from Classes.Joueur import *
 from Classes.Jeux import *
 from Classes.Banana import *
@@ -6,39 +6,38 @@ from Classes.Banana import *
 class BananaCafe(Banana):
 
     def __init__(self, joueursMax: int = 8):
-        super().__init__("BananaCafe", joueursMax, BananaCafe.calculTailleTirage(joueursMax))
+        super().__init__("BananaCafe", BananaCafe.calculeTailleTirage(joueursMax), joueursMax)
 
     @staticmethod
-    def calculTailleTirage(nbJoueurs: int) -> int:
+    def calculeTailleTirage(nbJoueurs: int) -> int:
+        """
+        La taille de tirage dans BananCafe est derivee du nombre de joueurs en jeu.
+        Voila comment c'est calcule:
+        - 2 <= nbJoueurs <= 4 -> 21
+        - 5 <= nbJoueurs ,= 6 -> 15
+        - 7 <= nbJoueurs <= 8 -> 11
+
+        @param (int) nbJoueurs: le nombre de joueurs max qui seront dans le jeu
+
+        @returns (int) la taille de tirage resultant
+        """
         if 4 >= nbJoueurs >= 2: return 21
         elif 6 >= nbJoueurs >= 5: return 15
         elif 8 >= nbJoueurs >= 7: return 11
 
-    def setLettresJoueursCafe(self):
-        joueurs=self.getJoueurs()
-        if len(joueurs)>=2 and len(joueurs)<=4:
-            for i in range(21):
-                for elem in joueurs:
-                    lettre=random.choice(self._regime)
-                    self._regime.remove(lettre)
-                    elem.ajouteEnMain(lettre)
-                    
-        elif len(joueurs)>=5 and len(joueurs)<=6:
-            for i in range(15):
-                for elem in joueurs:
-                    lettre=random.choice(self._regime)
-                    self._regime.remove(lettre)
-                    elem.ajouteEnMain(lettre)
-        elif len(joueurs)>=7 and len(joueurs)<=8:
-            for i in range(11):
-                for elem in joueurs:
-                    lettre=random.choice(self._regime)
-                    self._regime.remove(lettre)
-                    elem.ajouteEnMain(lettre)
+    def jeterLettre(self, socketId : str, aJeter: str)-> list[str]:
+        """
+        Jete un lettre de la main du joueur, puis en pioche 3 de plus
 
-    def piocheCafe(self, socketId : str, tuileAEchanger: str)-> list[any]:
-        main = self.getJoueurFromSockID(socketId).getMain()
-        self._regime.append(main.pop(tuileAEchanger))
-        nvlettre = ""
-        carteenvoyee = super.piocherLettres(self, socketId, 3)
-        return carteenvoyee
+        @param (str) socketId: le socketId du joueur qui jete un lettre
+        @param aJeter: le lettre a jeter
+
+        @returns (list[str]) une liste des nouvelles lettres piochee is aJeter est dans
+                             la main du joueur donnee. Sinon un liste vide.
+        """
+        nouvellesLettresPioche = []
+        res = self.getJoueurFromSockID(socketId).enleveDeMain(aJeter) 
+        if res is not None:
+            self.ajouteAuRegime(res)
+            nouvellesLettresPioche = self.piocherLettres(socketId, 3)
+        return nouvellesLettresPIoche
