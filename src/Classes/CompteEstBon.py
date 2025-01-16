@@ -15,35 +15,46 @@ class CompteEstBon(Jeu):
         self._nombresAUtiliser = [] # les 6 nombres qu'a le joueur pour trouver a reponse
         self._reponsesJoueurs = {} # dict de form: {socketId: nombre_calcule}
     
-    def tentativeJoueur(self, expression: str) -> tuple[bool, int]:
-        """
-        Verifie si le tentative du joueur est valid, puis applique l'operation souaitee
 
-        @param (str) expression: l'expression mathematique saisait. Il ne doit PAS avoid d'espaces entre les opererands et l'operateur. (ex: "321+8383838")
-
-        @returns (tuple[bool, int]) Il est ideal de aussi calculer le resultat ici.
-                                    Si le string est un expression valid, renvoi (True, resultat de l'operation), sinon (False, 0)
+    def verifUneTentative(self, expression: str) -> tuple[bool, int]:
         """
-        #? when do we remove the operands from the player's hand
-        #? when do we add the result to the player's hand
+        Verifie si le tentative du joueur est valide, puis applique l'operation souhaitee
+
+        @param (str) expression: l'expression mathematique saisait. Il ne doit PAS avoid d'espaces entre les opererands et l'operateur. (ex: "321+8383838=8384159")
+
+        @returns (tuple[bool, int, int, int])
+                                    Si le string est un expression valide, renvoie (True, operand1, operand2, resultat de l'operation), 
+                                    sinon si dvision par zero (False, -1, 0, -1)
+                                    sinon (False, -1, -1, -1)
+        """
 
         # on utilise du regex pour verifie que le string match bien + on recuper les operands et operateurs
-        matched = re.match(r"^(\d+)([+\-*/])(\d+)$", expression)
+        matched = re.match(r"^(\d+)([+\-*/])(\d+)=(\d+)$", expression)
         if matched is not None:
-            a,c,b = matched.group(1,2,3)
-            ai, bi = int(a), int(b)
+            a,c,b,d = matched.group(1,2,3,4)
+            ai, bi, ci = int(a), int(b), int(c)
 
             # fait le calcule
             matched = 0
             if c == '+': matched = ai + bi
             if c == '-': matched = ai - bi
             if c == '*': matched = ai * bi
-            if c == '/': matched = ai // bi
+            if c == '/': 
+                if bi == 0: # division by 0
+                    return (False, -1, 0, -1)
+                matched = ai // bi
 
-            return (True, matched)
+            if matched == ci:
+                return (True, ai, bi, ci)
 
-        return (False, 0)
+        return (False, -1, -1, -1)
     
+
+    def verificationTentativeComplete(self, etapes: list[str]):
+        cartesEnMain = self.getNombresAUtiliser() 
+        for et in etapes:
+            verifUneTentative(et)
+
     def genereNombresAUtiliser(self) -> list[int]:
         """
         Genere les 6 nombres que les joueur doivent utiliser.
