@@ -1,25 +1,22 @@
 
 let lignesSortable = []
 
-let plateaux = document.querySelectorAll(`#board > .plateau`);
-plateaux.forEach((ligne) => { 
-    lignesSortable.push(
-        Sortable.create(ligne, {
-            group: {
-                name: "shared",
-                pull: true, // Allow dragging out of the plateau
-            },
-            animation: 150,
-            sort: true, // Enable sorting within each plateau
-            disabled: true,
-            onAdd: function(ev) {
-                if (ev.innerHTML == "=") {
-                    calculerLigne()
-                }
+//let plateaux = document.querySelectorAll(`#board > .plateau`);
+lignesSortable.push(
+    Sortable.create(document.getElementById("l0"), {
+        group: {
+            name: "shared",
+            pull: true, // Allow dragging out of the plateau
+        },
+        animation: 150,
+        sort: true, // Enable sorting within each plateau
+        onAdd: function(ev) {
+            if (ev.item.innerHTML == "=") {
+                calculerLigne()
             }
-        })
-    )
-});
+        }
+    })
+);
 
 Sortable.create(document.getElementById("main"), {
     group: {
@@ -38,7 +35,8 @@ Sortable.create(document.getElementById("operateurs"), {
         name: "shared",
         pull: "clone",
         put: (to, from, draggedElement) => {
-            return !draggedElement.classList.contains("carteNombre")
+            return (!draggedElement.classList.contains("carteNombre")
+            && !draggedElement.classList.contains("carteOperateur"))
         }
     },
     animation: 150,
@@ -75,7 +73,7 @@ let hBouttonPlatSM = vhPlat + "*0.07";
 let hGapSM = vhPlat + "*0.01";
 let fontSM = hLigneSM + "*0.50";
 
-let hLigneLG = vhPlat  + "*0.14";
+let hLigneLG = vhPlat  + "*0.12"; //! c'est cense etre 0.14
 let wCartesLG = hLigneLG + "*(9/14)";
 let hBouttonPlatLG = vhPlat + "*0.12";
 let hGapLG = vhPlat + "*0.01";
@@ -91,8 +89,9 @@ let hMainLG = vhPlat + "*0.4";
 let hButtonSideLG = vhPlat + "*0.075";
 
 let classesCartesTW =
-    `h-[calc(${hLigneSM})] max-h-[125px] w-[calc(${wCartesSM})] max-w-[100px] lg:h-[calc(${hLigneLG})] ` +
-    `lg:w-[calc(${wCartesLG})] text-[calc(${fontSM})] lg:text-[calc(${fontLG})]`;
+    [`h-[calc(${hLigneSM})]`, `max-h-[125px]`, `w-[calc(${wCartesSM})]`,
+    `max-w-[100px]`, `lg:h-[calc(${hLigneLG})]`, `lg:w-[calc(${wCartesLG})]`, 
+    `text-[calc(${fontSM})]`, `lg:text-[calc(${fontLG})]`];
 
 let tailleLignes = 
     ["h-[calc("+ hLigneSM +")]", "max-h-[125px]", 
@@ -108,9 +107,8 @@ let tailleLignes =
 function templateCarte(v){
     let newElem = document.createElement("div");
     let classes = 
-        (`item flex items-center justify-center bg-gray-100 border ` +
-        `border-gray-300 rounded ${classesCartesTW} cursor-grab font-bold`)
-        .split(" ")
+        [`item`, `flex`, `items-center`, `justify-center`, `bg-gray-100`, `border`,
+        `border-gray-300`, `rounded`,`cursor-grab`, `font-bold`].concat(classesCartesTW);
     newElem.classList.add(...classes);
     newElem.innerHTML = v;
     return newElem;
