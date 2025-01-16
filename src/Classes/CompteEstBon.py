@@ -157,7 +157,7 @@ class CompteEstBon(Jeu):
         """Renvoie le nombre a retrouve"""
         return self._aObtenir
     
-    def setReponseJouer(self, reponse: int, temps: int,  joueur: Joueur):
+    def setReponseJoueur(self, reponse: int, temps: int,  joueur: Joueur):
         """Enregistre la reponse et le temps donne pour le joueur donne"""
         self._reponsesJoueurs[joueur.getNom()] = (reponse, temps)
 

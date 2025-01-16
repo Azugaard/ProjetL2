@@ -183,7 +183,7 @@ def onInscriptionClient(data: dict):
         elif typeJeu == "BananaChrono":
             roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax = int(data["joueursMax"]), tailleTirage = int(data["tailleTirage"]))
         elif typeJeu == "CompteEstBon":
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax=int(data["joueursMax"]), tempsLimite=60) #!tempsLimite=int(data["tempsLimite"]))
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax=int(data["joueursMax"]), tempsLimite=int(data["tempsLimite"]))
     else:
         roomTrouvee = False
         roomsDisponibles = [room for room, dico in rooms.items() if not dico["objJeu"].getJeuEnCours() and dico["objJeu"].getNomDuJeu() == typeJeu]
@@ -196,6 +196,7 @@ def onInscriptionClient(data: dict):
                 flio.join_room(roomAct)
                 break
         if roomsDisponibles == [] and not roomTrouvee:
+            print(f"* INITIATION D'UN NOUVEAU OBJET DE JEU {typeJeu} *")
             roomAct = nouveauJeu(typeJeu, nouvJoueur)
             flio.emit("echecInscription", 
                 {"raison" : "Impossible de rejoindre un jeu en cours. Une nouvelle partie a ete creee."})
@@ -719,10 +720,10 @@ def onTentativeCEB(data):
     calculs = data["calculs"]
     temps = data["temps"]
     joueurId = fl.request.sid
-    OJ = rooms[getRoom(joueurId)["objJeu"]]
-    joueur = OJ.getJoueurFromSockId(joueurId)
+    OJ = rooms[getRoom(joueurId)]["objJeu"]
+    joueur = OJ.getJoueurFromSockID(joueurId)
     if calculs == []:
-        OJ.setReponseJoeurs(-1000, -1, joueur)
+        OJ.setReponseJoeur(-1000, -1, joueur)
         return None
     correcte, nombre = OJ.verificationTentativeComplete(calculs)
     if correcte:

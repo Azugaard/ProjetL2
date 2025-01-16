@@ -139,9 +139,9 @@ for (let op of ["+", "-", "*", "/", "="]) {
 }
 
 ///tests
-for (let num of [1,2,3,4]) {
-    let elem = templateCarte(num)
-    elem.classList.add("carteNombre")
-    main.appendChild(elem)
-}
-aObtenir.appendChild(templateCarte(8))
+// for (let num of [1,2,3,4]) {
+//     let elem = templateCarte(num)
+//     elem.classList.add("carteNombre")
+//     main.appendChild(elem)
+// }
+// aObtenir.appendChild(templateCarte(8))

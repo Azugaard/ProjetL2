@@ -10,12 +10,20 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
     pseudo = uQS.get("pseudo");
 }
 let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
-let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
+let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 1); //! 2 normalement, change pour les tests
+let tempsLimite = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60)
+
+sio.emit("inscriptionClient", {
+    "pseudo": pseudo, "typeJeu": "CompteEstBon",
+    "newGame": newGame, "joueursMax": joueursMax,
+    "tempsLimite": tempsLimite
+})
 
 let nombreAObtenir = 9;
 let indexLigne = 0;
 let calculs = []; // liste de strings representant les calcules faits sur chaque ligne
 let tempsRestant = 10;
+let timeout;
 
 // verifie que la ligne courante est correcte.
 // si oui, calcule le resultat, fait une nouvelle 
@@ -128,12 +136,11 @@ function reset() {
     // calculs = []
 }
 
-function timer(temps) {
-    if (temps > 0) {
-        temps--;
-        tempsRestant = temps;
-        divTimer.innerHTML = `${temps}"`;
-        setTimeout(timer(temps), 1000);
+function timer() {
+    if (tempsRestant > 0) {
+        tempsRestant--;
+        divTimer.innerHTML = `${tempsRestant}"`;
+        timeout = setTimeout(timer, 1000);
     } else {
         sio.emit("tentativeCEB", {"calculs" : [], "temps" : 0});
     }
@@ -158,12 +165,12 @@ sio.on("listeNombres", (data) => {
     board.children[0].innerHTML = "";
 
     lignesSortable = lignesSortable.slice(0, 1);
-    lignesSortable.option("disabled", false);
+    lignesSortable[0].option("disabled", false);
 
     calculs = []
     if (data["tempsLimite"] != -1) {
         tempsRestant = data["tempsLimite"];
-        setTimeout(timer(tempsRestant), 1000);
+        timeout = setTimeout(timer, 1000)
     }
 });
 
@@ -173,6 +180,8 @@ sio.on("evaluationTentative", (data) => {
     if (!accepte) {
         sio.emit("demandeNombres"); // reset le jeu pour le joueur
         alert(raison)
+    } else {
+        clearTimeout(timeout)
     }
 });
 
