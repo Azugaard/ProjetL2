@@ -619,35 +619,38 @@ def estGrilleValide(grille, socketId):
 
 @socketio.on("piocheBanana")
 def onPiocheBanana():
+    room = getRoom(fl.request.sid)
+
     regime = rooms[room]["objJeu"].getRegime()
     if len(regime<1):
-        sio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
+        flio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
     else :
         lettresAEnvoyer = rooms[room]["objJeu"].piocherLettres(fl.request.sid,1)
-        sio.emit("recupCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
+        flio.emit("recupCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
 @socketio.on("jeterBanana")
 def onJeterBanana(data):
-    main=rooms[getRoom(fl.request.sid)]["objJeu"].getMain()
+    room = getRoom(fl.request.sid)
+    main=rooms[room]["objJeu"].getMain()
     carte=data["carte"]
     if carte not in main:
-        sio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "la carte n'est pas dans la main"})
-    elif len(rooms[room]["objJeu"].getRegime()<2):
-        sio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
+        flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "la carte n'est pas dans la main"})
+    elif len(rooms[room]["objJeu"].getRegime()<3):
+        flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
     else :
         lettresAEnvoyer = rooms[room]["objJeu"].piocheCafe(fl.request.sid,carte)
-        sio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
+        flio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
 
 @socketio.on("verifGrille")
 def onVerifGrille(data):
     grille = data["grille"]
-    joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
-    res=estGrilleValide(grille, joueur)
-    if (res.get("estValide")==True):
+    joueurId = fl.request.sid
+    res = estGrilleValide(grille, joueurId)
+    if (res["estValide"]==True):
         flio.emit("victoire")
     else : 
-        flio.emit("grilleInvalide", {"raison": "grille Invalide"})
+        flio.emit("grilleInvalide", {"raison": res["raison"]})
 
 #!##################################
 #!####### FIN PARTIE BANANA ########
