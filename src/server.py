@@ -59,6 +59,15 @@ def BananaBasePage():
 def serveScriptsBanana(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "banana/script/"), filepath)
 
+@app.route("/CompteEstBon/")
+def CompteEstBonPage():
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "ceb/templates/index.html"))
+
+@app.route("/CompteEstBon/script/<path:filepath>")
+def serveScriptCompteEstBon(filepath: str):
+    return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "ceb/script/"), filepath)
+
+
 ##! peut etre inutile?
 @app.route("/existeJoueurDansRoom/<string:pseudo>/<string:room>")
 def existeJoueur(pseudo: str, room: str):
@@ -116,25 +125,27 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = F
     global rooms, roomCmpt
     
     OJ = None
+    tt = (tailleTirage if tailleTirage >= 5 else 10)
+    JM = (joueursMax if joueursMax > 0 else 2)
+
     if typeJeu == "MPL":
-        tt = (tailleTirage if tailleTirage >= 5 else 10)
         OJ = PlusLongMot(lettresMax=tt , scrabble=modeScrabble) 
         dico = {
             "posJoueur": 0, "tailleTirage": tailleTirage,
             "modeScrabble": modeScrabble, "leaderJeu": "",
-            "typesLettres": [], "objJeu": OJ, "indices": {} 
+            "objJeu": OJ, "indices": {} 
         }
     elif typeJeu == "OptiMot":
-        OJ = OptiMot(joueursMax=joueursMax)
+        OJ = OptiMot(joueursMax=JM)
         dico =  {"objJeu": OJ}
     elif typeJeu == "BananaCafe":
-        OJ = BananaCafe(joueursMax)
+        OJ = BananaCafe(JM)
         dico = {"objJeu": OJ}
     elif typeJeu == "BananaSolitaire":
-        OJ = BananaSolitaire(tailletirage)
+        OJ = BananaSolitaire(tt)
         dico = {"objJeu": OJ}
     elif typeJeu == "BananaChrono":
-        OJ = BananaChrono(tailleTirage, joueursMax)
+        OJ = BananaChrono(tt, JM)
         dico = {"objJeu": OJ}
     
     roomAct = "room" + str(roomCmpt)
@@ -626,23 +637,32 @@ def estGrilleValide(grille, socketId):
         raison = "Bien jouer vous êtes le gagnant de la partie"
     return {"estValide" : estValide, "raison" : raison}
 
+
 @socketio.on("piocheBanana")
 def onPiocheBanana():
+    room = getRoom(fl.request.sid)
+    if rooms[room]["objJeu"].getNomDuJeu() != "BananaSolitaire":
+        flio.emit("fonctionaliteIndisponible")
+        return None
     regime = rooms[room]["objJeu"].getRegime()
     if len(regime<1):
-        sio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
+        flio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
     else :
-        lettresAEnvoyer = rooms[room]["objJeu"].piocherLettres(fl.request.sid,1)
-        sio.emit("recupCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
+        lettreAEnvoyer = rooms[room]["objJeu"].piocherLettres(fl.request.sid,1)
+        flio.emit("recupCarte", {"estValide": True, "cartes": lettreAEnvoyer, "raison": "la carte a été ajouter a votre jeu"})
 
 @socketio.on("jeterBanana")
 def onJeterBanana(data):
+    room = getRoom(fl.request.sid)
+    if rooms[room]["objJeu"].getNomDuJeu() != "BananaCafe":
+        flio.emit("fonctionaliteIndisponible")
+        return None
     main=rooms[getRoom(fl.request.sid)]["objJeu"].getMain()
     carte=data["carte"]
     if carte not in main:
-        sio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "la carte n'est pas dans la main"})
+        flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "la carte jeter n'est pas dans la main", "code" : 1, "oldmain" : main})
     elif len(rooms[room]["objJeu"].getRegime()<2):
-        sio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
+        flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime", "code" : 2, "oldmain" : main})
     else :
         lettresAEnvoyer = rooms[room]["objJeu"].jeterLettre(fl.request.sid, carte)
         sio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
@@ -650,13 +670,14 @@ def onJeterBanana(data):
 
 @socketio.on("verifGrille")
 def onVerifGrille(data):
+    room = getRoom(fl.request.sid)
     grille = data["grille"]
     joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
     res=estGrilleValide(grille, joueur)
     if (res.get("estValide")==True):
-        flio.emit("victoire")
+        socketio.emit("Victoire",(f"La partie est terminé le gagnant est : {rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid).getNom()}"),to = room)
     else : 
-        flio.emit("grilleInvalide", {"raison": "grille Invalide"})
+        flio.emit("grilleInvalide", res)
 
 #!##################################
 #!####### FIN PARTIE BANANA ########
