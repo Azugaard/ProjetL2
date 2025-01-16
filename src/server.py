@@ -5,7 +5,6 @@ from bs4 import BeautifulSoup
 import requests
 import flask_socketio as flio
 from Classes import *
-from Classes import Banana
 
 #from lasses import *
 

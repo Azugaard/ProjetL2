@@ -5,10 +5,11 @@ from Classes.banana import *
 
 class BananaCafe(Banana):
 
-    def __init__(self, tailleTirage, joueursMax: int = 8):
-        super().__init__("BananaCafe", joueursMax, calculTailleTirage(joueursMax))
+    def __init__(self, joueursMax: int = 8):
+        super().__init__("BananaCafe", joueursMax, BananaCafe.calculTailleTirage(joueursMax))
 
-    def calculTailleTirage(self, nbJoueurs: int) -> int:
+    @staticmethod
+    def calculTailleTirage(nbJoueurs: int) -> int:
         if 4 >= nbJoueurs >= 2: return 21
         elif 6 >= nbJoueurs >= 5: return 15
         elif 8 >= nbJoueurs >= 7: return 11
@@ -39,5 +40,5 @@ class BananaCafe(Banana):
         main = self.getJoueurFromSockID(socketId).getMain()
         self._regime.append(main.pop(tuileAEchanger))
         nvlettre = ""
-        carteenvoyee = piocherLettres(self, socketId, 3)
+        carteenvoyee = super.piocherLettres(self, socketId, 3)
         return carteenvoyee
