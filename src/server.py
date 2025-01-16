@@ -641,40 +641,47 @@ def estGrilleValide(grille, socketId):
         raison = "Bien jouer vous êtes le gagnant de la partie"
     return {"estValide" : estValide, "raison" : raison}
 
+
 @socketio.on("piocheBanana")
 def onPiocheBanana():
     room = getRoom(fl.request.sid)
-
+    if rooms[room]["objJeu"].getNomDuJeu() != "BananaSolitaire":
+        flio.emit("fonctionaliteIndisponible")
+        return None
     regime = rooms[room]["objJeu"].getRegime()
     if len(regime<1):
         flio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
     else :
-        lettresAEnvoyer = rooms[room]["objJeu"].piocherLettres(fl.request.sid,1)
-        flio.emit("recupCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
+        lettreAEnvoyer = rooms[room]["objJeu"].piocherLettres(fl.request.sid,1)
+        flio.emit("recupCarte", {"estValide": True, "cartes": lettreAEnvoyer, "raison": "la carte a été ajouter a votre jeu"})
 
 @socketio.on("jeterBanana")
 def onJeterBanana(data):
     room = getRoom(fl.request.sid)
-    main=rooms[room]["objJeu"].getMain()
+    if rooms[room]["objJeu"].getNomDuJeu() != "BananaCafe":
+        flio.emit("fonctionaliteIndisponible")
+        return None
+    main=rooms[getRoom(fl.request.sid)]["objJeu"].getMain()
     carte=data["carte"]
     if carte not in main:
-        flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "la carte n'est pas dans la main"})
-    elif len(rooms[room]["objJeu"].getRegime()<3):
-        flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
+        flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "la carte jeter n'est pas dans la main", "code" : 1, "oldmain" : main})
+    elif len(rooms[room]["objJeu"].getRegime()<2):
+        flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime", "code" : 2, "oldmain" : main})
     else :
         lettresAEnvoyer = rooms[room]["objJeu"].piocheCafe(fl.request.sid,carte)
-        flio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
+        flio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait", "code" : 0, "oldmain" : main})
 
 
 @socketio.on("verifGrille")
 def onVerifGrille(data):
+    room = getRoom(fl.request.sid)
     grille = data["grille"]
-    joueurId = fl.request.sid
-    res = estGrilleValide(grille, joueurId)
-    if (res["estValide"]==True):
-        flio.emit("victoire")
+    joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
+    res=estGrilleValide(grille, joueur)
+    if (res.get("estValide")==True):
+        socketio.emit("Victoire",(f"La partie est terminé le gagnant est : {rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid).getNom()}"),to = room)
     else : 
-        flio.emit("grilleInvalide", {"raison": res["raison"]})
+        flio.emit("grilleInvalide", res)
 
 #!##################################
 #!####### FIN PARTIE BANANA ########

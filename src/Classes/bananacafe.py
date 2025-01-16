@@ -1,15 +1,14 @@
-import random, os
+import random
 from Classes.Joueur import *
 from Classes.Jeux import *
 from Classes.Banana import *
 
 class BananaCafe(Banana):
 
-    def __init__(self, joueursMax: int = 8):
-        super().__init__("BananaCafe", joueursMax, BananaCafe.calculTailleTirage(joueursMax))
+    def __init__(self, tailleTirage, joueursMax: int = 8):
+        super().__init__("BananaCafe", joueursMax, calculTailleTirage(joueursMax))
 
-    @staticmethod
-    def calculTailleTirage(nbJoueurs: int) -> int:
+    def calculTailleTirage(self, nbJoueurs: int) -> int:
         if 4 >= nbJoueurs >= 2: return 21
         elif 6 >= nbJoueurs >= 5: return 15
         elif 8 >= nbJoueurs >= 7: return 11
@@ -39,6 +38,5 @@ class BananaCafe(Banana):
     def piocheCafe(self, socketId : str, tuileAEchanger: str)-> list[any]:
         main = self.getJoueurFromSockID(socketId).getMain()
         self._regime.append(main.pop(tuileAEchanger))
-        nvlettre = ""
-        carteenvoyee = super.piocherLettres(self, socketId, 3)
+        carteenvoyee = self.piocherLettres(socketId, 3)
         return carteenvoyee
