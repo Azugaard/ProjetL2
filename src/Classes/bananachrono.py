@@ -6,7 +6,7 @@ from Classes.banana import *
 class BananaChrono(Banana):
 
     def __init__(self, tailleTirage: int, joueursMax: int = 8):
-        super().__init__("BananaChrono", joueursMax, tailleTirage)
+        super().__init__("BananaChrono", tailleTirage, joueursMax)
 
     def setLettresJoueursChrono(self, nbTuiles: int):
         for i in range(tailleTirage):

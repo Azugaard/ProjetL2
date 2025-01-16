@@ -5,8 +5,8 @@ from Classes.banana import *
 
 class BananaCafe(Banana):
 
-    def __init__(self, tailleTirage, joueursMax: int = 8):
-        super().__init__("BananaCafe", joueursMax, calculTailleTirage(joueursMax))
+    def __init__(self, joueursMax: int = 8):
+        super().__init__("BananaCafe", calculeTailleTirage(joueursMax), joueursMax)
 
     def calculTailleTirage(self, nbJoueurs: int) -> int:
         if 4 >= nbJoueurs >= 2: return 21

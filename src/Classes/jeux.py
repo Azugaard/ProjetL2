@@ -151,6 +151,11 @@ class JeuLettre(Jeu, ABC):
 
     def __init__(self, nomDuJeu: str, joueursMax: int = 1):
         super().__init__(nomDuJeu, joueursMax)
+    
+    def estValide(self, mot: str) -> bool:
+        """Renvoi si un mot donnee est present dans JeuLettre.dictionnaire"""
+        #! tout les mots de JeuLettre.dictionnaire doivent etre en MAJUSCULE
+        return mot.upper() in JeuLettre.dictionnaire
 
 class PlusLongMot(JeuLettre):
 
@@ -261,6 +266,7 @@ class PlusLongMot(JeuLettre):
         
         return motValMax
 
+    # redefines JeuLettre::estValide
     def estValide(self, mot: str) -> bool:
         """Verifie si un `mot` donné est valid par rapport aux lettres du jeu en cours et le dictionnaire
 
@@ -568,18 +574,6 @@ class OptiMot(JeuLettre):
         # for _ in range(len(aJeter)+1):
         #     nouvCartes.append(self.piocherCarte())
         return (nouvCartes, True)
-
-
-    #? Peut on factoriser depuis PlusLongMot et OptiMot pour mettre un "estValide" dans Jeu pour 
-    #? puis on specialize/redefinie la methode dans les sous classes
-    def estValide(self, motConstruit: str) -> bool:
-        """Prend en parametre le mot qu'on veut placer sur une ligne + la ligne en question
-        
-        @param motConstruit: mot a verifie
-        @returns: boolean si le mot est valide
-        """
-        #? peut on avoir plusieurs fois le meme mot sur le plateau?
-        return (motConstruit.upper() in JeuLettre.dictionnaire)
 
 
     def prochainTour(self) -> int:

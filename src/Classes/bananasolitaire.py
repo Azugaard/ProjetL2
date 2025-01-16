@@ -5,8 +5,8 @@ from Classes.banana import *
 
 class BananaSolitaire(Banana):
 
-    def __init__(self, tailleTirage, joueursMax: int = 1):
-        super().__init__("BananaSolitaire", joueursMax, tailleTirage)
+    def __init__(self, tailleTirage: int):
+        super().__init__("BananaSolitaire", tailleTirage, 1)
 
     def setLettresJoueursSolitaire(self, tailleTirage: int=21):
         for i in range(tailleTirage):
