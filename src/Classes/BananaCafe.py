@@ -36,7 +36,8 @@ class BananaCafe(Banana):
                              la main du joueur donnee. Sinon un liste vide.
         """
         nouvellesLettresPioche = []
-        if self.getJoueurFromSockID(socketId).enleveDeMain(aJeter) is not None:
+        res = self.getJoueurFromSockID(socketId).enleveDeMain(aJeter) 
+        if res is not None:
             self.ajouteAuRegime(res)
             nouvellesLettresPioche = self.piocherLettres(socketId, 3)
         return nouvellesLettresPIoche
