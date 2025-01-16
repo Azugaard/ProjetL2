@@ -1,9 +1,7 @@
 import random, os
 from abc import ABC
-# from ClasseJoueur import *
-# from ClassesCartes import *
-from Classes.joueur import *
-from Classes.cartes import *
+from Classes.Joueur import *
+from Classes.Cartes import *
 
 def toFreq(strList: list[str]) -> dict[str, int]:
     """

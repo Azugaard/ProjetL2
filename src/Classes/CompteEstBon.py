@@ -1,6 +1,6 @@
 import random, re
-from Classes.jeux import Jeu
-from Classes.joueur import Joueur
+from Classes.Jeux import Jeu
+from Classes.Joueur import Joueur
 
 
 class CompteEstBon(Jeu):

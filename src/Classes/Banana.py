@@ -1,7 +1,7 @@
 import random
 from abc import ABC
-from Classes.joueur import *
-from Classes.jeux import *
+from Classes.Joueur import *
+from Classes.Jeux import *
 
 class Banana(JeuLettre, ABC):
     
