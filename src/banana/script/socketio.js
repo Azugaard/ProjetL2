@@ -2,8 +2,7 @@ let sio = io();
 
 
 //variable globale
-let modeDeJeu;
-let main = [];
+let deck = [];
 let carteAJeter = -1; //si aucune carte a jeter 
 let existeUneAutreCarteAjeter = false
 let pseudo;
@@ -68,7 +67,7 @@ let tailleLignes =
 
 
 function templateCarte(valeur){
-    if (modeDeJeu == "BananaCafe"){
+    if (typeJeu == "Cafe"){
         let newElem = document.createElement("div");
         let classes = 
             (`item flex items-center justify-center bg-gray-100 ` +
@@ -78,7 +77,7 @@ function templateCarte(valeur){
         newElem.innerHTML = valeur;
         let boutton = document.createElement("button");
         let classesBoutton = 
-            (`w-fit h-fit buttonExpand rounded bg-orange-400 text-white absolute font-medium ` +
+            (`w-fit h-fit buttonJeter rounded bg-orange-400 text-white absolute font-medium ` +
             `text-[calc(${hLigneSM + "*0.2"})] lg:text-[calc(${hLigneLG + "*0.2"})] ` + 
             `right-[calc(100%*0.05)] top-[calc(100%*0.05)]`).split(" ");
         boutton.addEventListener("click", function (ev) { jeter(this); });
@@ -109,6 +108,7 @@ function jeter(button){
 function piocher(){
     sio.emit("piocherBanana");
 }
+
 function reset(){
     plateau.innerHTML = "";
     deck.innerHTML = "";
@@ -116,7 +116,18 @@ function reset(){
     genererMain();
 }
 
-sio.on("connected",data)
+function jouer(){
+    const grille = toTab();
+    if (estConnexe(grille)){
+        sio.emit("verifiGrille", grille);
+    } else {
+        alert("Votre grille n'est pas connexe ce coup n'est donc pas valide")
+    }
+}
+
+function retour() {
+    window.location.assign(`/?pseudo=${pseudo}`) 
+}
 
 function genererPlateau(){
     const tailleGrille = 31;
@@ -134,7 +145,7 @@ function genererPlateau(){
 }
 
 function genererMain(){
-    for (let carte of main){
+    for (let carte of deck){
         ajouterEnMain(carte);
     }
 }
@@ -143,6 +154,8 @@ function ajouterEnMain(lettre){
     const carte = templateCarte(lettre);
     const main = document.getElementById("deck")
     main.appendChild(carte);
+    deck.push(lettre)
+
 }
 
 function toTab(){
@@ -150,12 +163,14 @@ function toTab(){
     let lMin, cMin = 100;
     let lMax, cMax = -100
     for (cases of document.getElementById("plateau").children){
+        let l;
+        let c;
         for (attrClasse of cases.classList) {
             if (attrClasse.match(/l(\d+)/)){
-                const l = Number (attrClasse.substring(1));
+                l = Number (attrClasse.substring(1));
             }
             if (attrClasse.match(/c(\d+)/)){
-                const c = Number (attrClasse.substring(1));
+                c = Number (attrClasse.substring(1));
             }
         }
         estUneLettre = cases.classList.contains("Lettre");
@@ -174,9 +189,9 @@ function toTab(){
     }
     nbLigne = lMax - lMin;
     nbColonne = cMax - cMin;
-    for (let ligne = 0; ligne <= nbLigne; ligne++){
+    for (let ligne = 0; ligne < nbLigne; ligne++){
         let lignetab = [];
-        for (let colonne = 0; colonne <= nbcolonne; colonne++){
+        for (let colonne = 0; colonne < nbcolonne; colonne++){
             let caselettre = document.getElementsByClassName(`l${ligne}-c${colonne}`);
             let lettre = "."
             if (caselettre.classList.contains("Lettre")){
@@ -284,11 +299,11 @@ function toMots(grille){
     return mots;
 }
 
-function clickDemarreBanana(){
-    
-}
 
 sio.on("connected", () => { 
+    if (typeJeu != "Solitaire"){
+        document.getElementById("pioche").remove();
+    }
     sio.emit("inscriptionClient", {
         "pseudo": pseudo, "typeJeu": "Banana"+typeJeu,
         "tailleTirage": tailleTirage, "joueursMax": joueursMax,
@@ -297,21 +312,27 @@ sio.on("connected", () => {
 });
 
 sio.on("jeterCarte"), (data) => {
+    if (deck != data.oldmain){
+        deck = data.oldmain;
+        reset();
+        alert("C'est pas bien de tricher maintenant tu doit tout recomencer");
+    }
     if (!data.estValide){
         alert("Vous ne pouvez pas jeter de carte\n Raison : "+data.raison);
     } else {
+        const valeur = carteAJeter.textContent.trim();
         for (let carte of data.cartes){
             ajouterEnMain(String(carte));
         }
-        const valeur = newElem.textContent.trim();
+        
         alert(data.raison);
         let indice
-        for (let i = 0; i < main.length; i++){
-            if (main[i] == valeur){
+        for (let i = 0; i < deck.length; i++){
+            if (deck[i] == valeur){
                 indice = 0;
             }
         }
-        main.slice(indice,1);
+        deck.slice(indice,1);
         carteAJeter.removeChild(carteAJeter.firstChild);
         carteAJeter.remove();
     }
@@ -320,31 +341,40 @@ sio.on("jeterCarte"), (data) => {
 }
 
 sio.on("envoieCartes", (data) => {
-    let cartes=data["cartes"]
-    // ici tu devras assigner les cartes au joueur, l'emit envoie a un seul mec ses cartes a lui
+    deck = data["cartes"]
+    genererPlateau();
+    genererMain()
+    alert(`             Règle du jeu:
+Vous devez construire une grille connexe utilisant tout les mots dans votre mains 
+toute les lignes et colonne de cette grille doivent former des mots du dictionnaire
+                    Régle specifique:
+Banana Solitaire: Si vous êtes bloqué vous piocher des lettres
+Banana Cafe: Si vous êtes bloqué vous pouvez échanger une carte (bouton -) contre 3 nouvelles
+Banana Chrono et Banana Solitaire : Le premier joueur qui soumet une grille valide gagne`);
 });
 
-function jouer(){
-    //faut recup la grille
-    sio.emit("verifGrille", {"grille": grille});
+sio.on("fonctionaliteIndisponible"), () => {
+    alert("La fonctionalité que vous avez essayé d'utiliser n'est pas implementer dans cette version");
 }
 
-function piocher(){
-    sio.emit("piocheBanana");
-}
 
-function jeter(){
-    sio.emit("jeterBanana", {"carte": str});
-}
 
 sio.on("recupCarte", (data) => {
-
+    if (!data.estValide){
+        alert("Pas assez de carte dans le regime pour piocher");
+    } else {
+        deck.push(data.letteAEnvoyer);
+        ajouterEnMain(data.letteAEnvoyer);
+    }
 });
 
-sio.on("victoire", () => {
-    
-
-
+sio.on("victoire", (message) => {
+    alert(message);
+    document.getElementById("reset").remove();
+    if (typeJeu == "Solitaire"){
+        document.getElementById("piocher").remove();
+    }
+    document.getElementById("jouer").innerHTML = "<button class='w-auto px-1 rounded bg-orange-400 text-white font-medium' id='retourHub' onclick='retour()'>Retour sur le hub </button>"
 });
 
 sio.on("grilleInvalide", (data) => {

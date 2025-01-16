@@ -10,6 +10,7 @@ Sortable.create(document.getElementById("case"),{
     onAdd: function(ajout){
         let carte = ajout.item
         let l,c;
+        carte.getElementsByClassName("buttonJetter").style.visibility = "hidden";
         carte.classList.add("Lettre");
         carte.classList.replace("border-black","border-grey");
         for (let ca of carte.classList){
@@ -33,6 +34,7 @@ Sortable.create(document.getElementById("case"),{
     onRemove: function(retrait){
         let carte = retrait.item
         let l,c;
+        carte.getElementsByClassName("buttonJetter").style.visibility = "visible";
         carte.classList.remove("Lettre");
         carte.classList.replace("border-black","border-grey");
         for (let ca of carte.classList){

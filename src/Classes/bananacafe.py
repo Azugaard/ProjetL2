@@ -38,6 +38,5 @@ class BananaCafe(Banana):
     def piocheCafe(self, socketId : str, tuileAEchanger: str)-> list[any]:
         main = self.getJoueurFromSockID(socketId).getMain()
         self._regime.append(main.pop(tuileAEchanger))
-        nvlettre = ""
-        carteenvoyee = piocherLettres(self, socketId, 3)
+        carteenvoyee = self.piocherLettres(socketId, 3)
         return carteenvoyee
