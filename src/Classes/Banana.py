@@ -19,6 +19,10 @@ class Banana(JeuLettre, ABC):
     def getRegime(self):
         """Renvoi le regime courant"""
         return self._regime.copy()
+    
+    def getTailleTirage(self) -> int:
+        """Renvoi la taille de tirage du jeu"""
+        return self._tailleTirage
         
     def resetRegime(self):
         """Reset le regime a son etat initial avec les bonnes frequences de chaque lettre"""
