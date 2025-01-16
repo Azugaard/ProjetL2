@@ -407,9 +407,10 @@ def partieFini(room, nbCartesAction = 0):
     # on initialize les resultats avec le score du premier a avoir fini
     scoresJoueurs = {premierFini.getNom(): objJeu.getScoreJoueur(premierFiniPseudo)}
     for pseudoJoueur, score in scores.items():
-        if pseudoJoueur != premierFiniPseudo: # score deja enregistre
+        if pseudoJoueur == premierFiniPseudo: # score deja enregistre
             continue
         joueur = objJeu.getJoueurFromPseudo(pseudoJoueur)
+        print(*(j.getNom() for j in objJeu.getJoueurs()))
         assert joueur is not None, f"Le joueur {pseudoJoueur} n'est pas dans cette partie"
 
         # on compte le spoints du joueur dependant des cartes restant dans sa main
@@ -782,6 +783,7 @@ def onSortie(sid):
     # si la partie n'a pas encore commencé
     if OJ.getNumJoueurs() == 0:
         dicoRoom["objJeu"] = None
+        del rooms[roomDeJoueur] # on enleve le room de la liste des rooms
         return None
 
     if OJ.getNomDuJeu() == "MPL":

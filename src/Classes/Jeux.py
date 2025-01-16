@@ -335,17 +335,16 @@ class OptiMot(JeuLettre):
     def distribuerCartes(self, premierManche=True):
         if premierManche:
             for j in self._joueurs:
-                self.setScoreJoueur(j.getSocketId(),0)
+                self.setScoreJoueur(j.getNom(),0)
 
-        print(self._pioche)
         
         """Distribue 10 cartes a chaque joueur qui est dans le jeu,
         met des cartes initialles sur le plateau et initialise le dictionaire
         des scores, si besoin"""
         # on initialise le dico avec les scores des joueurs
-        # if premierManche:
-        #     for j in self.getJoueurs():
-        #         self.setScoreJoueur(j.getSocketId(), 0)
+        if premierManche:
+            for j in self.getJoueurs():
+                self.setScoreJoueur(j.getNom(), 0)
 
         while len(self._plateau) < 5: # initiation du plateau
             nouvCart = self.piocherCarte(mettreEnMain=False)
