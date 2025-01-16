@@ -167,6 +167,9 @@ def onLettresTirage(data):
         # seule maniere de mettre qqch dans infoQueue est de donner une tentative
         if infoQueue.empty():
             limit -= 0.5
+            if limit%1 == 0:
+                # save cursor pos -> go to beginning of next line -> print text -> return to saved pos
+                print(f"\033[s\033[1EIl vous reste \033[38;5;196m{int(limit)}\033[0m seconds restant!\033[u", end="", flush=1)
         else:
             break
 
