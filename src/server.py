@@ -59,6 +59,15 @@ def BananaBasePage():
 def serveScriptsBanana(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "banana/script/"), filepath)
 
+@app.route("/CompteEstBon/")
+def CompteEstBonPage():
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "ceb/templates/index.html"))
+
+@app.route("/CompteEstBon/script/<path:filepath>")
+def serveScriptCompteEstBon(filepath: str):
+    return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "ceb/script/"), filepath)
+
+
 ##! peut etre inutile?
 @app.route("/existeJoueurDansRoom/<string:pseudo>/<string:room>")
 def existeJoueur(pseudo: str, room: str):

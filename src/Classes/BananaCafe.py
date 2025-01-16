@@ -1,7 +1,7 @@
 import random, os
-from Classes.joueur import *
-from Classes.jeux import *
-from Classes.banana import *
+from Classes.Joueur import *
+from Classes.Jeux import *
+from Classes.Banana import *
 
 class BananaCafe(Banana):
 
