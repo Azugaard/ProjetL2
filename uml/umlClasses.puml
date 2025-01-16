@@ -58,7 +58,8 @@ abstract class Jeu {
     + getNumJoueurs(): int
     + getJoueurs(): list[Joueur]
     + getJoueurN(n: int): Joueur
-    + getJoueurFromSockID(socketID: str): Joueur
+    + getJoueurFromSockID(socketID: str): (Joueur|None)
+    + getJoueurFromPseudo(pseudo: str): (Joueur|None)
     + getJeuEnCours(): bool
     + __eq__(val: any) : bool
 }

@@ -112,13 +112,24 @@ class Jeu(ABC):
         if n < len(self._joueurs):
             return self._joueurs[n]
     
-    def getJoueurFromSockID(self, socketID: str) -> Joueur:
+    def getJoueurFromSockID(self, socketID: str) -> (Joueur|None):
         """Renvoi le joueur avec le socket ID correspondant s'il existe, sinon None"""
         joueur = None
         i = 0
         # pour chaque jouer, regarde si sont socketID match
         while i < len(self._joueurs) and joueur is None:
             if self._joueurs[i].getSocketId() == socketID:
+                joueur = self._joueurs[i]
+            i += 1
+        
+        return joueur
+    
+    def getJoueurFromPseudo(self, pseudo: str) -> (Joueur|None):
+        "Renvoi le joueur avec le pseudo correspondant, si il existe, sinon None"
+        joueur = None
+        i = 0
+        while i < len(self._joueurs) and joueur is None:
+            if self._joueurs[i].getNom() == pseudo:
                 joueur = self._joueurs[i]
             i += 1
         
@@ -315,7 +326,7 @@ class OptiMot(JeuLettre):
         self._plateau: list[str] = []
         self._actionsEnCours: list[tuple[CarteAction, int]] = [] # form: [(CarteAction, tourDebut),...]
         self._numTour = 0 # indice du joueur a qui c'est leur tour 
-        self._scoresJoueurs = {} # forme: {socketId: points}
+        self._scoresJoueurs = {} # forme: {pseudo: points}
 
     def distribuerCartes(self, premierManche=True):
         if premierManche:
@@ -612,8 +623,9 @@ class OptiMot(JeuLettre):
     def setPtsMax(self, nouvPts: int):
         self._ptsMax = nouvPts
 
-    def setScoreJoueur(self, socketID, nbPoints):
-        self._scoresJoueurs[socketID] = nbPoints
+    def setScoreJoueur(self, pseudo: str, nbPoints: int):
+        """Met a jour le score d'un joueur a partir de leur pseudo"""
+        self._scoresJoueurs[pseudo] = nbPoints
     
     def getJoueurEnCours(self) -> Joueur:
         return self.getJoueurN(self._numTour)
@@ -633,12 +645,12 @@ class OptiMot(JeuLettre):
         """Renvoie une copie de plateau"""
         return self._plateau.copy()
     
-    def getScoreJoueur(self, socketID):
+    def getScoreJoueur(self, pseudo: str):
         """Retourne les points du joueur passer en parametre"""
-        return self._scoresJoueurs[socketID]
+        return self._scoresJoueurs[pseudo]
     
     def getScoresJoueurs(self) -> dict:
-        """Renvoie une copie du dictionnaire des points"""
+        """Renvoie une copie du dictionnaire des points de la forme: {pseudo: pts}"""
         return self._scoresJoueurs.copy()
 
     #!!!!!!!! que pour les testes

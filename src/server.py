@@ -363,16 +363,17 @@ def partieFini(room, nbCartesAction = 0):
 
     scores = objJeu.getScoresJoueurs()
     premierFini = objJeu.getJoueurEnCours()
-    premierFiniId = premierFini.getSocketId()
-    objJeu.setScoreJoueur(premierFiniId, 10*nbCartesAction + scores[premierFiniId])
+    premierFiniPseudo = premierFini.getNom()
+    objJeu.setScoreJoueur(premierFiniPseudo, 10*nbCartesAction + scores[premierFiniPseudo])
     finPartie = False
 
     # on initialize les resultats avec le score du premier a avoir fini
-    scoresJoueurs = {premierFini.getNom(): objJeu.getScoreJoueur(premierFiniId)}
-    for sockJoueur, score in scores.items():
-        if sockJoueur != premierFiniId: # score deja enregistre
+    scoresJoueurs = {premierFini.getNom(): objJeu.getScoreJoueur(premierFiniPseudo)}
+    for pseudoJoueur, score in scores.items():
+        if pseudoJoueur != premierFiniPseudo: # score deja enregistre
             continue
-        joueur = objJeu.getJoueurFromSockID(sockJoueur)
+        joueur = objJeu.getJoueurFromPseudo(pseudoJoueur)
+        assert joueur is not None, f"Le joueur {pseudoJoueur} n'est pas dans cette partie"
 
         # on compte le spoints du joueur dependant des cartes restant dans sa main
         points = 0
@@ -385,8 +386,8 @@ def partieFini(room, nbCartesAction = 0):
 
         # on donne au joueur son score precedent + son score avec ce qui lui rest en main
         nouveauScore = points + score
-        objJeu.setScoreJoueur(sockJoueur, nouveauScore)
-        scoresJoueurs[joueur.getNom()] = nouveauScore
+        objJeu.setScoreJoueur(pseudoJoueur, nouveauScore)
+        scoresJoueurs[pseudoJoueur] = nouveauScore
         # Traitement du cas de fin de partie
         if nouveauScore >= 50:
             finPartie = True
