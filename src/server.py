@@ -5,6 +5,7 @@ from bs4 import BeautifulSoup
 import requests
 import flask_socketio as flio
 from Classes import *
+# from Classes import Banana
 
 #from lasses import *
 
@@ -115,17 +116,28 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = F
     global rooms, roomCmpt
     
     OJ = None
+    tt = (tailleTirage if tailleTirage >= 5 else 10)
+    JM = (joueursMax if joueursMax > 0 else 2)
+
     if typeJeu == "MPL":
-        tt = (tailleTirage if tailleTirage >= 5 else 10)
         OJ = PlusLongMot(lettresMax=tt , scrabble=modeScrabble) 
         dico = {
             "posJoueur": 0, "tailleTirage": tailleTirage,
             "modeScrabble": modeScrabble, "leaderJeu": "",
-            "typesLettres": [], "objJeu": OJ, "indices": {} 
+            "objJeu": OJ, "indices": {} 
         }
-    else: ## cas OptiMoy
-        OJ = OptiMot(joueursMax=joueursMax)
+    elif typeJeu == "OptiMot":
+        OJ = OptiMot(joueursMax=JM)
         dico =  {"objJeu": OJ}
+    elif typeJeu == "BananaCafe":
+        OJ = BananaCafe(JM)
+        dico = {"objJeu": OJ}
+    elif typeJeu == "BananaSolitaire":
+        OJ = BananaSolitaire(tt)
+        dico = {"objJeu": OJ}
+    elif typeJeu == "BananaChrono":
+        OJ = BananaChrono(tt, JM)
+        dico = {"objJeu": OJ}
     
     roomAct = "room" + str(roomCmpt)
     roomCmpt += 1
