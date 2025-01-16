@@ -644,7 +644,7 @@ def onJeterBanana(data):
     elif len(rooms[room]["objJeu"].getRegime()<2):
         sio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
     else :
-        lettresAEnvoyer = rooms[room]["objJeu"].piocheCafe(fl.request.sid,carte)
+        lettresAEnvoyer = rooms[room]["objJeu"].jeterLettre(fl.request.sid, carte)
         sio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
 
