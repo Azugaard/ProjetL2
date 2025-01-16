@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 import requests
 import flask_socketio as flio
 from Classes import *
-from Classes import Banana
+# from Classes import Banana
 
 #from lasses import *
 
@@ -58,6 +58,15 @@ def BananaBasePage():
 @app.route("/Banana/script/<path:filepath>")
 def serveScriptsBanana(filepath: str):
     return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "banana/script/"), filepath)
+
+@app.route("/CompteEstBon/")
+def CompteEstBonPage():
+    return fl.send_file(os.path.join(app.config["HOME_DIR"], "ceb/templates/index.html"))
+
+@app.route("/CompteEstBon/script/<path:filepath>")
+def serveScriptCompteEstBon(filepath: str):
+    return fl.send_from_directory(os.path.join(app.config["HOME_DIR"], "ceb/script/"), filepath)
+
 
 ##! peut etre inutile?
 @app.route("/existeJoueurDansRoom/<string:pseudo>/<string:room>")
@@ -116,17 +125,28 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = F
     global rooms, roomCmpt
     
     OJ = None
+    tt = (tailleTirage if tailleTirage >= 5 else 10)
+    JM = (joueursMax if joueursMax > 0 else 2)
+
     if typeJeu == "MPL":
-        tt = (tailleTirage if tailleTirage >= 5 else 10)
         OJ = PlusLongMot(lettresMax=tt , scrabble=modeScrabble) 
         dico = {
             "posJoueur": 0, "tailleTirage": tailleTirage,
             "modeScrabble": modeScrabble, "leaderJeu": "",
-            "typesLettres": [], "objJeu": OJ, "indices": {} 
+            "objJeu": OJ, "indices": {} 
         }
-    else: ## cas OptiMoy
-        OJ = OptiMot(joueursMax=joueursMax)
+    elif typeJeu == "OptiMot":
+        OJ = OptiMot(joueursMax=JM)
         dico =  {"objJeu": OJ}
+    elif typeJeu == "BananaCafe":
+        OJ = BananaCafe(JM)
+        dico = {"objJeu": OJ}
+    elif typeJeu == "BananaSolitaire":
+        OJ = BananaSolitaire(tt)
+        dico = {"objJeu": OJ}
+    elif typeJeu == "BananaChrono":
+        OJ = BananaChrono(tt, JM)
+        dico = {"objJeu": OJ}
     
     roomAct = "room" + str(roomCmpt)
     roomCmpt += 1
