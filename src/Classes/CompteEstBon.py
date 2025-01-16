@@ -8,16 +8,15 @@ class CompteEstBon(Jeu):
     OPERANDS_PIOCHABLE = list(range(1,11))*2 + [25, 50, 75, 100]
     OPERATEURS = ['+', '-', '*', '/']
 
-    def __init__(self, joueursMax: int, tempsLimite: int, test=False):
+    def __init__(self, joueursMax: int, test=False):
         super().__init__("CompteEstBon", joueursMax)
-        self._tempsLimite = tempsLimite
         if test == True:
             self._nombresAUtiliser = [1,2,3,4,5,6]
             self._aRetrouver = 16
         else:
-            self._aRetrouver = random.randint(101, 999) # le nombre que les joueurs doivent retrouver
+            self._aObtenir = random.randint(101, 999) # le nombre que les joueurs doivent retrouver
             self._nombresAUtiliser = [] # les 6 nombres qu'a le joueur pour trouver a reponse
-        self._reponsesJoueurs = {} # dict de form: {socketId: nombre_calcule}
+        self._reponsesJoueurs = {} # dict de form: {pseudo: nombre_calcule}
     
 
     def _verifUneTentative(self, expression: str) -> tuple[bool, int]:
@@ -103,16 +102,60 @@ class CompteEstBon(Jeu):
         for joueur in self.getJoueurs():
             joueur.setMain(self._nombresAUtiliser.copy())
 
-        return self._nombresAUtiliser
+        return self._nombresAUtiliser.copy()
 
-    def calculerGagnants(self):
+    def _reponseOptimale():
+        """Calcule la meilleure reponse possible avec des nombres donne"""
         pass
 
+    def calculerGagnants(self) -> list[str]:
+        """Calcule le classement pour une partie de CEB
+        
+        @returns tableau de strings pour permettre l'affichage des resultats
+        """
+        reponseOptimal = self._reponseOptimal()
+        reponseLePlusProche = ["", -1000, 1000] # pseudo, reponse, temps
+
+        # on voit si y a quelqu'un qui a trouve la reponse optimale
+        for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
+            if resultat == reponseOptimal and temps < reponseLePlusProche[2]:
+                reponseLePlusProche = [pseudo, reponseOptimal, temps]
+        
+        if reponseLePlusProche[0] == "": # y a personne qui a trouve la reponse optimale
+            for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
+                difference = abs(reponseOptimal-resultat)
+                if (difference < reponseLePlusProche[2]
+                    or (difference == reponseLePlusProche[2] and temps < reponseLePlusProche[2])):
+                    reponseLePlusProche = [pseudo, reponseOptimal, temps]
+        
+        resultats = []
+        for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
+            if (pseudo == reponseLePlusProche[0]):
+                resultats.insert(0, "----------------")
+                resultats.insert(0, f"gagnant: {pseudo}: {resultat} ({temps}s)")    
+            else:
+                resultats.append(f"{pseudo}: {resultat} ({temps}s)")
+
+        return resultats
+
+
+
+
+    def toutesLesReponses(self) -> bool: 
+        """Renvoie un boolean disant si on a toutes les reponses des joueurs"""
+        return len(self._reponsesJoueurs) == self._joueursMax
 
     def getNombresAUtiliser(self) -> list[int]:
         """Renvoi les nombres de base que doit utiliser les joueurs"""
         return self._nombresAUtiliser.copy()
     
+    def getAObtenir(self) -> int:
+        """Renvoie le nombre a retrouve"""
+        return self._aObtenir
+    
+    def setReponseJouer(self, reponse: int, temps: int,  joueur: Joueur):
+        """Enregistre la reponse et le temps donne pour le joueur donne"""
+        self._reponsesJoueurs[joueur.getNom()] = (reponse, temps)
 
 if __name__ == "__main__":
 

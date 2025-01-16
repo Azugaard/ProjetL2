@@ -14,7 +14,8 @@ let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
 
 let nombreAObtenir = 9;
 let indexLigne = 0;
-let calcules = [] // liste de strings representant les calcules faits sur chaque ligne
+let calculs = [] // liste de strings representant les calcules faits sur chaque ligne
+let tempsRestant = 10;
 
 // verifie que la ligne courante est correcte.
 // si oui, calcule le resultat, fait une nouvelle 
@@ -63,7 +64,7 @@ function calculerLigne() {
     // si on est ici, on sait que la ligne est correcte //
     
     // on met a jour l'array des calcules
-    calcules.push(`${op1}${operateur}${op2}=${result}`);
+    calculs.push(`${op1}${operateur}${op2}=${result}`);
     
     // on cree la carte avec le resultat et on le met dans la main
     let nouvelleCarte = templateCarte(result);
@@ -106,8 +107,8 @@ function calculerLigne() {
 }
 
 function sousmettre() {
-    console.log(...calcules);
-    sio.emit("tentativeCEB", calcules);
+    console.log(...calculs);
+    sio.emit("tentativeCEB", {"calculs": calculs, "temps": tempsRestant});
 }
 
 function reset() {
@@ -124,15 +125,18 @@ function reset() {
     lignesSortable = lignesSortable.slice(0, 1);
     lignesSortable.option("disabled", false);
 
-    calcules = []
+    calculs = []
 }
+
+//! il faut ajouter un timer !!!!!!!!!
 
 sio.on("listeNombres", (data) => {
     main.innerHTML = "";
+    
+    if (aObtenir.children.length == 0)
+        aObtenir.appendChild(templateCarte(data["aObtenir"]))
 
-    nombreAObtenir = data["nombreAObtenir"]
-
-    for (let num of data["nombres"]) {
+    for (let num of data["aUtiliser"]) {
         let elem = templateCarte(num)
         elem.classList.add("carteNombre")
         main.appendChild(elem)
@@ -147,10 +151,22 @@ sio.on("listeNombres", (data) => {
     lignesSortable = lignesSortable.slice(0, 1);
     lignesSortable.option("disabled", false);
 
-    calcules = []
+    calculs = []
+    if (data["tempsLimite"] != -1) {
+        tempsRestant = data["tempsLimite"]
+        //! on lance le timer ici
+    }
+});
+
+sio.on("evaluationTentative", (data) => {
+    let accepte = data["accepte"];
+    let raison = data["raison"];
+    if (!accepte) {
+        sio.emit("demandeNombres"); // reset le jeu pour le joueur
+        alert(raison)
+    }
 });
 
 sio.on("resultatsCEB", (scores) => {
-    for (let player of Object.keys(scores))
-        console.log(`${player}: ${scores[player]}`)
+    console.log(...scores)
 });
