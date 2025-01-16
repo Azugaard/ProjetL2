@@ -154,13 +154,15 @@ function inscrire(){
     } else if (type == "BananaSolitaire") {
         let tt = tailleTir.value ? tailleTir.value : tailleTirage;
         window.location.assign(`/Banana?pseudo=${pseudo}&type=Solitaire&newGame=true&tailleTirage=${tt}`)
-    } else { // OptiMot, BananaCafe
+    } else { // OptiMot, BananaCafe, CompteEstBon
         let JM = jMax.value ? jMax.value : joueursMax;
-        if (type == "OptiMot")
+        if (type == "OptiMot"){
             window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=true&joueursMax=${JM}`);
-        else 
-            window.location.assign(`/Banana?pseudo=${pseudo}&type=Cafe&newGame=true&joueursMax=${JM}`)
-
+        } else if (type == "BananaCafe") {
+            window.location.assign(`/Banana?pseudo=${pseudo}&type=Cafe&newGame=true&joueursMax=${JM}`);
+        } else { //CompteEstBon
+            window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=true`);
+        }
     } 
 
 }

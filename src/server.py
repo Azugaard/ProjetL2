@@ -246,6 +246,10 @@ def onDemarrerPartie():
         jCourant = rooms[roomAct]["posJoueur"]
         flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=objJeu.getJoueurN(jCourant).getSocketId())
         rooms[roomAct]["posJoueur"] = (jCourant+1) % objJeu.getNumJoueurs()
+    elif objJeu is not None and (objJeu.getNomDuJeu() == "BananaChrono" or objJeu.getNomDuJeu() == "BananaCafe"):
+        print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
+        objJeu.setJeuEnCours(True)
+        
 
 @socketio.on("receptionTypeLettre")
 def onReceptionTypeLettre(lettreType: str):

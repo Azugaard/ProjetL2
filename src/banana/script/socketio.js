@@ -284,8 +284,8 @@ function toMots(grille){
     return mots;
 }
 
-function clickDemarreBanana(){
-    
+function retour() {
+    window.location.assign(`/?pseudo=${pseudo}`); 
 }
 
 sio.on("connected", () => { 
@@ -294,6 +294,7 @@ sio.on("connected", () => {
         "tailleTirage": tailleTirage, "joueursMax": joueursMax,
         "newGame": newGame
     });
+
 });
 
 sio.on("jeterCarte"), (data) => {
@@ -342,9 +343,10 @@ sio.on("recupCarte", (data) => {
 });
 
 sio.on("victoire", () => {
-    
-
-
+    retourHub.disabled = false;
+    document.getElementById("retourHub").style.visibility = "visible";
+    document.getElementById("pioche").style.visibility = "hidden";
+    document.getElementById("reset").style.visibility = "hidden";
 });
 
 sio.on("grilleInvalide", (data) => {
