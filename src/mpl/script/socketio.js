@@ -66,7 +66,7 @@ function clearContainers(){
 // }
 
 function retour() {
-    window.location.assign(`/?pseudo=${pseudo}`) 
+    window.location.assign(`/?pseudo=${pseudo}`); 
 }
 
 function tempsEcoule(){

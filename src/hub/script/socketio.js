@@ -16,6 +16,8 @@ let urlQueryString = new URLSearchParams(window.location.search);
 if (urlQueryString.has("echecMsg")) {
     alert(urlQueryString.get("echecMsg"));
 }
+let pseudo = (urlQueryString.has("pseudo") ? urlQueryString.get("pseudo") : "");
+inputPseudo.value = pseudo;
 
 function afficherParametres(elem) {
     let jeuChoisi = elem.value;
