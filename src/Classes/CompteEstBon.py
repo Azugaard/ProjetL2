@@ -2,23 +2,28 @@ import random, re
 from Classes.Jeux import Jeu
 from Classes.Joueur import Joueur
 
-global reponseLaPlusOptimale
-reponseLaPlusOptimale = -1000
+global reponseLPO1, reponseLPO2
+##* on peut avoir deux reponses optimales si c'est pas le nombre
+##* exacte, meme ecart mais une fois c'est plus, l'autre fois c'est moins
+reponseLPO1 = -1000 # reponseLaPlusOptimal1 
+reponseLPO2 = -1000 # reponseLaPlusOptimal2
+
 
 class CompteEstBon(Jeu):
 
     OPERANDS_PIOCHABLE = list(range(1,11))*2 + [25, 50, 75, 100]
     OPERATEURS = ['+', '-', '*', '/']
 
-    def __init__(self, joueursMax: int, test=False):
+    def __init__(self, joueursMax: int, tempsLimite = 60, test=False):
         super().__init__("CompteEstBon", joueursMax)
         if test == True:
             self._nombresAUtiliser = [1,2,3,4,5,6]
-            self._aRetrouver = 16
+            self._aObtenir = 39
         else:
             self._aObtenir = random.randint(101, 999) # le nombre que les joueurs doivent retrouver
             self._nombresAUtiliser = [] # les 6 nombres qu'a le joueur pour trouver a reponse
         self._reponsesJoueurs = {} # dict de form: {pseudo: nombre_calcule}
+        self._tempsLimite = tempsLimite
     
 
     def _verifUneTentative(self, expression: str) -> tuple[bool, int]:
@@ -106,42 +111,91 @@ class CompteEstBon(Jeu):
 
         return self._nombresAUtiliser.copy()
 
-    def _reponseOptimale():
-        """Calcule la meilleure reponse possible avec des nombres donne"""
-        pass
+    def _reponseOptimale(self, res = -1, listeNombres = [], stringCalc = "", premiereIteration = False):
+        """Calcule la meilleure reponse possible avec des nombres donnes"""
+        global reponseLPO1, reponseLPO2
+
+        if premiereIteration:
+            for i, elem in enumerate(listeNombres):
+                nouvListe = listeNombres.copy()
+                nouvListe.pop(i)
+                self._reponseOptimale(res = elem, listeNombres=nouvListe, stringCalc=str(elem))
+        else:
+            if reponseLPO1 == self._aObtenir: # reponse exacte deja trouve
+                return None
+            elif res == self._aObtenir: # reponse exacte trouve ici
+                reponseLPO1 = res
+                # print(stringCalc)
+                return None
+            print(res)
+            difference1 = abs(self._aObtenir - res)
+            difference2 = abs(self._aObtenir - reponseLPO1)
+            if difference1 < difference2: # on a trouve une reponse plus optimale que precedement trouve
+                reponseLPO1 = res
+            elif difference1 == difference2: # on a deux reponses optimale equivalentes
+                reponseLPO2 = res            
+            for i, elem in enumerate(listeNombres): # on continue le recherche
+                nouvListe = listeNombres.copy()
+                nouvListe.pop(i)
+                self._reponseOptimale(res+elem, nouvListe, stringCalc+"+"+str(elem))
+                self._reponseOptimale(res-elem, nouvListe, stringCalc+"-"+str(elem))
+                self._reponseOptimale(res*elem, nouvListe, stringCalc+"*"+str(elem))
+                if res / elem == res // elem: # cas de division entiere
+                    self._reponseOptimale(res//elem, nouvListe, stringCalc+"/"+str(elem))
 
     def calculerGagnants(self) -> list[str]:
         """Calcule le classement pour une partie de CEB
         
         @returns tableau de strings pour permettre l'affichage des resultats
         """
-        reponseLePlusProche = ["", -1000, 1000] # pseudo, reponse, temps
+        # reponseLePlusProche = ["", -1000, 1000] # pseudo, reponse, temps
 
-        #! commented out as _reponseOptimale isnt defined yet, so this
-        #! method returns at least the list of scores for now
-        # reponseOptimal = self._reponseOptimal()
-        # # on voit si y a quelqu'un qui a trouve la reponse optimale
-        # for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
-        #     if resultat == reponseOptimal and temps < reponseLePlusProche[2]:
-        #         reponseLePlusProche = [pseudo, reponseOptimal, temps]
+        self._reponseOptimale(res=-1, listeNombres= self._nombresAUtiliser, premiereIteration=True)
+        deuxRepOptimales = (True if abs(self._aObtenir - reponseLPO1) == abs(self._aObtenir - reponseLPO2) else False)
         
-        # if reponseLePlusProche[0] == "": # y a personne qui a trouve la reponse optimale
-        #     for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
-        #         difference = abs(reponseOptimal-resultat)
-        #         if (difference < reponseLePlusProche[2]
-        #             or (difference == reponseLePlusProche[2] and temps < reponseLePlusProche[2])):
-        #             reponseLePlusProche = [pseudo, reponseOptimal, temps]
-        
-        resultats = []
-        for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
-            if not(resultat ==-1 and temps==0):
-                if (pseudo == reponseLePlusProche[0]):
-                    resultats.insert(0, "----------------")
-                    resultats.insert(0, f"gagnant: {pseudo}: {resultat} ({temps}s)")    
+        gagnants = []
+        meilleuresReponses = [-10000]
+
+        # on voit si y a quelqu'un qui a trouve la reponse optimale
+        for pseudo, resultat in self._reponsesJoueurs.items():
+            if not deuxRepOptimales:
+                if resultat == reponseLPO1:
+                    gagnants.append(pseudo)
+            else: # deux reponses optimales
+                if resultat == reponseLPO1 or resultat == reponseLPO2:
+                    gagnants.append(pseudo)
+
+        if len(gagnants) == 0: # y a personne qui a trouve la reponse optimale
+            for pseudo, resultat in self._reponsesJoueurs.items():
+                # A - ancienne, N - nouvelle
+                differenceA1 = abs(reponseLPO1 - meilleuresReponses[0])
+                differenceN1 = abs(reponseLPO1 - resultat)
+                differenceA2 = abs(reponseLPO2 - meilleuresReponses[0])
+                differenceN2 = abs(reponseLPO2 - resultat)
+
+                if not deuxRepOptimales:
+                    if differenceN1 < differenceA1:
+                        gagnants = [pseudo]
+                    elif differenceA1 == differenceN1:
+                        gagnants.append(pseudo)
                 else:
-                    resultats.append(f"{pseudo}: {resultat} ({temps}s)")
+                    if (differenceN1 < differenceA1 
+                    or differenceN2 < differenceA2):
+                        gagnants = [pseudo]
+                        meilleuresReponses = [resultats]
+                    elif (differenceN1 == differenceA1
+                    or differenceN2 == differenceA2):
+                        gagnants.append(pseudo)
+                        meilleuresReponses.append(resultat)
+
+        resultats = {}
+        for pseudo, resultat in self._reponsesJoueurs.items():
+            if (pseudo in gagnants):
+                    pointsGagnes = 10 if (resultat == reponseLPO1 or resultat == reponseLPO2) else 7  
+                    resultat[pseudo] = pointsGagnes
             else:
-                resultats.append(f"{pseudo} n'a pas répondu à temps loser")
+                resultat[pseudo] = 0
+        
         return resultats
 
 
@@ -159,9 +213,9 @@ class CompteEstBon(Jeu):
         """Renvoie le nombre a retrouve"""
         return self._aObtenir
     
-    def setReponseJoueur(self, reponse: int, temps: int,  joueur: Joueur):
+    def setReponseJoueur(self, reponse: int, joueur: Joueur):
         """Enregistre la reponse et le temps donne pour le joueur donne"""
-        self._reponsesJoueurs[joueur.getNom()] = (reponse, temps)
+        self._reponsesJoueurs[joueur.getNom()] = reponse
 
 if __name__ == "__main__":
 
@@ -173,3 +227,5 @@ if __name__ == "__main__":
     assert (True, 16) == ceb.verificationTentativeComplete(["6*2=12", "12+4=16"])
     # operandes pas en main
     assert (False, 3) == ceb.verificationTentativeComplete(["6*0=0", "12+4=16"])
+    ceb._reponseOptimale(listeNombres=ceb.getNombresAUtiliser(), premiereIteration=True)
+    assert reponseLPO1 == ceb._aObtenir

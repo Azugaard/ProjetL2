@@ -122,18 +122,6 @@ function sousmettre() {
 function reset() {
     // reafficher les nombres du debut
     sio.emit("demandeNombres");
-
-
-    // while (board.children.length > 1) {
-    //     board.removeChild(board.lastChild);
-    // }
-
-    // board.children[0].innerHTML = "";
-
-    // lignesSortable = lignesSortable.slice(0, 1);
-    // lignesSortable.option("disabled", false);
-
-    // calculs = []
 }
 
 function timer() {
