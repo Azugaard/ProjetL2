@@ -440,16 +440,26 @@ def solver2Rec(
         
         return result
 
+def toNormalCharMat(grid: list[list[tuple[str,str]]]):
+    """
+    Transforms each row of our structured grid from:
+    [(str,str), ...] to [str, ...]
+    """
+
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            grid[r][c] = grid[r][c][0]
+
 def solver2(wordlist: set[str], letters: str):
     lettersList = list(letters)
 
     usableWords = set(filter(lambda x: freqSousFreq(toFreq(x), toFreq(lettersList)), wordlist))
-    wordsToTreat = usableWords.copy()
+    wordsToTreat = list(usableWords.copy())
     # random.shuffle(wordsToTreat)
     result = []
     while not result and wordsToTreat:
         word = wordsToTreat.pop()
-        print(word)
+        # print(word)
         copiedLetters = lettersList.copy()
         for c in word: copiedLetters.remove(c)
         toTreat = [(0,i) for i in range(len(word))]
@@ -459,7 +469,7 @@ def solver2(wordlist: set[str], letters: str):
         # wordsFromLetters = set(filter(lambda x: freqSousFreq(toFreq(x), toFreq(copiedLetters)), wordlist))
         result = solver2Rec(usableWords.copy(), (0,0), (len(grid), len(grid[0])), grid, toTreat, copiedLetters)
 
-    return result
+    return toNormalCharMat(result)
 
 
 if __name__ == "__main__":
