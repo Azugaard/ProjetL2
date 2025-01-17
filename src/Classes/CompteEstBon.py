@@ -127,7 +127,7 @@ class CompteEstBon(Jeu):
                 reponseLPO1 = res
                 # print(stringCalc)
                 return None
-            print(res)
+            # print(res)
             difference1 = abs(self._aObtenir - res)
             difference2 = abs(self._aObtenir - reponseLPO1)
             if difference1 < difference2: # on a trouve une reponse plus optimale que precedement trouve
@@ -192,9 +192,9 @@ class CompteEstBon(Jeu):
         for pseudo, resultat in self._reponsesJoueurs.items():
             if (pseudo in gagnants):
                     pointsGagnes = 10 if (resultat == reponseLPO1 or resultat == reponseLPO2) else 7  
-                    resultat[pseudo] = pointsGagnes
+                    resultats[pseudo] = pointsGagnes
             else:
-                resultat[pseudo] = 0
+                resultats[pseudo] = 0
         
         return resultats
 

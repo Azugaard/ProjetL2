@@ -155,6 +155,7 @@ sio.on("listeNombres", (data) => {
     lignesSortable = lignesSortable.slice(0, 1);
     lignesSortable[0].option("disabled", false);
 
+    indexLigne = 0
     calculs = []
     if (data["tempsLimite"] != -1) {
         tempsRestant = data["tempsLimite"];
@@ -174,12 +175,13 @@ sio.on("evaluationTentative", (data) => {
 });
 
 sio.on("resultatsCEB", (scores) => {
-    console.log(...scores);
-    let res=scores;
-    //let gagnant= res.match(/^[a-zA-Z0-9]+:(\d+)*$/) ;
-    document.getElementById("mots").style.visibility = "visible";
-    document.getElementById("retourHub").style.visibility = "visible";
-    win.innerHTML = `Bravo, voici les résultats ! ${res}`;
+    let texte = "Bravo, voici les résultats !<br>";
+    for (let cle of Object.keys(scores))
+        texte += `${cle}: ${scores[cle]}<br>`
+    msg.innerHTML = texte;
+    win.classList.add("w-[calc(20vw)]","min-h-[calc(20vh)]","flex","flex-col","justify-around",
+        "rounded","items-center", "p-2", "gap-1")
+    win.showModal()
 });
 
 function retour() {
