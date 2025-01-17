@@ -149,7 +149,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = F
         OJ = BananaChrono(tt, JM)
         dico = {"objJeu": OJ}
     elif typeJeu == "CompteEstBon":
-        OJ = CompteEstBon(JM)
+        OJ = CompteEstBon(JM, tempsLimite, True)
         dico = {"objJeu": OJ, "tempsLimite": tempsLimite}
     
     roomAct = "room" + str(roomCmpt)
@@ -724,11 +724,11 @@ def onTentativeCEB(data):
     OJ = rooms[getRoom(joueurId)]["objJeu"]
     joueur = OJ.getJoueurFromSockID(joueurId)
     if calculs == []:
-        OJ.setReponseJoeur(-1000, -1, joueur)
+        OJ.setReponseJoueur(-1000, joueur)
         return None
     correcte, nombre = OJ.verificationTentativeComplete(calculs)
     if correcte:
-        OJ.setReponseJoueur(nombre, temps, joueur)
+        OJ.setReponseJoueur(nombre, joueur)
         flio.emit("evaluationTentative", {"accepte": True, "raison": "tout est bon!"})
         if OJ.toutesLesReponses():
             resultats = OJ.calculerGagnants()
