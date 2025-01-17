@@ -174,5 +174,14 @@ sio.on("evaluationTentative", (data) => {
 });
 
 sio.on("resultatsCEB", (scores) => {
-    console.log(...scores)
+    console.log(...scores);
+    let res=scores;
+    //let gagnant= res.match(/^[a-zA-Z0-9]+:(\d+)*$/) ;
+    document.getElementById("mots").style.visibility = "visible";
+    document.getElementById("retourHub").style.visibility = "visible";
+    win.innerHTML = `Bravo, voici les résultats ! ${res}`;
 });
+
+function retour() {
+    window.location.assign(`/?pseudo=${pseudo}`); 
+}

@@ -39,7 +39,7 @@ class CompteEstBon(Jeu):
         """
 
         # on utilise du regex pour verifie que le string match bien + on recuper les operands, operateurs et le resultat
-        matched = re.match(r"^(\d+)([+\-*/])(\d+)=(\d+)$", expression)
+        matched = re.match(r"^(-?\d+)([+\-*/])(-?\d+)=(-?\d+)$", expression)
         if matched is not None:
             a,c,b,d = matched.group(1,2,3,4)
             ai, bi, di = int(a), int(b), int(d)

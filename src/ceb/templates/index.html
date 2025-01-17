@@ -20,7 +20,7 @@
         </h1>
         <div id="divTimer" class="relative right-[calc(2vw)] top-[calc(2vh)] text-[calc(12vh*0.6)] font-extrabold"></div>
     </header>
-    <main id="grille" class="h-[85vh] flex flex-col items-center w-screen overflow-x-auto">
+    <main id="grille" class="h-[85vh] flex flex-col items-center w-screen overflow-x-auto relative">
         <div id="aObtenir" class="flex flex-row gap-2 items-center">Le nombre a trouve: </div>
         <div id="board">
             <div id ="l0" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">
@@ -29,16 +29,25 @@
 
         <div id="buttons" class="justify-center align-center">
             <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="jouer"
-                onclick="sousmettre()"> Sousmettre tentative </button>
+                onclick="sousmettre()"> Soumettre tentative </button>
             <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="piocher" onclick="reset()">
                 Reset plateau </button>
+            <button class="w-auto px-1 rounded bg-orange-400 text-white font-medium" style="visibility: hidden;"
+            id="retourHub" onclick="retour()">
+            Retour sur le hub </button>
         </div>
         <div id="cartes" class="sortable-list flex flex-row justify-center items-center border border-gray-300 rounded-lg">
             <div id="main" class="flex flex-row w-5/12 h-full bg-blue-300 rounded-lg DeEc overflow-x-auto">
             </div>
             <div id="operateurs" class="flex flex-row w-5/12 h-full bg-red-200 rounded-lg DeEc overflow-x-auto">
             </div>
-            <div id="poubelle" class="flex flex-row w-2/12 h-full bg-gray-300 rounded-lg DeEc"
+            <div id="poubelle" class="flex flex-row w-2/12 h-full bg-gray-300 rounded-lg DeEc"></div>
         </div>
+        <div id="mots"
+            class="h-[calc(85vh/4)] flex flex-row w-11/12 mb-10 gap-2 p-2 border border-gray-300 rounded-lg" style="visibility: hidden;">
+            <div id="msg" class="flex-grow">
+                <div id="win"></div>
+        </div>
+    </div>
     </main>
 </body>

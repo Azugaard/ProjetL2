@@ -186,11 +186,13 @@ function inscrire(){
         window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=true&joueursMax=${JM}&tempsLimite=${tempsLim}`)
     } else { // OptiMot, BananaCafe
         let JM = jMax.value ? jMax.value : joueursMax;
-        if (type == "OptiMot")
+        if (type == "OptiMot"){
             window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=true&joueursMax=${JM}`);
-        else 
-            window.location.assign(`/Banana?pseudo=${pseudo}&type=Cafe&newGame=true&joueursMax=${JM}`)
-
+        } else if (type == "BananaCafe") {
+            window.location.assign(`/Banana?pseudo=${pseudo}&type=Cafe&newGame=true&joueursMax=${JM}`);
+        } else { //CompteEstBon
+            window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=true`);
+        }
     } 
 
 }
