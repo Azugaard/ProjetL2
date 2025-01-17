@@ -249,20 +249,21 @@ def rectifyBounds(grid, gridSize: tuple[int,int], gridOffsets: tuple[int,int], p
     """
     r1,c1,_,d = positions[0]
     r2,c2,_,_ = positions[-1]
-    # rmin = min(r1,r2)
-    # rmax = max(r1,r2)
 
     ro, co = gridOffsets
     nro, nco = 0, 0
 
     nGridR, nGridC = gridSize
 
-    topRow = abs(r1+ro) if (r1+ro) < 0 else 0
-    bottomRow = r2+ro - nGridR + 1 if r2+ro >= nGridR else 0
+    topRow = abs(r1) if (r1) < 0 else 0
+    bottomRow = r2 - nGridR + 1 if r2 >= nGridR else 0
 
-    leftCol = abs(c1+co) if (c1+co) < 0 else 0
-    rightCol = c2+co + nGridC + 1 if c2+co >= nGridC else 0
+    leftCol = abs(c1) if (c1) < 0 else 0
+    rightCol = c2 - nGridC + 1 if c2 >= nGridC else 0
 
+    # print(cleanGridScreen(grid))
+    # print("GridSize:", gridSize)
+    # print("Positions", positions)
 
     if d == 'v':
         # print("startRow", topRow)
@@ -295,10 +296,9 @@ def rectifyBounds(grid, gridSize: tuple[int,int], gridOffsets: tuple[int,int], p
             nGridC += 1
         # print(c2,co,nco, (nGridR, nGridC))
 
-    
-    # print("done adding")
-
+    # print(cleanGridScreen(grid))
     return (nGridR, nGridC), (nro, nco)
+
 
 def iCharInWord(word: str, char:str) -> list[int]:
     lst = []
@@ -382,6 +382,7 @@ def solver2Rec(
 
             # resize grid if needed
             copiedGrid = [line.copy() for line in grid]
+            # print("\n\n")
             newGridSize, offsetDiffs = rectifyBounds(copiedGrid, gridSize, offsets, newPositions)
             # setting the new offsets
             nro, nco = offsetDiffs
@@ -439,16 +440,26 @@ def solver2Rec(
         
         return result
 
+def toNormalCharMat(grid: list[list[tuple[str,str]]]):
+    """
+    Transforms each row of our structured grid from:
+    [(str,str), ...] to [str, ...]
+    """
+
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            grid[r][c] = grid[r][c][0]
+
 def solver2(wordlist: set[str], letters: str):
     lettersList = list(letters)
 
     usableWords = set(filter(lambda x: freqSousFreq(toFreq(x), toFreq(lettersList)), wordlist))
-    wordsToTreat = usableWords.copy()
+    wordsToTreat = list(usableWords.copy())
     # random.shuffle(wordsToTreat)
     result = []
     while not result and wordsToTreat:
         word = wordsToTreat.pop()
-        print(word)
+        # print(word)
         copiedLetters = lettersList.copy()
         for c in word: copiedLetters.remove(c)
         toTreat = [(0,i) for i in range(len(word))]
@@ -458,7 +469,7 @@ def solver2(wordlist: set[str], letters: str):
         # wordsFromLetters = set(filter(lambda x: freqSousFreq(toFreq(x), toFreq(copiedLetters)), wordlist))
         result = solver2Rec(usableWords.copy(), (0,0), (len(grid), len(grid[0])), grid, toTreat, copiedLetters)
 
-    return result
+    return toNormalCharMat(result)
 
 
 if __name__ == "__main__":
