@@ -41,7 +41,7 @@ function calculerLigne() {
     let liste = []
     for (let i = 0; i < enfants.length; i++) {
         let valeur = enfants[i].innerHTML;
-        if (((i == 0 || i == 2) && (valeur.match(/^\d+$/) != null))
+        if (((i == 0 || i == 2) && (valeur.match(/^-?\d+$/) != null))
         || (i == 1 && valeur.match(/^[\-\+*/]$/) != null)
         || (i == 3 && valeur == "=")) {
             liste.push(valeur)
@@ -123,18 +123,6 @@ function sousmettre() {
 function reset() {
     // reafficher les nombres du debut
     sio.emit("demandeNombres");
-
-
-    // while (board.children.length > 1) {
-    //     board.removeChild(board.lastChild);
-    // }
-
-    // board.children[0].innerHTML = "";
-
-    // lignesSortable = lignesSortable.slice(0, 1);
-    // lignesSortable.option("disabled", false);
-
-    // calculs = []
 }
 
 function timer() {
@@ -168,6 +156,7 @@ sio.on("listeNombres", (data) => {
     lignesSortable = lignesSortable.slice(0, 1);
     lignesSortable[0].option("disabled", false);
 
+    indexLigne = 0
     calculs = []
     if (data["tempsLimite"] != -1) {
         tempsRestant = data["tempsLimite"];
@@ -187,5 +176,15 @@ sio.on("evaluationTentative", (data) => {
 });
 
 sio.on("resultatsCEB", (scores) => {
-    console.log(...scores)
+    let texte = "Bravo, voici les résultats !<br>";
+    for (let cle of Object.keys(scores))
+        texte += `${cle}: ${scores[cle]}<br>`
+    msg.innerHTML = texte;
+    win.classList.add("w-[calc(20vw)]","min-h-[calc(20vh)]","flex","flex-col","justify-around",
+        "rounded","items-center", "p-2", "gap-1")
+    win.showModal()
 });
+
+function retour() {
+    window.location.assign(`/?pseudo=${pseudo}`); 
+}

@@ -310,9 +310,9 @@ function estConnexe(lettres){
     let premiereLettreLigne = 0
     let premierLettreColonne = 0
     let composante = -2
-    while (j < composantes.length() && (composante == -2)){
+    while (j < composantes.length && (composante == -2)){
         k = 0;
-        while ((composante == -2) && k < composantes[j].length()){
+        while ((composante == -2) && k < composantes[j].length){
             if (composantes[j][k] != -1){
                 premiereLettreLigne = j;
                 premierLettreColonne = k;
@@ -332,7 +332,7 @@ function estConnexe(lettres){
             }
         }
     }
-    return dejaVu.length() <= 2;
+    return dejaVu.length <= 2;
 }
 
 function composanteConnexe(ligne, colonne, composante, composantes, visitees){
@@ -356,8 +356,8 @@ function composanteConnexe(ligne, colonne, composante, composantes, visitees){
 
 function toMots(grille){
     let mots = [];
-    const lis = grille.length();
-    const cols = grille[0].length();
+    const lis = grille.length;
+    const cols = grille[0].length;
     for (let i = 0; i < lis; i++){
         for (let j = 0; j < cols; j++){
             if (grille[i][j] != "."){
@@ -385,6 +385,9 @@ function toMots(grille){
     return mots;
 }
 
+function retour() {
+    window.location.assign(`/?pseudo=${pseudo}`); 
+}
 
 sio.on("connected", () => { 
     if (typeJeu != "Solitaire"){
@@ -395,6 +398,7 @@ sio.on("connected", () => {
         "tailleTirage": tailleTirage, "joueursMax": joueursMax,
         "newGame": newGame, "room": room
     });
+
 });
 
 sio.on("jeterCarte"), (data) => {
@@ -455,13 +459,11 @@ sio.on("recupCarte", (data) => {
     }
 });
 
-sio.on("victoire", (message) => {
-    alert(message);
-    document.getElementById("reset").remove();
-    if (typeJeu == "Solitaire"){
-        document.getElementById("piocher").remove();
-    }
-    document.getElementById("jouer").innerHTML = "<button class='w-auto px-1 rounded bg-orange-400 text-white font-medium' id='retourHub' onclick='retour()'>Retour sur le hub </button>"
+sio.on("victoire", () => {
+    retourHub.disabled = false;
+    document.getElementById("retourHub").style.visibility = "visible";
+    document.getElementById("pioche").style.visibility = "hidden";
+    document.getElementById("reset").style.visibility = "hidden";
 });
 
 sio.on("grilleInvalide", (data) => {

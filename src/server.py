@@ -155,7 +155,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage: int = 10, modeScrabbl
         OJ = BananaChrono(tt, JM)
         dico = {"objJeu": OJ}
     elif typeJeu == "CompteEstBon":
-        OJ = CompteEstBon(JM)
+        OJ = CompteEstBon(JM, tempsLimite, True)
         dico = {"objJeu": OJ, "tempsLimite": tempsLimite}
     
     roomAct = "room" + str(roomCmpt)
@@ -286,6 +286,10 @@ def onDemarrerPartie():
         flio.emit("updateRoomDispo", {"roomId": roomAct, "type":"unJoinable"}, broadcast = True) # rend cette partie plus joignable depuis le hub
         flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=objJeu.getJoueurN(jCourant).getSocketId())
         rooms[roomAct]["posJoueur"] = (jCourant+1) % objJeu.getNumJoueurs()
+    elif objJeu is not None and (objJeu.getNomDuJeu() == "BananaChrono" or objJeu.getNomDuJeu() == "BananaCafe"):
+        print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
+        objJeu.setJeuEnCours(True)
+        
 
 @socketio.on("receptionTypeLettre")
 def onReceptionTypeLettre(lettreType: str):
@@ -751,11 +755,13 @@ def onTentativeCEB(data):
     OJ = rooms[getRoom(joueurId)]["objJeu"]
     joueur = OJ.getJoueurFromSockID(joueurId)
     if calculs == []:
-        OJ.setReponseJoeur(-1000, -1, joueur)
-        return None
+        OJ.setReponseJoueur(-1000, -1, joueur)
+        if OJ.toutesLesReponses():
+            resultats = OJ.calculerGagnants()
+            socketio.emit("resultatsCEB", resultats)
     correcte, nombre = OJ.verificationTentativeComplete(calculs)
     if correcte:
-        OJ.setReponseJoueur(nombre, temps, joueur)
+        OJ.setReponseJoueur(nombre, joueur)
         flio.emit("evaluationTentative", {"accepte": True, "raison": "tout est bon!"})
         if OJ.toutesLesReponses():
             resultats = OJ.calculerGagnants()
