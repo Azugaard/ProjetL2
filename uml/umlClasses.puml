@@ -74,8 +74,8 @@ note left of Jeu::__eq__
 end note
 
 abstract class JeuLettre extends Jeu {
-    {static} dictionnaire: set[str]
-    {static} /lenMotMax: int
+    + {static} dictionnaire: set[str]
+    + {static} /lenMotMax: int
     __
     + {abstract} <<create>> JeuLettre(nomDuJeu: str, joueursMax: int = 1)
 }
@@ -86,8 +86,8 @@ note left of JeuLettre::dictionnaire
 end note
 
 class PlusLongMot extends JeuLettre {
-    {static} <<readonly>> ALPHABET: list[str]
-    {static} /POINTS_LETTRES: dict[str,int]
+    + {static} <<readonly>> ALPHABET: list[str]
+    + {static} /POINTS_LETTRES: dict[str,int]
     - tentativesJoueurs: dict[str, dict]
     - lettres: str
     - numLettresMax: int
@@ -216,7 +216,7 @@ class OptiMot extends JeuLettre {
     - actionsEnCours: list[tuple[CarteAction, int]]
     - numTour: int
     - scoresJoueurs: dict[str, int]
-    {static} <<readonly>> FREQUENCES_CARTES: dict[str, int]
+    + {static} <<readonly>> FREQUENCES_CARTES: dict[str, int]
     __
     + <<create>> OptiMot(joueursMax: int = 2,
     \t\t                ptsMax: int = 50)
@@ -269,9 +269,52 @@ note left of OptiMot::prochainTour
     Puis renvoi aussi le resultat
 end note
 
+abstract class Banana extends JeuLettre {
+    - regime: list[str]
+    - tailleTirage: int
+    ___
+    + {abstract} <<create>> Banana(nomDuJeu: str, tailleTirage: int, joueursMax: int = 8)
+    + distribuerLettres()
+    + ajouteAuRegime(lettre: str)
+    + enleveDeRegime(lettre: str)
+    + enleveDeRegime(lettre: str): str
+    + popRegime(): str
+    + piocherLettres(socketId: str, nbLettres: int = 1): list[str]
+    ..Getters..
+    + getTailleTirage(): int
+    + getRegime(): list[str]
+}
+
+class BananaCafe extends Banana {
+    - /tailleTirage: int
+    __
+    + <<create>> BananaCafe(joueursMax: int = 8)
+    + {static} calculeTailleTirage(nbJoueurs: int): int
+    + jeterLettre(socketId: str, aJeter: str): list [str]
+}
+note right of BananaCafe::tailleTirage
+    Calculee a partir de:
+    BananaCafe::calculeTailleTirage(nombreMaxDeJoueurs)
+end note
+
+class BananaChrono extends Banana {
+    - tempsLImite: int
+    __
+    + <<create>> BananaChrono(tailleTirage: int, joueursMax: int = 8, tempsLImite: int = 30)
+    +distribuerLettres(): list[str] {redefines Banana::distribuerLettres}
+    ..Getters..
+    + getTempsLimite(): int
+}
+
+class BananaSolitaire extends Banana {
+    - joueursMax: int = 1
+    __
+    + <<create>> BananaSolitaire(tailleTirage: int)
+}
+
 class CompteEstBon extends Jeu {
-    {static} OPERANDS_PIOCHABLE: list[int]
-    {static} OPERATEURS: list[str]
+    + {static} OPERANDS_PIOCHABLE: list[int]
+    + {static} OPERATEURS: list[str]
     - tempsLimite: int
     - aRetrouver: int
     - nombresAUtiliser: list[int]

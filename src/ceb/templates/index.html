@@ -3,47 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Opti'Mot</title>
+    <title>Compte Est Bon</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
-    <script src="/CompteEstBon/script/socketio.js" defer></script>
     <script src="/CompteEstBon/script/webinterface.js" defer></script>
+    <script src="/CompteEstBon/script/socketio.js" defer></script>
 </head>
 <body class="h-screen flex flex-col items-center font-sans">
-    <header class="h-[12vh]">
-        <h1 id="titre" class="mb-4 font-extrabold text-gray-900 dark:text-white text-[calc(12vh*0.65)]">
+    <header class="h-[12vh] w-screen relative flex flex-row justify-between">
+        <div></div>
+        <h1 id="titre" class="mb-4 font-extrabold  dark:text-white text-[calc(12vh*0.65)]">
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-500 to-blue-500">
                 Compte est bon
             </span>
         </h1>
+        <div id="divTimer" class="relative right-[calc(2vw)] top-[calc(2vh)] text-[calc(12vh*0.6)] font-extrabold"></div>
     </header>
     <main id="grille" class="h-[85vh] flex flex-col items-center w-screen overflow-x-auto">
+        <div id="aObtenir" class="flex flex-row gap-2 items-center">Le nombre a trouve: </div>
         <div id="board">
             <div id ="l0" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">
-
-            </div>
-            <div id ="l1" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">                
-
-            </div>
-            <div id ="l2" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">                
-
-            </div>
-            <div id ="l3" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">
-
-            </div>
-            <div id ="l4" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">                
-
-            </div>
-            <div id ="l5" class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">                
-
             </div>
         </div>
 
         <div id="buttons" class="justify-center align-center">
             <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="jouer"
                 onclick="sousmettre()"> Sousmettre tentative </button>
-            <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="piocher" onclick="resetPlateau()">
+            <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="piocher" onclick="reset()">
                 Reset plateau </button>
         </div>
         <div id="cartes" class="sortable-list flex flex-row justify-center items-center border border-gray-300 rounded-lg">
