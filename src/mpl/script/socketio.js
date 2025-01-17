@@ -12,6 +12,7 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
 let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
 let tailleTirage = (uQS.has("tailleTirage") ? uQS.get("tailleTirage") : 10);
 let modeScrabble = (uQS.has("scrabble") ? uQS.get("scrabble") : false);
+let room = (uQS.has("room") ? uQS.get("room") : "");
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
@@ -73,6 +74,7 @@ function tempsEcoule(){
     sio.emit("motTentativeMPL",{"user": pseudo, "tentative":""});
 }
 
+// ceci lance la partie
 function clickDemarre(){
     console.log(droit);
     if(droit){
@@ -103,7 +105,7 @@ sio.on("connected", () => {
     sio.emit("inscriptionClient", {
         "pseudo": pseudo, "typeJeu": "MPL",
         "tailleTirage": tailleTirage, "modeScrabble": modeScrabble,
-        "newGame": newGame
+        "newGame": newGame, "room": room
     });
 });
 
@@ -156,7 +158,7 @@ sio.on("lettresTirage",data =>{
     for (let d of lettresMot){
         liste.push(d);
         let classesCarte;
-        if (scrabbleValeurs != {}) {
+        if (modeScrabble) {
             // formate les cartes pour le mode scrabble
             cartes.innerHTML += templateCarteP(nbLettres, d, scrabbleValeurs[d]);
         } else {

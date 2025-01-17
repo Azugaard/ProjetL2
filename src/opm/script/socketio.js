@@ -18,6 +18,7 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
 
 let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
 let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
+let room = (uQS.has("room") ? uQS.get("room") : "");
 
 //////* definitons partie responsive
 let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
@@ -436,7 +437,8 @@ sio.on("connected", () => {
     // traite la connection du joueur
     sio.emit("inscriptionClient", {
         "pseudo": pseudo, "typeJeu": "OptiMot", 
-        "joueursMax": joueursMax, "newGame": newGame
+        "joueursMax": joueursMax, "newGame": newGame, 
+        "room": room
     });
 });
 

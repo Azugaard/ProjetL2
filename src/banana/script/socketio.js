@@ -37,6 +37,7 @@ let typeJeu = (urlParams.has("type") ? urlParams.get("type") : "Solitaire");
 let tailleTirage = (urlParams.has("tailleTirage") ? urlParams.get("tailleTirage") : 10)
 let joueursMax = (urlParams.has("joueursMax") ? urlParams.get("joueursMax") : 2)
 let newGame = (urlParams.has("newGame") ? urlParams.get("newGame") : true)
+let room = (urlParams.has("room") ? urlParams.get("room") : "");
 
 
 //////* definitons partie responsive provenant de OPM ici juste pour pouvoir tester
@@ -395,7 +396,7 @@ sio.on("connected", () => {
     sio.emit("inscriptionClient", {
         "pseudo": pseudo, "typeJeu": "Banana"+typeJeu,
         "tailleTirage": tailleTirage, "joueursMax": joueursMax,
-        "newGame": newGame
+        "newGame": newGame, "room": room
     });
 
 });

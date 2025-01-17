@@ -12,11 +12,12 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
 let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
 let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 1); //! 2 normalement, change pour les tests
 let tempsLimite = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60)
+let room = (uQS.has("room") ? uQS.get("room") : "");
 
 sio.emit("inscriptionClient", {
     "pseudo": pseudo, "typeJeu": "CompteEstBon",
     "newGame": newGame, "joueursMax": joueursMax,
-    "tempsLimite": tempsLimite
+    "tempsLimite": tempsLimite, "room": room
 })
 
 let nombreAObtenir = 9;

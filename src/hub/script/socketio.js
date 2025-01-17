@@ -102,57 +102,106 @@ function afficherParametres(elem) {
     }
 }
 
-sio.on("roomsDispo", roomsDispo => {
-    // // permet de se connecter au serveur et voir si il y a deja un jeu en cours
-    // // si c'est le cas, cache les boutons mennant aux autres jeux
-    // if (data["typeJeu"]){ 
-    //     // pour tout les bouttons de jeux
-    //     for (let option of document.getElementById("choix").children){
-    //         if (data["typeJeu"] != option.id){ // si ce n'est pas le button pour le jeu en cours, cache le
-    //             option.style.visibility = "hidden";
-    //         }
-    //     }
-    // }
-    // inputPseudo.style.visibility = "visible";
+// fonction pour automatiquement fabriquer et formater les boutons pour joindre un jeu deja cree
+function fabriqueRoomBox(roomId, roomData) {
+    console.log("Fabrication de bouton:", roomId, roomData);
+    let gameName = roomData["nomDuJeu"];
 
-    console.log("roomsDispo: " + Object.keys(roomsDispo))
-    boutonsJeux.innerHTML = "";
-    for (let jeu of Object.keys(roomsDispo)) {
-        console.log(jeu)
-        let elem = document.createElement("button");
-        elem.setAttribute("id", jeu);
-        elem.classList.add("w-auto","px-1","rounded","bg-ehite","text-black","font-medium");
-        elem.addEventListener("click", function(ev) {
-            joindreJeu(this.id)
-            console.log("clicked on button", this.id)
-        });
-        elem.innerHTML = "joindre un jeu de " + jeu;
-        boutonsJeux.appendChild(elem);
+    // on cree le boutton formate avec tout les infos du jeu en question
+    let roomBox = document.createElement("button");
+    roomBox.setAttribute("id", roomId);
+    roomBox.classList.add("w-auto","px-1", "my-0.5","rounded","bg-white","text-black","font-medium");
+    roomBox.addEventListener("click", function(e) {
+        joindreJeu(gameName, roomId);
+        // console.log("clicked on button", this.id);
+    });
+
+    // le string formate
+    let innerhtml = gameName + ": ";
+    innerhtml += `<span id="${roomId}PNum">${roomData["numJoueurs"]}</span>`;
+    if (gameName != "MPL") 
+        innerhtml += `/${roomData["numJoueursMax"]}`;
+
+    innerhtml += " pers.";
+    roomBox.innerHTML = innerhtml;
+
+    // on renvoi un objet du DOM et non du string de html
+    return roomBox;
+}
+
+// evenement pour mettre a jour la liste des jeux joingnable 
+sio.on("updateRoomDispo", (updateData) => {
+    console.log("Mis a jour de boutons:", updateData);
+    let roomId = updateData["roomId"];
+    let updateType = updateData["type"];
+
+    switch (updateType) {
+        case "numJoueurs": // si un joueur a join ou quitee un jeu, on change le compteur du jeu
+            let playerCounter = document.getElementById(roomId + "PNum");
+            playerCounter.innerText = updateData["numJoueurs"];
+            break;
+        case "unJoinable": // si il n'y a plus de joueurs / si un jeux commence
+            let buttonElt = document.getElementById(roomId);
+            buttonElt.nextSibling.remove(); // on pose toujour sun <br> apres la creation d'un des divs, donc cette ligne le supprime
+            buttonElt.remove();
+            break;
+        case "nouveauJeu": // pour l'apparition d'un nouveau jeu apres le chargement initial du HUB
+            let roomInfo = updateData["jeu"];
+            let newGameButton = fabriqueRoomBox(roomId, roomInfo);
+            boutonsJeux.appendChild(newGameButton);
+            boutonsJeux.appendChild(document.createElement("br"));
+            break;
+        default:
+            console.log("Erreur: le type d'update '" + updateType + "' n'existe pas!");
+
     }
 });
 
-function joindreJeu(jeu){
+sio.on("roomsDispo", roomsDispo => {
+
+    console.log("roomsDispo: " + Object.keys(roomsDispo))
+    boutonsJeux.innerHTML = "";
+    for (let roomId of Object.keys(roomsDispo)) {
+        let roomData = roomsDispo[roomId];
+        // console.log(roomId, roomsDispo[roomId])
+        let roomBox = fabriqueRoomBox(roomId, roomData);
+        boutonsJeux.appendChild(roomBox);
+        boutonsJeux.appendChild(document.createElement("br"));
+    }
+});
+
+function joindreJeu(jeu, roomId){
     let pseudo = document.getElementById("inputPseudo").value;
 
     if (pseudo.match(/^[a-zA-Z0-9]+$/) != null) {
+        console.log("pseudo correct", jeu)
         //! need to make server route to check if username is valid (doesn't already exist) (use fetch())
         //! if it isn't valid, show on web client somewhere that it must be changed
 
         //? can maybe be done server side using a POST form in the html (NOT a TODO. for Thor to come back to sometime)
-        if (jeu == "MPL"){
-            window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=false`);
-        } else if (jeu == "OptiMot") {
-            window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=false`);
-        } else if (jeu == "BananaCafe") {
-            window.location.assign(`/Banana?type=Cafe&pseudo=${pseudo}&newGame=false`)
-        } else if (jeu == "BananaSolitaire") {
-            window.location.assign(`/Banana?type=Solitaire&pseudo=${pseudo}&newGame=false`)
-        } else if (jeu == "BananaChrono") {
-            window.location.assign(`/Banana?type=Chrono&pseudo=${pseudo}&newGame=false`)
-        } else if (jeu == "CompteEstBone") {
-            window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=false`)
-        } else { // chiffres et lettres
-            //? ca renvoie ou? sur MPL comme c'est le premier jeu?
+        switch (jeu) {
+            case "MPL":
+                window.location.assign(`/MotPlusLong?pseudo=${pseudo}&room=${roomId}&newGame=false`);
+                break;
+            case "OptiMot":
+                window.location.assign(`/OptiMot?pseudo=${pseudo}&room=${roomId}&newGame=false`);
+                break;
+            case "BananaCafe":
+                window.location.assign(`/Banana?type=Cafe&pseudo=${pseudo}&room=${roomId}&newGame=false`);
+                break;
+            case "BananaSolitaire":
+                window.location.assign(`/Banana?type=Solitaire&pseudo=${pseudo}&room=${roomId}&newGame=false`);
+                break;
+            case "BananaChrono":
+                window.location.assign(`/Banana?type=Chrono&pseudo=${pseudo}&room=${roomId}&newGame=false`);
+                break;
+            case "CompteEstBon":
+                window.location.assign(`/CompteEstBon?pseudo=${pseudo}&room=${roomId}&newGame=false`);
+                break;
+            /*
+            default:// chiffres et lettres
+            /? ca renvoie ou? sur MPL comme c'est le premier jeu?
+            */
         }
     } else {
         alert("veuillez entre un pseudo!")
