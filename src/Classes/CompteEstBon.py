@@ -134,12 +134,14 @@ class CompteEstBon(Jeu):
         
         resultats = []
         for pseudo, (resultat, temps) in self._reponsesJoueurs.items():
-            if (pseudo == reponseLePlusProche[0]):
-                resultats.insert(0, "----------------")
-                resultats.insert(0, f"gagnant: {pseudo}: {resultat} ({temps}s)")    
+            if not(resultat ==-1 and temps==0):
+                if (pseudo == reponseLePlusProche[0]):
+                    resultats.insert(0, "----------------")
+                    resultats.insert(0, f"gagnant: {pseudo}: {resultat} ({temps}s)")    
+                else:
+                    resultats.append(f"{pseudo}: {resultat} ({temps}s)")
             else:
-                resultats.append(f"{pseudo}: {resultat} ({temps}s)")
-
+                resultats.append(f"{pseudo} n'a pas répondu à temps loser")
         return resultats
 
 
