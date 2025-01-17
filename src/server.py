@@ -729,7 +729,9 @@ def onTentativeCEB(data):
     joueur = OJ.getJoueurFromSockID(joueurId)
     if calculs == []:
         OJ.setReponseJoueur(-1000, -1, joueur)
-        return None
+        if OJ.toutesLesReponses():
+            resultats = OJ.calculerGagnants()
+            socketio.emit("resultatsCEB", resultats)
     correcte, nombre = OJ.verificationTentativeComplete(calculs)
     if correcte:
         OJ.setReponseJoueur(nombre, temps, joueur)

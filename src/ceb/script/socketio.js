@@ -40,7 +40,7 @@ function calculerLigne() {
     let liste = []
     for (let i = 0; i < enfants.length; i++) {
         let valeur = enfants[i].innerHTML;
-        if (((i == 0 || i == 2) && (valeur.match(/^\d+$/) != null))
+        if (((i == 0 || i == 2) && (valeur.match(/^-?\d+$/) != null))
         || (i == 1 && valeur.match(/^[\-\+*/]$/) != null)
         || (i == 3 && valeur == "=")) {
             liste.push(valeur)
