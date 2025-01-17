@@ -4,11 +4,12 @@ let sio = io();
 let newGame = false;
 let jeuchoisis = "";
 let roomAJoindre = "..."; // si newGame = false
-// MOT PLUS LONG
+
+// valeurs par defaut pour les jeux
 let tailleTirage = 10;
 let modeScrabble = false;
-// OPTIMOT
 let joueursMax = 2;
+let tempsLimite = 60;
 
 
 // pour un alert a afficher au echec d'inscription
@@ -23,7 +24,7 @@ function afficherParametres(elem) {
     let jeuChoisi = elem.value;
     console.log(jeuChoisi)
     parametres.innerHTML = "";
-    switch(jeuChoisi) {
+    switch (jeuChoisi) {
         case "MPL":
             let elem1 = document.createElement("input");
             elem1.setAttribute("type", "number");
@@ -73,7 +74,7 @@ function afficherParametres(elem) {
             }
 
             break;
-        default: // cas OptiMot, BananaCafe
+        default: // cas OptiMot, BananaCafe, CompteEstBon
             let elem5 = document.createElement("input");
             elem5.setAttribute("type", "number")
             elem5.setAttribute("id", "jMax");
@@ -83,6 +84,20 @@ function afficherParametres(elem) {
             label5.innerHTML = "nb joueurs: "
 
             parametres.append(label5, elem5);
+
+            if (jeuChoisi == "CompteEstBon") {
+                let elem6 = document.createElement("input");
+                elem6.setAttribute("type", "number")
+                elem6.setAttribute("id", "tLimite");
+                elem6.setAttribute("min", 30);
+                let label6 = document.createElement("label");
+                label6.setAttribute("for", "tLimite");
+                label6.innerHTML = "temps limite: ";
+                let lineBreak3 = document.createElement("br");
+
+                parametres.append(lineBreak3, label6, elem6);
+            }
+
             break;
     }
 }
@@ -120,15 +135,24 @@ function joindreJeu(jeu){
     let pseudo = document.getElementById("inputPseudo").value;
 
     if (pseudo.match(/^[a-zA-Z0-9]+$/) != null) {
-        jeuchoisis = jeu;
         //! need to make server route to check if username is valid (doesn't already exist) (use fetch())
         //! if it isn't valid, show on web client somewhere that it must be changed
 
         //? can maybe be done server side using a POST form in the html (NOT a TODO. for Thor to come back to sometime)
-        if (jeuchoisis == "MPL"){
-            window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=${newGame}&tailleTirage=${tailleTirage}&scrabble=${modeScrabble}`);
-        } else {
-            window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=${newGame}&joueursMax=${joueursMax}`);
+        if (jeu == "MPL"){
+            window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=false`);
+        } else if (jeu == "OptiMot") {
+            window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=false`);
+        } else if (jeu == "BananaCafe") {
+            window.location.assign(`/Banana?type=Cafe&pseudo=${pseudo}&newGame=false`)
+        } else if (jeu == "BananaSolitaire") {
+            window.location.assign(`/Banana?type=Solitaire&pseudo=${pseudo}&newGame=false`)
+        } else if (jeu == "BananaChrono") {
+            window.location.assign(`/Banana?type=Chrono&pseudo=${pseudo}&newGame=false`)
+        } else if (jeu == "CompteEstBone") {
+            window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=false`)
+        } else { // chiffres et lettres
+            //? ca renvoie ou? sur MPL comme c'est le premier jeu?
         }
     } else {
         alert("veuillez entre un pseudo!")
@@ -137,12 +161,14 @@ function joindreJeu(jeu){
 
 function inscrire(){
     let type = jeux.value;
+    
     if (inputPseudo.value.match(/^[a-zA-Z0-9]+$/) == null) {
         alert("veuillez entre un pseudo!");
         return;
     }
-
     let pseudo = inputPseudo.value;
+    
+    //* on peut pas factoriser tt et JM car les champs ne sont pas toujours presents dans le DOM
     if (type == "MPL") {
         let tt = tailleTir.value ? tailleTir.value : tailleTirage;
         modeScrabble = scrabble.checked;
@@ -154,7 +180,11 @@ function inscrire(){
     } else if (type == "BananaSolitaire") {
         let tt = tailleTir.value ? tailleTir.value : tailleTirage;
         window.location.assign(`/Banana?pseudo=${pseudo}&type=Solitaire&newGame=true&tailleTirage=${tt}`)
-    } else { // OptiMot, BananaCafe, CompteEstBon
+    } else if (type == "CompteEstBon") {
+        let JM = jMax.value ? jMax.value : joueursMax;
+        let tempsLim = tLimite.value ? tLimite.value : tempsLimite;
+        window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=true&joueursMax=${JM}&tempsLimite=${tempsLim}`)
+    } else { // OptiMot, BananaCafe
         let JM = jMax.value ? jMax.value : joueursMax;
         if (type == "OptiMot"){
             window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=true&joueursMax=${JM}`);

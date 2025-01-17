@@ -118,7 +118,8 @@ def onConnect():
 
 ##! ajouter bananas
 
-def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = False, joueursMax = 2):
+def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = False, 
+                joueursMax = 2, tempsLimite = 60):
     """Creer une nouvelle room avec l'instance du jeu specifie
     et y ajout le joueur passe en param. 
     Renvoie l'id de la room creee."""
@@ -147,6 +148,9 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage = 10, modeScrabble = F
     elif typeJeu == "BananaChrono":
         OJ = BananaChrono(tt, JM)
         dico = {"objJeu": OJ}
+    elif typeJeu == "CompteEstBon":
+        OJ = CompteEstBon(JM)
+        dico = {"objJeu": OJ, "tempsLimite": tempsLimite}
     
     roomAct = "room" + str(roomCmpt)
     roomCmpt += 1
@@ -177,7 +181,9 @@ def onInscriptionClient(data: dict):
         elif typeJeu == "BananaSolitaire":
             roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage = int(data["tailleTirage"]))
         elif typeJeu == "BananaChrono":
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax = int (data["joueursMax"]), tailleTirage = int(data["tailleTirage"]))
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax = int(data["joueursMax"]), tailleTirage = int(data["tailleTirage"]))
+        elif typeJeu == "CompteEstBon":
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax=int(data["joueursMax"]), tempsLimite=int(data["tempsLimite"]))
     else:
         roomTrouvee = False
         roomsDisponibles = [room for room, dico in rooms.items() if not dico["objJeu"].getJeuEnCours() and dico["objJeu"].getNomDuJeu() == typeJeu]
@@ -190,6 +196,7 @@ def onInscriptionClient(data: dict):
                 flio.join_room(roomAct)
                 break
         if roomsDisponibles == [] and not roomTrouvee:
+            print(f"* INITIATION D'UN NOUVEAU OBJET DE JEU {typeJeu} *")
             roomAct = nouveauJeu(typeJeu, nouvJoueur)
             flio.emit("echecInscription", 
                 {"raison" : "Impossible de rejoindre un jeu en cours. Une nouvelle partie a ete creee."})
@@ -216,20 +223,30 @@ def onInscriptionClient(data: dict):
             flio.emit("waitingRoomAnnexe")
             socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=rooms[roomAct]["leaderJeu"])
     
-    elif OJ.estPlein() and (OJ.getNomDuJeu() in ("BananaSolitaire","BananaChrono", "BananaCafe")):
-        OJ.distribuerLettres()
-        for j in OJ.getJoueurs:
-            flio.emit("envoieCartes",{"cartes" : list(map(str,j.getMain()))}, to = j.getSocketId())
-
-
+    elif OJ.estPlein():
+        nomDuJeu = OJ.getNomDuJeu()
+        if (nomDuJeu in ("BananaSolitaire","BananaChrono", "BananaCafe")):
+            OJ.distribuerLettres()
+            for j in OJ.getJoueurs:
+                flio.emit("envoieCartes",{"cartes" : list(map(str,j.getMain()))}, to = j.getSocketId())
     
-    elif OJ.estPlein() and OJ.getNomDuJeu() == "OptiMot": # cas de OptiMot
-        OJ.distribuerCartes()
-        plateau = OJ.getPlateau()
-        socketio.emit("nouvPlateau", plateau, to=roomAct)
-        flio.emit("aToi", to=OJ.getJoueurN(0).getSocketId())
-        for j in OJ.getJoueurs():
-            flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
+        elif nomDuJeu == "OptiMot":
+            OJ.distribuerCartes()
+            plateau = OJ.getPlateau()
+            socketio.emit("nouvPlateau", plateau, to=roomAct)
+            flio.emit("aToi", to=OJ.getJoueurN(0).getSocketId())
+            for j in OJ.getJoueurs():
+                flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
+        
+        elif nomDuJeu == "CompteEstBon":
+            nombresAUtiliser = OJ.genereNombresAUtiliser()
+            socketio.emit("listeNombres", {
+                "aUtiliser": nombresAUtiliser, 
+                "aObtenir": OJ.getAObtenir(),
+                "tempsLimite": rooms[roomAct]["tempsLimite"]
+            }, to=getRoom(fl.request.sid))
+
+
 
 #*############################
 #*###### PARTIE MPL ##########
@@ -394,9 +411,10 @@ def partieFini(room, nbCartesAction = 0):
     # on initialize les resultats avec le score du premier a avoir fini
     scoresJoueurs = {premierFini.getNom(): objJeu.getScoreJoueur(premierFiniPseudo)}
     for pseudoJoueur, score in scores.items():
-        if pseudoJoueur != premierFiniPseudo: # score deja enregistre
+        if pseudoJoueur == premierFiniPseudo: # score deja enregistre
             continue
         joueur = objJeu.getJoueurFromPseudo(pseudoJoueur)
+        print(*(j.getNom() for j in objJeu.getJoueurs()))
         assert joueur is not None, f"Le joueur {pseudoJoueur} n'est pas dans cette partie"
 
         # on compte le spoints du joueur dependant des cartes restant dans sa main
@@ -668,8 +686,8 @@ def onJeterBanana(data):
     elif len(rooms[room]["objJeu"].getRegime()<2):
         flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime", "code" : 2, "oldmain" : main})
     else :
-        lettresAEnvoyer = rooms[room]["objJeu"].piocheCafe(fl.request.sid,carte)
-        flio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait", "code" : 0, "oldmain" : main})
+        lettresAEnvoyer = rooms[room]["objJeu"].jeterLettre(fl.request.sid, carte)
+        flio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
 
 
 @socketio.on("verifGrille")
@@ -678,8 +696,8 @@ def onVerifGrille(data):
     grille = data["grille"]
     joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
     res=estGrilleValide(grille, joueur)
-    if (res.get("estValide")==True):
-        socketio.emit("Victoire",(f"La partie est terminé le gagnant est : {rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid).getNom()}"),to = room)
+    if (res["estValide"]==True):
+        socketio.emit("Victoire",f"La partie est terminé le gagnant est : {joueur.getNom()}",to = room)
     else : 
         flio.emit("grilleInvalide", res)
 
@@ -691,6 +709,47 @@ def onVerifGrille(data):
 #todo### DEBUT PARTIE COMPTE ######
 #todo##############################
 
+@socketio.on("demandeNombres")
+def onDemandeNombres():
+    global rooms
+    OJ = rooms[getRoom(fl.request.sid)]["objJeu"]
+    flio.emit("listeNombres", {
+        "aUtiliser": OJ.getNombresAUtiliser(),
+        "aObtenir": OJ.getAObtenir(),
+        "tempsLimite": -1
+        })
+    
+@socketio.on("tentativeCEB")
+def onTentativeCEB(data):
+    global rooms
+    calculs = data["calculs"]
+    temps = data["temps"]
+    joueurId = fl.request.sid
+    OJ = rooms[getRoom(joueurId)]["objJeu"]
+    joueur = OJ.getJoueurFromSockID(joueurId)
+    if calculs == []:
+        OJ.setReponseJoeur(-1000, -1, joueur)
+        return None
+    correcte, nombre = OJ.verificationTentativeComplete(calculs)
+    if correcte:
+        OJ.setReponseJoueur(nombre, temps, joueur)
+        flio.emit("evaluationTentative", {"accepte": True, "raison": "tout est bon!"})
+        if OJ.toutesLesReponses():
+            resultats = OJ.calculerGagnants()
+            socketio.emit("resultatsCEB", resultats)
+    else:
+        if nombre == 1:
+            flio.emit("evaluationTentative", {
+                "accepte": False,
+                "raison": "division par 0 interdits"})
+        elif nombre == 2:
+            flio.emit("evaluationTentative", {
+                "accepte": False,
+                "raison": "probleme(s) dans vos calculs"})
+        elif nombre == 3:
+            flio.emit("evaluationTentative", {
+                "accepte": False,
+                "raison": "cartes changees / inventees"})
 
 #todo##############################
 #todo#### FIN PARTIE COMPTE #######
@@ -728,6 +787,7 @@ def onSortie(sid):
     # si la partie n'a pas encore commencé
     if OJ.getNumJoueurs() == 0:
         dicoRoom["objJeu"] = None
+        del rooms[roomDeJoueur] # on enleve le room de la liste des rooms
         return None
 
     if OJ.getNomDuJeu() == "MPL":

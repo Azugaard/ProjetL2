@@ -1,5 +1,21 @@
 let sio = io();
 
+let sortableDico = {};
+
+const nombreLigne = 31;
+const nombreColonne = 31;
+const milieu = Math.floor(nombreColonne / 2)
+
+Sortable.create(document.getElementById("deck"), {
+    group: {
+        name: "shared",
+        pull: true,
+        put : (to, from, draggedElement) => {
+            return document.getElementById("deck").classList.contains("casesAdj")            },      // Cards can always be dropped into the hand
+    },
+    animation: 150,
+    sort: true,
+});
 
 //variable globale
 let deck = [];
@@ -70,14 +86,14 @@ function templateCarte(valeur){
     if (typeJeu == "Cafe"){
         let newElem = document.createElement("div");
         let classes = 
-            (`item flex items-center justify-center bg-gray-100 ` +
+            (`item flex items-center carte justify-center bg-gray-100 ` +
             `border border-gray-300 rounded relative ${classesCartesTW} cursor-grab font-bold`)
             .split(" ");
         newElem.classList.add(...classes);
         newElem.innerHTML = valeur;
         let boutton = document.createElement("button");
         let classesBoutton = 
-            (`w-fit h-fit buttonJeter rounded bg-orange-400 text-white absolute font-medium ` +
+            (`w-fit h-fit buttonJeter carte rounded bg-orange-400 text-white absolute font-medium ` +
             `text-[calc(${hLigneSM + "*0.2"})] lg:text-[calc(${hLigneLG + "*0.2"})] ` + 
             `right-[calc(100%*0.05)] top-[calc(100%*0.05)]`).split(" ");
         boutton.addEventListener("click", function (ev) { jeter(this); });
@@ -129,19 +145,86 @@ function retour() {
     window.location.assign(`/?pseudo=${pseudo}`) 
 }
 
-function genererPlateau(){
-    const tailleGrille = 31;
-    const plateau = document.getElementById("plateau");
-    for (let ligne = -15; ligne <= 15; ligne++){
-        for (let colonne = -15; colonne <= 15; colonne++){
-            const cell = document.createElement("div");
-            cell.className = `w- h- l${ligne} ${colonne} l${ligne}-c${colonne} border-transparent bg-transparent`;
-            if (ligne == 0 && colonne == 0){
-                cell.className = `w- h- l${ligne} c${colonne} border-black bg-white`;
+function updateEstDropable(l, c, newCase){
+    const voisins = [[l - 1, c],[l + 1, c],[l, c - 1],[l, c + 1]];
+    for (const [newL, newC] of voisins){
+        const cellule = document.querySelector(`.l${newL}-c${newC}`);
+        if (cellule){
+            if (newCase){
+                if (!cellule.classList.contains("Lettres") && !cellule.classList.contains("caseAdj")){
+                    cellule.classList.add("casesAdj");
+                    cellule.classList.replace("border-transparent","border-grey");
+                }
+            } else {
+                const posVoisinsDeVoisin = [[newL - 1, newC], [newL + 1, newC], [newL, newC -1],[newL, newC + 1]];
+                const aDesCartesVoisine = posVoisinsDeVoisin.some(([adjL, adjC]) =>{
+                    const voisinDeVoisin = document.querySelector(`.l${adjL}-c${adjC}`);
+                    return voisinDeVoisin && voisinDeVoisin.classList.contains("Letter");
+                });
+                if (! aDesCartesVoisine && !cellule.classList.contains("Lettres")){
+                    cellule.classList.remove("caseAdj");
+                    cellule.classList.replace("border-grey", "border-transparent");
+                }
             }
-            plateau.appendChild(cell)
         }
     }
+}
+
+function genererSortable(cellule, l, c) {
+    let sort = Sortable.create(cellule, {
+        group: {
+        name : "shared",
+        pull : true,
+        put: (to, from, draggedElement) => {
+            if (to) {
+            console.log(cellule.children);
+            }
+            return (cellule.classList.contains("casesAdj") && (cellule.children.length) < 1);
+        },
+        },
+        animation: 150,
+        onAdd: function (ajout) {
+            let carte = ajout.item;
+            let conteneur = ajout.to;
+            if (carte.getElementsByClassName("buttonJetter")[0]){
+            carte.getElementsByClassName("buttonJetter")[0].style.visibility = "hidden";
+            }
+            conteneur.classList.replace("border-grey", "border-black");
+            conteneur.classList.add("Lettres");
+            updateEstDropable(l, c, true)
+        },
+        onRemove: function (retrait) {
+            let carte = retrait.item;
+            let conteneur = retrait.from;
+            if (carte.getElementsByClassName("buttonJetter")[0]){
+            carte.getElementsByClassName("buttonJetter")[0].style.visibility = "visible";
+            }
+            conteneur.classList.remove("Lettres");
+            conteneur.classList.replace("border-black", "border-grey");
+            updateEstDropable(l,c, false)
+        }
+    });      
+    return sort;
+}
+
+
+function genererPlateau() {
+    sortableDico = {};
+    const plateau = document.getElementById("plateau");
+    for (let ligne = -milieu; ligne <= milieu; ligne++) {
+        const Ligne = document.createElement("div");
+        Ligne.className = `flex`;
+        for (let colonne = -milieu; colonne <= milieu; colonne++) {
+            const cellule = document.createElement("div");
+            cellule.className = `w-10 h-10 l${ligne} c${colonne} l${ligne}-c${colonne} cases border border-transparent bg-transparent`;
+            cellule.id = `l${ligne}-c${colonne}`
+            sortableDico[`l${ligne}-c${colonne}`] = genererSortable(cellule, ligne, colonne);
+            Ligne.appendChild(cellule);
+        }
+        plateau.appendChild(Ligne);
+    }
+    cellule = document.getElementById(`l0-c0`)
+    cellule.className = `w-10 h-10 l0 c0 l0-c0 cases casesAdj border border-black bg-red`;
 }
 
 function genererMain(){
@@ -162,29 +245,31 @@ function toTab(){
     let lettres = [];
     let lMin, cMin = 100;
     let lMax, cMax = -100
-    for (cases of document.getElementById("plateau").children){
-        let l;
-        let c;
-        for (attrClasse of cases.classList) {
-            if (attrClasse.match(/l(\d+)/)){
-                l = Number (attrClasse.substring(1));
+    let l;
+    let c;
+    for (ligne of document.getElementById("plateau").children){
+        for (cases of ligne.children){
+            for (attrClasse of cases.classList) {
+                if (attrClasse.match(/l(\d+)/)){
+                    l = Number (attrClasse.substring(1));
+                }
+                if (attrClasse.match(/c(\d+)/)){
+                    c = Number (attrClasse.substring(1));
+                }
             }
-            if (attrClasse.match(/c(\d+)/)){
-                c = Number (attrClasse.substring(1));
+            estUneLettre = cases.classList.contains("Lettre");
+            if (estUneLettre && l < lMin){
+                lMin = l;
             }
-        }
-        estUneLettre = cases.classList.contains("Lettre");
-        if (estUneLettre && l < lMin){
-            lMin = l;
-        }
-        if (estUneLettre && l > lMax){
-            lMax = l;
-        }
-        if (estUneLettre && c < cMin){
-            cMin = c;
-        }
-        if (estUneLettre && c > cMax){
-            cMax = c;
+            if (estUneLettre && l > lMax){
+                lMax = l;
+            }
+            if (estUneLettre && c < cMin){
+                cMin = c;
+            }
+            if (estUneLettre && c > cMax){
+                cMax = c;
+            }
         }
     }
     nbLigne = lMax - lMin;
@@ -348,6 +433,7 @@ sio.on("envoieCartes", (data) => {
     deck = data["cartes"]
     genererPlateau();
     genererMain()
+    SortableTab[milieu][milieu].option.group.put = ["carte"];
     alert(`             Règle du jeu:
 Vous devez construire une grille connexe utilisant tout les mots dans votre mains 
 toute les lignes et colonne de cette grille doivent former des mots du dictionnaire
