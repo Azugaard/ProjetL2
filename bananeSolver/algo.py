@@ -249,20 +249,21 @@ def rectifyBounds(grid, gridSize: tuple[int,int], gridOffsets: tuple[int,int], p
     """
     r1,c1,_,d = positions[0]
     r2,c2,_,_ = positions[-1]
-    # rmin = min(r1,r2)
-    # rmax = max(r1,r2)
 
     ro, co = gridOffsets
     nro, nco = 0, 0
 
     nGridR, nGridC = gridSize
 
-    topRow = abs(r1+ro) if (r1+ro) < 0 else 0
-    bottomRow = r2+ro - nGridR + 1 if r2+ro >= nGridR else 0
+    topRow = abs(r1) if (r1) < 0 else 0
+    bottomRow = r2 - nGridR + 1 if r2 >= nGridR else 0
 
-    leftCol = abs(c1+co) if (c1+co) < 0 else 0
-    rightCol = c2+co + nGridC + 1 if c2+co >= nGridC else 0
+    leftCol = abs(c1) if (c1) < 0 else 0
+    rightCol = c2 - nGridC + 1 if c2 >= nGridC else 0
 
+    # print(cleanGridScreen(grid))
+    # print("GridSize:", gridSize)
+    # print("Positions", positions)
 
     if d == 'v':
         # print("startRow", topRow)
@@ -295,37 +296,8 @@ def rectifyBounds(grid, gridSize: tuple[int,int], gridOffsets: tuple[int,int], p
             nGridC += 1
         # print(c2,co,nco, (nGridR, nGridC))
 
+    # print(cleanGridScreen(grid))
     return (nGridR, nGridC), (nro, nco)
-
-def recgifyBounds2(grid, gridSize: tuple[int, int], gridOffsets: tuple[int, int], positions) -> tuple[tuple[int, int], tuple[int, int]]:
-    r1, c1, _, _ = positions[0]
-    r2, c2, _, _ = positions[1]
-    ro, co = gridOffsets
-
-    rMax, cMax = gridSize
-
-    top = abs(r1+ro) if (r1+ro) < 0 else 0
-    bottom = (r2+ro) - rMax + 1 if (r2+ro) >= rMax else 0
-
-    left = abs(c1+co) if (c1+co) < 0 else 0 
-    right = (c2+co) - cMax + 1 if (c2+co) >= cMax else 0
-
-    rMax += top + bottom
-    cMax += left + right
-
-    for _ in range(top):
-        addRow(grid, top=True)
-    for _ in range(bottom):
-        addRow(grid, top=False)
-    
-    for _ in range(left):
-        addCol(grid, left=True)
-    for _ in range(right):
-        addCol(grid, left=False)
-    
-    return (rMax, cMax), (top, left)
-    
-
 
 
 def iCharInWord(word: str, char:str) -> list[int]:
@@ -411,7 +383,7 @@ def solver2Rec(
             # resize grid if needed
             copiedGrid = [line.copy() for line in grid]
             # print("\n\n")
-            newGridSize, offsetDiffs = rectifyBounds2(copiedGrid, gridSize, offsets, newPositions)
+            newGridSize, offsetDiffs = rectifyBounds(copiedGrid, gridSize, offsets, newPositions)
             # setting the new offsets
             nro, nco = offsetDiffs
             # we only need to apply the nro and nco because the previous offsets have already been applied at creation of these positions
