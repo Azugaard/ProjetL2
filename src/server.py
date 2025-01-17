@@ -728,8 +728,10 @@ def onTentativeCEB(data):
     OJ = rooms[getRoom(joueurId)]["objJeu"]
     joueur = OJ.getJoueurFromSockID(joueurId)
     if calculs == []:
-        OJ.setReponseJoueur(-1000, joueur)
-        return None
+        OJ.setReponseJoueur(-1000, -1, joueur)
+        if OJ.toutesLesReponses():
+            resultats = OJ.calculerGagnants()
+            socketio.emit("resultatsCEB", resultats)
     correcte, nombre = OJ.verificationTentativeComplete(calculs)
     if correcte:
         OJ.setReponseJoueur(nombre, joueur)
