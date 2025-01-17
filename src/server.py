@@ -728,7 +728,7 @@ def onTentativeCEB(data):
     OJ = rooms[getRoom(joueurId)]["objJeu"]
     joueur = OJ.getJoueurFromSockID(joueurId)
     if calculs == []:
-        OJ.setReponseJoeur(-1000, -1, joueur)
+        OJ.setReponseJoueur(-1000, -1, joueur)
         return None
     correcte, nombre = OJ.verificationTentativeComplete(calculs)
     if correcte:

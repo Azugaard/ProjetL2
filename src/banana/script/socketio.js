@@ -309,9 +309,9 @@ function estConnexe(lettres){
     let premiereLettreLigne = 0
     let premierLettreColonne = 0
     let composante = -2
-    while (j < composantes.length() && (composante == -2)){
+    while (j < composantes.length && (composante == -2)){
         k = 0;
-        while ((composante == -2) && k < composantes[j].length()){
+        while ((composante == -2) && k < composantes[j].length){
             if (composantes[j][k] != -1){
                 premiereLettreLigne = j;
                 premierLettreColonne = k;
@@ -331,7 +331,7 @@ function estConnexe(lettres){
             }
         }
     }
-    return dejaVu.length() <= 2;
+    return dejaVu.length <= 2;
 }
 
 function composanteConnexe(ligne, colonne, composante, composantes, visitees){
@@ -355,8 +355,8 @@ function composanteConnexe(ligne, colonne, composante, composantes, visitees){
 
 function toMots(grille){
     let mots = [];
-    const lis = grille.length();
-    const cols = grille[0].length();
+    const lis = grille.length;
+    const cols = grille[0].length;
     for (let i = 0; i < lis; i++){
         for (let j = 0; j < cols; j++){
             if (grille[i][j] != "."){
