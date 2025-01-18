@@ -37,7 +37,7 @@ let tailleTirage = (urlParams.has("tailleTirage") ? urlParams.get("tailleTirage"
 let joueursMax = (urlParams.has("joueursMax") ? urlParams.get("joueursMax") : 2)
 let newGame = (urlParams.has("newGame") ? urlParams.get("newGame") == "true" : true)
 let room = (urlParams.has("room") ? urlParams.get("room") : "");
-let jeuLang = (uQS.has("jeuLang") ? uQS.get("jeuLang") : "FR");
+let jeuLang = (urlParams.has("jeuLang") ? uQS.get("jeuLang") : "FR");
 
 
 //////* definitons partie responsive provenant de OPM ici juste pour pouvoir tester
