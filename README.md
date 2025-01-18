@@ -15,7 +15,6 @@ pip install -r requirements.txt
     - `-nt n` Définit le int `n` comme la taille du tirage des lettres
     - `-nj n` Définit le int `n` comme le nombre max de joueurs de la partie
     - `-scrb` Seulement pour MotLePlusLong, met le jeu en mode Scrabble
-    - `-cdict path` Change le dictionnaire pour MotPlusLong (1. il faut un dictionnaire locale que vous specifiez, 2. pas pu BIEN tester pour voire si il marche)
     - vous pouvez executer `python server.py --help` pour le help complet
 - Ensuite lancer `/src/textClient.py` pour la version client terminal (se connecte automatiquement a localhost:5000)
 - ou aller à cette adresse "http://localhost:5000/" pour le client web (vue des problems avec notre hub et la limite de temps, allez a http://localhost:5000/MotPlusLong ou OptiMot directement. Les pseudos sont randomise dans PlusLongMot)

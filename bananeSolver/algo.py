@@ -205,7 +205,7 @@ def intersectValid(grid, positions) -> bool:
     @returns (bool) wether the words can intersect and still be valid
 
     Premis:
-    For each position in `positions`, if there is a letter on one of those positions then make sure it is the same letter
+    For each position in `positions`, if there is a letter on one of those positions on the grid then make sure it is the same letter
 
     """
 
@@ -236,13 +236,12 @@ def cleanGridScreen(lst: list[list[str]]) -> str:
 
 
 
-def rectifyBounds(grid, gridSize: tuple[int,int], gridOffsets: tuple[int,int], positions) -> tuple[tuple[int,int], tuple[int,int]]:
+def rectifyBounds(grid, gridSize: tuple[int,int], positions) -> tuple[tuple[int,int], tuple[int,int]]:
     """
     Modifies the size of the grid depending on the positions of letters we would like to place on it.
 
     @param grid: the grid of letters
     @param gridSize: the current size of the grid
-    @param gridOffsets: the current offsets of the grid
     @param positions: the positions we will use to determin if we must rectify anything
 
     @returns (tuple, tuple) of new gridSize AND new gridOffsets
@@ -250,15 +249,14 @@ def rectifyBounds(grid, gridSize: tuple[int,int], gridOffsets: tuple[int,int], p
     r1,c1,_,d = positions[0]
     r2,c2,_,_ = positions[-1]
 
-    ro, co = gridOffsets
     nro, nco = 0, 0
 
     nGridR, nGridC = gridSize
 
-    topRow = abs(r1) if (r1) < 0 else 0
+    topRow = abs(r1) if r1 < 0 else 0
     bottomRow = r2 - nGridR + 1 if r2 >= nGridR else 0
 
-    leftCol = abs(c1) if (c1) < 0 else 0
+    leftCol = abs(c1) if c1 < 0 else 0
     rightCol = c2 - nGridC + 1 if c2 >= nGridC else 0
 
     # print(cleanGridScreen(grid))
@@ -319,7 +317,6 @@ def solver2Rec(
     """
     Finds a table of Banana Split where all of our given letters are used up in the game
 
-    # @param validWords: a list containing all valid words that we can use
     @param wordlist: a list containing all words we can do with our current letters
     @param offsets: the global offsets that we will apply to the coordinates in toTreat. 
                    This is done because we might need to increase the grid's size
@@ -338,7 +335,10 @@ def solver2Rec(
     else:
         result = []
         ro, co = offsets
-        r, c = toTreat.pop()
+        if depth%2 == 0:
+            r, c = toTreat.pop()
+        else:
+            r, c = toTreat.pop(0)
         posChar, d = grid[r+ro][c+co]
 
         # all words that contain the character at (r,c) + the characters that the word could intersect with from (r,c)
@@ -383,7 +383,7 @@ def solver2Rec(
             # resize grid if needed
             copiedGrid = [line.copy() for line in grid]
             # print("\n\n")
-            newGridSize, offsetDiffs = rectifyBounds(copiedGrid, gridSize, offsets, newPositions)
+            newGridSize, offsetDiffs = rectifyBounds(copiedGrid, gridSize, newPositions)
             # setting the new offsets
             nro, nco = offsetDiffs
             # we only need to apply the nro and nco because the previous offsets have already been applied at creation of these positions
@@ -398,12 +398,14 @@ def solver2Rec(
             posable = placeWordFromPos(copiedGrid, letters, newPositions)
             acond = allAdjacentValid(wordlist, copiedGrid, newGridSize, newPositions) 
             # if not (icond and acond and posable): print("\033[35;5;196mVIBE CHECK FAILED!\033[0m")
+            # print(letters)
 
             if acond and icond and posable:
                 # start making copies for the next recursive call.
                 # we do this because the current versions will be used for the next iterations of the while loop
                 copiedToTreat = toTreat.copy()
                 copiedLetters = letters.copy()
+                # print(cleanGridScreen(copiedGrid))
                 # print("Mot Place:", word)
                 # print(cleanGridScreen(copiedGrid))
 
@@ -411,7 +413,7 @@ def solver2Rec(
 
                 for nr, nc, nChar, _ in newPositions:
                     origPos = (nr-ro-nro, nc-co-nco) # remove the applied offsets from the positions, that way we can store the relative positions from offsets. Offsets are applied each call
-                    if (nr,nc) not in alreadyOnGrid:
+                    if (nr,nc) not in alreadyOnGrid and origPos != (r,c):
                         try:
                             # copiedToTreat.insert(0, origPos) # while the grid is broken, this will cause issues
                             copiedToTreat.append(origPos)
@@ -454,7 +456,7 @@ def solver2(wordlist: set[str], letters: str):
     lettersList = list(letters)
 
     usableWords = set(filter(lambda x: freqSousFreq(toFreq(x), toFreq(lettersList)), wordlist))
-    wordsToTreat = list(usableWords.copy())
+    wordsToTreat = usableWords.copy()
     # random.shuffle(wordsToTreat)
     result = []
     while not result and wordsToTreat:
@@ -469,7 +471,8 @@ def solver2(wordlist: set[str], letters: str):
         # wordsFromLetters = set(filter(lambda x: freqSousFreq(toFreq(x), toFreq(copiedLetters)), wordlist))
         result = solver2Rec(usableWords.copy(), (0,0), (len(grid), len(grid[0])), grid, toTreat, copiedLetters)
 
-    return toNormalCharMat(result)
+    toNormalCharMat(result)
+    return result
 
 
 if __name__ == "__main__":
@@ -524,7 +527,7 @@ if __name__ == "__main__":
     none = [(4, 1, 'N', 'h'), (4, 2, 'O', 'h'), (4,3,'N','h'), (4,4,'E', 'H')]
     PASS = [(0, 2, 'S', 'v'), (-1, 2, 'S', 'v'), (-2, 2, 'A', 'v'), (-3, 2, 'P', 'v')][::-1]
 
-    # rectifyBounds(interGrid, gridSize, (0,0), none)
+    # rectifyBounds(interGrid, gridSize, none)
     # print(cleanGridScreen(interGrid))
     # print(intersectValid(interGrid, none))
     # placeWordFromPos(interGrid, none)
