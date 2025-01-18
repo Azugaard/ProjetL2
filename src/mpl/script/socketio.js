@@ -13,6 +13,10 @@ let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
 let tailleTirage = (uQS.has("tailleTirage") ? uQS.get("tailleTirage") : 10);
 let modeScrabble = (uQS.has("scrabble") ? uQS.get("scrabble") : false);
 let room = (uQS.has("room") ? uQS.get("room") : "");
+let ChiffresEtLettres = (uQS.has("ChiffresEtLettres") ? uQS.get("ChiffresEtLettres") : false);
+let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
+let tempsLimiteCEB = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60)
+let rounds = (uQS.has("rounds") ? uQS.get("rounds") : 2)
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
@@ -102,10 +106,12 @@ function jouer(){
 sio.on("connected", () => {
     document.getElementById("lancerPartie").style.visibility = "visible";
     document.getElementById("displayNumJoueurs").style.visibility = "visible";
+    typeJeu = ChiffresEtLettres ? "ChiffresEtLettres" : "MPL";
     sio.emit("inscriptionClient", {
-        "pseudo": pseudo, "typeJeu": "MPL",
+        "pseudo": pseudo, "typeJeu": typeJeu,
         "tailleTirage": tailleTirage, "modeScrabble": modeScrabble,
-        "newGame": newGame, "room": room
+        "newGame": newGame, "room": room, "joueursMax": joueursMax,
+        "rounds": rounds, "tempsLimite": tempsLimiteCEB
     });
 });
 
@@ -116,6 +122,7 @@ sio.on("scrabble", (valeurs) => {
 
 //* une nouvelle partie est creer pour le joueur
 sio.on("echecInscription", (rep) => {
+    //! change to MotPlusLong when C&L works
     window.location.assign(`/OptiMot?echecMsg=${rep["raison"]}&pseudo=${pseudo}&newGame=true&tailleTirage=10&scrabble=false`);
 });
 
@@ -238,13 +245,27 @@ sio.on("gagnantsFinJeu", (data) =>{
         gagnant.innerHTML = "Il n'y a aucun gagnants!"
     }
     opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau`;
-    //opti.innerHTML = ` la definition : ${def}`
+    if (data["estChiffresEtLettres"]){
+        retourHub.removeEventListener("click", retour);
+        if (data["jeuSuivant"] == "MPL") {
+            retourHub.innerHTML = "continue sur une autre partie de Mot Plus Long";
+            retourHub.addEventListener("click", () => {
+                window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=false&room=${data["room"]}`)
+            }); 
+        } else { // jeu suivant est CEB
+            retourHub.innerHTML = "continue sur une partie de Compte Est Bon";
+            retourHub.addEventListener("click", () => {
+                window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=false&room=${data["room"]}`)
+            });
+        }
+    }
+    
     retourHub.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
     document.getElementById("retourHub").style.visibility = "visible";
 });
 
 sio.on("choisirTypeLettre", (data) => {
-    console.log("fairechoix")
+    // console.log("fairechoix")
     dialogChoix.showModal();
     choixString = "Les joueurs avant vous ont choisi " + data["voyelles"] + " voyelle(s) et "
     + data["consonnes"] + " consonne(s).<br>Veuillez choisir la prochaine lettre: ";

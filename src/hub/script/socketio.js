@@ -181,7 +181,7 @@ function joindreJeu(jeu, roomId){
         //? can maybe be done server side using a POST form in the html (NOT a TODO. for Thor to come back to sometime)
         switch (jeu) {
             case "MPL":
-                window.location.assign(`/MotPlusLong?pseudo=${pseudo}&room=${roomId}&newGame=false`);
+                window.location.assign(`/MotPlusLong?pseudo=${pseudo}&room=${roomId}&newGame=false&ChiffresEtLettres=false`);
                 break;
             case "OptiMot":
                 window.location.assign(`/OptiMot?pseudo=${pseudo}&room=${roomId}&newGame=false`);
@@ -198,10 +198,8 @@ function joindreJeu(jeu, roomId){
             case "CompteEstBon":
                 window.location.assign(`/CompteEstBon?pseudo=${pseudo}&room=${roomId}&newGame=false`);
                 break;
-            /*
-            default:// chiffres et lettres
-            /? ca renvoie ou? sur MPL comme c'est le premier jeu?
-            */
+            case "ChiffresEtLettres":
+                window.location.assign(`/MotPlusLong?pseudo=${pseudo}&room=${roomId}&newGame=false&ChiffresEtLettres=true`);
         }
     } else {
         alert("veuillez entre un pseudo!")
@@ -233,6 +231,9 @@ function inscrire(){
         let JM = jMax.value ? jMax.value : joueursMax;
         let tempsLim = tLimite.value ? tLimite.value : tempsLimite;
         window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=true&joueursMax=${JM}&tempsLimite=${tempsLim}`)
+    } else if (type == "ChiffresEtLettres") {
+        let JM = jMax.value ? jMax.value : joueursMax;
+        window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=true&ChiffresEtLettres=true&joueursMax=${JM}`);
     } else { // OptiMot, BananaCafe
         let JM = jMax.value ? jMax.value : joueursMax;
         if (type == "OptiMot"){

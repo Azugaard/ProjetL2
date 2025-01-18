@@ -99,6 +99,8 @@ def getRoomsDispo() -> dict[str, dict]:
     # dico de la forme: {idRoom: dico donnees room}
     roomsDisponibles = {}
     for roomId, roomInfo in rooms.items():
+        if roomInfo["objJeu"] == None:
+            continue
         nomDuJeu = roomInfo["objJeu"].getNomDuJeu()
         # si ce jeu n'a pas encore commence 
         if nomDuJeu == "MPL" and not roomInfo["objJeu"].getJeuEnCours() or not roomInfo["objJeu"].estPlein():
@@ -163,18 +165,20 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage: int = 10, modeScrabbl
         else: # cas ChiffresEtLettres
             rooms[roomAJoindre]["objJeu"] = OJ
     elif typeJeu == "ChiffresEtLettres":
-        OJPrincipale = ChiffresEtLettres(JM, rounds, tt, modeScrabble, tempsLimite)
+        OJPrincipale = ChiffresEtLettres(JM, rounds)
         OJPrincipale.initialiseScoreJoueur(joueur.getNom()) # obligatoire a faire pour chaque joueur
         OJ = PlusLongMot(JM, tt, modeScrabble)
         dico = {"objJeu": OJ, "objJeuPrincipale": OJPrincipale,
                 "posJoueur": 0, "tailleTirage": tailleTirage,
                 "modeScrabble": modeScrabble, "leaderJeu": "",
-                "indices": {}, "tempsLimite": tempsLimite}
+                "indices": {}, "tempsLimite": tempsLimite,
+                "joueursMax": JM}
     
     if roomAJoindre == "":
         roomAct = "room" + str(roomCmpt)
         roomCmpt += 1
         rooms[roomAct] = dico
+    else: roomAct = roomAJoindre
         
     OJ.ajouteJoueur(joueur)
     flio.join_room(roomAct, joueur.getSocketId())
@@ -209,9 +213,9 @@ def onInscriptionClient(data: dict):
                                 tempsLimite=int(data["tempsLimite"]))
         elif typeJeu == "ChiffresEtLettres":
             ms = (True if (data["modeScrabble"] == True or data["modeScrabble"] == "true") else False)
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage=int(data["tailleTirage"], 
-                                joueursMax = data["joueursMax"], rounds = data["rounds"],
-                                tempsLimite = data["tempsLimite"], modeScrabble = ms))
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage=int(data["tailleTirage"]), 
+                                joueursMax = int(data["joueursMax"]), rounds = int(data["rounds"]),
+                                tempsLimite = int(data["tempsLimite"]), modeScrabble = ms)
 
         jeuCree = rooms[roomAct]["objJeu"]
 
@@ -224,19 +228,35 @@ def onInscriptionClient(data: dict):
 
         # pour ajouter un nouveau jeu au liste des jeux disponibles a ceux dans le hub
         if not ("objJeuPrincipale" in rooms[roomAct]
-            and rooms[roomAct]["objJeuPrinicipale"].getNbJeuEnCours() != 0):
+            and rooms[roomAct]["objJeuPrincipale"].getNbJeuEnCours() != 0):
             flio.emit("updateRoomDispo", {"roomId": roomAct, "type":"nouveauJeu", "jeu": roomDetails}, broadcast = True)
     else:
         roomTrouvee = False
         if data["room"] in rooms:
-            roomChoisie = data["room"]
-            OJ = rooms[roomChoisie]["objJeu"]
-            if OJ.ajouteJoueur(nouvJoueur):
+            dicoRoom = rooms[data["room"]]
+            if "objJeuPrincipale" in dicoRoom: # C&L
+                if nouvJoueur.getNom() not in dicoRoom["objJeuPrincipale"].getScores():
+                    dicoRoom["objJeuPrincipale"].initialiseScoreJoueur(nouvJoueur.getNom())
+                if dicoRoom["objJeu"] == None: # premier joueur a joindre
+                    # on cree le nouvel jeu
+                    roomAct = nouveauJeu(typeJeu, nouvJoueur, modeScrabble=dicoRoom["modeScrabble"],
+                                        tailleTirage=dicoRoom["tailleTirage"], tempsLimite=dicoRoom["tempsLimite"],
+                                        joueursMax=dicoRoom["joueursMax"], roomAJoindre=data["room"])
+                else: # autres joueurs
+                    OJ = dicoRoom["objJeu"]
+                    roomAct = data["room"]
+                    OJ.ajouteJoueur(nouvJoueur)
+                    flio.join_room(roomAct, socketId)
                 roomTrouvee = True
-                roomAct = roomChoisie
-                flio.join_room(roomAct)
-                # met a joueur le compteur de joueurs pour ce jeu dans le hub. Car quelqu'un vien de join
-                flio.emit("updateRoomDispo", {"roomId":roomAct, "type": "numJoueurs", "numJoueurs": OJ.getNumJoueurs()}, broadcast = True)
+            else:
+                roomChoisie = data["room"]
+                OJ = rooms[roomChoisie]["objJeu"]
+                if OJ.ajouteJoueur(nouvJoueur):
+                    roomTrouvee = True
+                    roomAct = roomChoisie
+                    flio.join_room(roomAct)
+                    # met a joueur le compteur de joueurs pour ce jeu dans le hub. Car quelqu'un vien de join
+                    flio.emit("updateRoomDispo", {"roomId":roomAct, "type": "numJoueurs", "numJoueurs": OJ.getNumJoueurs()}, broadcast = True)
 
         if not roomTrouvee:
             print(f"* INITIATION D'UN NOUVEAU OBJET DE JEU {typeJeu} *")
@@ -260,8 +280,7 @@ def onInscriptionClient(data: dict):
             jCourant = rooms[roomAct]["posJoueur"]
             if (OJP.getNbJeuEnCours() == 0): # premier jeu
                 flio.emit("updateRoomDispo", {"roomId": roomAct, "type":"unJoinable"}, broadcast = True) # rend cette partie plus joignable depuis le hub
-            else:
-                OJP.avancerNbJeu()
+            OJP.avancerNbJeu()
             flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=OJ.getJoueurN(jCourant).getSocketId())
 
     elif OJ.getNomDuJeu() == "MPL":
@@ -414,18 +433,19 @@ def trouverGagnant(room):
     ##! supprimer resetJeu dans mpl
     # objJeu.resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     
+    dicoRoom["objJeu"] = None # on supprime l'objet jeu
+    
     if not estChiffresEtLettres:
-        dicoRoom["objJeu"] = None # on supprime l'objet jeu
         del rooms[room] # on enleve le room de la liste des rooms
         jeuSuivant = ""
     else:
-        jeuSuivant = "MPL" if OJP.getNbJeuEnCours() % 3 == 0 else "OptiMot"
+        jeuSuivant = "MPL" if (OJP.getNbJeuEnCours()-1) % 3 == 0 else "CompteEstBon"
 
     socketio.emit("gagnantsFinJeu", {"gagnants" : gagnants,
                                 "motOpt" : motOpt, "ptsMotOpt": ptsMotOpt,
                                 "toutesTentatives": tentativesJoueurs,
-                                "estChiffresEtLettre": estChiffresEtLettres,
-                                "jeuSuivant": jeuSuivant},
+                                "estChiffresEtLettres": estChiffresEtLettres,
+                                "jeuSuivant": jeuSuivant, "room": room},
                                 to=room)
 
 @socketio.on("motTentativeMPL")
@@ -822,9 +842,19 @@ def onTentativeCEB(data):
         OJ.setReponseJoueur(nombre, joueur)
         flio.emit("evaluationTentative", {"accepte": True, "raison": "tout est bon!"})
         if OJ.toutesLesReponses():
-            estChiffresEtLettres = True if "objJeuPrinicipale" in dicoRoom else False
             resultats = OJ.calculerGagnants()
-            socketio.emit("resultatsCEB", {"resultats": resultats, "estChiffresEstLettre": estChiffresEtLettres})
+            if "objJeuPrincipale" in dicoRoom:
+                OJP = dicoRoom["objJeuPrincipale"]
+                estChiffresEtLettres = True
+                for joueur, score in resultats.items():
+                    resultats[joueur] = OJP.ajoutePoints(score, joueur)
+                dernierJeu = OJP.getNbJeuEnCours() == OJP.getJeuxTotales()
+            else:
+                estChiffresEtLettres = False
+                dernierJeu = False
+            dicoRoom["objJeu"] = None
+            socketio.emit("resultatsCEB", {"resultats": resultats, "estChiffresEtLettres": estChiffresEtLettres,
+                                            "dernierJeu": dernierJeu})
     else:
         if nombre == 1:
             flio.emit("evaluationTentative", {
@@ -848,6 +878,8 @@ def trouverRoomAvecSocketId(sid: str) -> str:
     roomTrouvee = ""
 
     for rid, dico in rooms.items():
+        if dico["objJeu"] == None:
+            continue
         if dico["objJeu"].getJoueurFromSockID(sid) != None:
             roomTrouvee = rid
     return roomTrouvee

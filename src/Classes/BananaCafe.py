@@ -40,4 +40,4 @@ class BananaCafe(Banana):
         if res is not None:
             self.ajouteAuRegime(res)
             nouvellesLettresPioche = self.piocherLettres(socketId, 3)
-        return nouvellesLettresPIoche
+        return nouvellesLettresPioche
