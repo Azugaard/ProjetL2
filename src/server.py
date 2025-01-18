@@ -101,7 +101,10 @@ def getRoomsDispo() -> dict[str, dict]:
     for roomId, roomInfo in rooms.items():
         if roomInfo["objJeu"] == None:
             continue
-        nomDuJeu = roomInfo["objJeu"].getNomDuJeu()
+        if "objJeuPrincipale" in roomInfo:
+            nomDuJeu = "Chiffres Et Lettres"
+        else:
+            nomDuJeu = roomInfo["objJeu"].getNomDuJeu()
         # si ce jeu n'a pas encore commence 
         if nomDuJeu == "MPL" and not roomInfo["objJeu"].getJeuEnCours() or not roomInfo["objJeu"].estPlein():
             roomsDisponibles[roomId] = {
@@ -111,7 +114,6 @@ def getRoomsDispo() -> dict[str, dict]:
             # seulement Mot Plus Long n'a pas de limite de joueurs
             if nomDuJeu != "MPL":
                 roomsDisponibles[roomId]["numJoueursMax"] = roomInfo["objJeu"].getJoueursMax()
-
     return roomsDisponibles
 
 @socketio.on("connect")
@@ -135,6 +137,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage: int = 10, modeScrabbl
     OJ = None
     tt = (tailleTirage if tailleTirage >= 5 else 10)
     JM = (joueursMax if joueursMax > 0 else 2)
+    dico = {}
 
     if typeJeu == "MPL":
         OJ = PlusLongMot(lettresMax=tt , scrabble=modeScrabble) 
@@ -178,8 +181,8 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage: int = 10, modeScrabbl
         roomAct = "room" + str(roomCmpt)
         roomCmpt += 1
         rooms[roomAct] = dico
-    else: roomAct = roomAJoindre
-        
+    else:
+        roomAct = roomAJoindre
     OJ.ajouteJoueur(joueur)
     flio.join_room(roomAct, joueur.getSocketId())
     return roomAct
@@ -223,6 +226,10 @@ def onInscriptionClient(data: dict):
             "nomDuJeu": jeuCree.getNomDuJeu(),
             "numJoueurs": 1, #jeuCree.getNumJoueurs(),
         }
+        if "objJeuPrincipale" in rooms[roomAct]:
+            roomDetails["nomDuJeu"] = "Chiffres Et Lettres"
+
+
         if not roomDetails["nomDuJeu"] == "MPL":
             roomDetails["numJoueursMax"] = jeuCree.getJoueursMax()
 
@@ -282,6 +289,7 @@ def onInscriptionClient(data: dict):
                 flio.emit("updateRoomDispo", {"roomId": roomAct, "type":"unJoinable"}, broadcast = True) # rend cette partie plus joignable depuis le hub
             OJP.avancerNbJeu()
             flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=OJ.getJoueurN(jCourant).getSocketId())
+            rooms[roomAct]["posJoueur"] = (jCourant+1) % OJ.getNumJoueurs()
 
     elif OJ.getNomDuJeu() == "MPL":
         if (data["newGame"] and data["modeScrabble"]) or (OJ.modeScrabble == True):

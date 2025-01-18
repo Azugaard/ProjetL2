@@ -116,7 +116,7 @@ function calculerLigne() {
 }
 
 function sousmettre() {
-    console.log(...calculs);
+    // console.log(...calculs);
     sio.emit("tentativeCEB", {"calculs": calculs, "temps": tempsRestant});
 }
 
@@ -180,7 +180,7 @@ sio.on("resultatsCEB", (data) => {
     estChiffresEtLettres = data["estChiffresEtLettres"];
     let texte;
     if (estChiffresEtLettres)
-        texte = "Bravo, voici les resultats totale pour ce round de Chiffres Et Lettres:";
+        texte = "Bravo, voici les resultats totale pour ce round de Chiffres Et Lettres:<br>";
     else
         texte = "Bravo, voici les résultats !<br>";
     for (let cle of Object.keys(scores))
@@ -188,7 +188,6 @@ sio.on("resultatsCEB", (data) => {
     msg.innerHTML = texte;
     win.classList.add("w-[calc(20vw)]","min-h-[calc(20vh)]","flex","flex-col","justify-around",
         "rounded","items-center", "p-2", "gap-1");
-    //!!!!!! si C&L alors changer le bouton pour amener au prochain jeu
     if (estChiffresEtLettres && !data["dernierJeu"]) {
         retourHub.innerHTML = "passer a MPL";
         retourHub.removeEventListener("click", retour);

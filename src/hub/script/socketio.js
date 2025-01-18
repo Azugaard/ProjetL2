@@ -198,7 +198,7 @@ function joindreJeu(jeu, roomId){
             case "CompteEstBon":
                 window.location.assign(`/CompteEstBon?pseudo=${pseudo}&room=${roomId}&newGame=false`);
                 break;
-            case "ChiffresEtLettres":
+            case "Chiffres Et Lettres":
                 window.location.assign(`/MotPlusLong?pseudo=${pseudo}&room=${roomId}&newGame=false&ChiffresEtLettres=true`);
         }
     } else {

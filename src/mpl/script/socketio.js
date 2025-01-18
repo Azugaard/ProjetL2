@@ -84,7 +84,7 @@ function clickDemarre(){
     if(droit){
         document.getElementById("lancerPartie").style.visibility = "hidden";
         document.getElementById("displayNumJoueurs").style.visibility = "hidden";
-        document.getElementById("envoyermot").style.visibility = "visible";
+        // document.getElementById("envoyermot").style.visibility = "visible";
         document.getElementById("retourHub").style.visibility = "hidden";
         droit=false;
         sio.emit("demarrerPartie");
@@ -104,8 +104,8 @@ function jouer(){
 }
 
 sio.on("connected", () => {
-    document.getElementById("lancerPartie").style.visibility = "visible";
-    document.getElementById("displayNumJoueurs").style.visibility = "visible";
+    // document.getElementById("lancerPartie").style.visibility = "visible";
+    // document.getElementById("displayNumJoueurs").style.visibility = "visible";
     typeJeu = ChiffresEtLettres ? "ChiffresEtLettres" : "MPL";
     sio.emit("inscriptionClient", {
         "pseudo": pseudo, "typeJeu": typeJeu,
@@ -122,16 +122,17 @@ sio.on("scrabble", (valeurs) => {
 
 //* une nouvelle partie est creer pour le joueur
 sio.on("echecInscription", (rep) => {
-    //! change to MotPlusLong when C&L works
-    window.location.assign(`/OptiMot?echecMsg=${rep["raison"]}&pseudo=${pseudo}&newGame=true&tailleTirage=10&scrabble=false`);
+    window.location.assign(`/MotPlusLong?echecMsg=${rep["raison"]}&pseudo=${pseudo}&newGame=true&tailleTirage=10&scrabble=false`);
 });
 
 
 sio.on("waitingRoomMain",() => {
     droit=true;
     console.log(droit);
-    document.getElementById("lancerPartie").style.visibility = "visible";
-    document.getElementById("displayNumJoueurs").style.visibility = "visible";
+    lancerPartie.classList.remove("invisible");
+    displayNumJoueurs.classList.remove("invisible")
+    // document.getElementById("lancerPartie").style.visibility = "visible";
+    // document.getElementById("displayNumJoueurs").style.visibility = "visible";
 });
 
 sio.on("updateNumJoueurs", (nJoueurs) => {
@@ -140,10 +141,10 @@ sio.on("updateNumJoueurs", (nJoueurs) => {
 })
 
 sio.on("waitingRoomAnnexe",() => {
-    document.getElementById("lancerPartie").style.visibility = "hidden";
-    document.getElementById("displayNumJoueurs").style.visibility = "hidden";
-    document.getElementById("envoyermot").style.visibility = "hidden";
-    document.getElementById("retourHub").style.visibility = "hidden";
+    // document.getElementById("lancerPartie").style.visibility = "hidden";
+    // document.getElementById("displayNumJoueurs").style.visibility = "hidden";
+    // document.getElementById("envoyermot").style.visibility = "hidden";
+    // document.getElementById("retourHub").style.visibility = "hidden";
 });
 
 sio.on("scrabble", (valeurs) => {
@@ -155,8 +156,11 @@ sio.on("scrabble", (valeurs) => {
 // et que nous les affichons sous forme de carte.
 sio.on("lettresTirage",data =>{
     // cacher la boutton rejouer et faire apparaitre le boutton envoyer une fois qu'on recoi les lettres
-    document.getElementById("envoyermot").style.visibility = "visible";
-    document.getElementById("retourHub").style.visibility = "hidden";
+    // document.getElementById("envoyermot").style.visibility = "visible";
+    // document.getElementById("retourHub").style.visibility = "hidden";
+    lancerPartie.classList.add("invisible");
+    displayNumJoueurs.classList.add("invisible")
+    envoyermot.classList.remove("invisible");
     let liste=[];
     let lettresMot = data["lettres"]; //LettreMot contiens sous forme de (liste/string<-)
     timeLeft = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
