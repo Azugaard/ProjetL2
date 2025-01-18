@@ -5,7 +5,7 @@ from Classes.Banana import *
 
 class BananaSolitaire(Banana):
 
-    def __init__(self, tailleTirage: int):
-        super().__init__("BananaSolitaire", tailleTirage, 1)
+    def __init__(self, tailleTirage: int , test = False):
+        super().__init__("BananaSolitaire", tailleTirage, 1 ,test = test)
 
     #? jsp quoi ajouter ici

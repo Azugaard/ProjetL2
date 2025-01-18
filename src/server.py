@@ -156,7 +156,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage: int = 10, modeScrabbl
         OJ = BananaSolitaire(tt)
         dico = {"objJeu": OJ}
     elif typeJeu == "BananaChrono":
-        OJ = BananaChrono(tt, JM)
+        OJ = BananaChrono(tt, JM, test = True)
         dico = {"objJeu": OJ}
     elif typeJeu == "CompteEstBon":
         OJ = CompteEstBon(JM, tempsLimite, True)
@@ -316,7 +316,7 @@ def onInscriptionClient(data: dict):
 
         if (nomDuJeu in ("BananaSolitaire","BananaChrono", "BananaCafe")):
             OJ.distribuerLettres()
-            for j in OJ.getJoueurs:
+            for j in OJ.getJoueurs():
                 flio.emit("envoieCartes",{"cartes" : list(map(str,j.getMain()))}, to = j.getSocketId())
     
         elif nomDuJeu == "OptiMot":
@@ -590,10 +590,8 @@ def onJouerLettres(data):
     global rooms
     roomAct = getRoom(fl.request.sid)
     OJ = rooms[roomAct]["objJeu"]
-    print("cartes placees par joeur:", data["cartes"])
     cartes = [CarteLettre(c) for c in data["cartes"]]
     lignesIncorrectes = OJ.jouerLettres(cartes, data["plateauModifie"], data["lignesASupprimer"])
-    print("lignes incorrectes: ", lignesIncorrectes)
     if lignesIncorrectes == None:
         flio.emit("coupImpossible")
     else:
@@ -666,16 +664,19 @@ def estConnexe(lettres):
             i += 1
         composantes.append(ligneC)
     j = 0
+    k = 0
     premiereLettreLigne = 0
     premiereLettreColonne = 0
     composante = -2
+    found = False
     while (j < len(composantes)) and (composante == -2):
         k = 0
-        while (k < len(composantes[j])) and (composante == -2):
-            if composantes[j][k] != 1:
+        while (composante == -2 and k < len(composantes[j])):
+            if (composantes[j][k] != -1) and (not found):
                 premiereLettreLigne = j
                 premiereLettreColonne = k
                 composante = composantes[j][k]
+                found = True
             k += 1
         j += 1
     visitees = []
@@ -688,17 +689,18 @@ def estConnexe(lettres):
     return len(dejaVu) <= 2
 
 def composanteConnexe(ligne, colonne, composante, composantes, visitees):
-    if ((ligne,colonne) in visitees) or (composantes[ligne][colonne] == -1):
-        return
-    visitees.append((ligne, colonne))
-    composantes[ligne][colonne] = composante
+    if ((ligne*len(composantes[0])+colonne) in visitees) or (composantes[ligne][colonne] == -1):
+        return None
+    visitees.append(ligne*len(composantes[0])+colonne)
+    if composantes[ligne][colonne] != composante: 
+        composantes[ligne][colonne] = composante
     tab = [[-1,0],[1,0],[0,-1],[0,1]]
     for e in tab:
         newl = ligne + e[0]
         newc = colonne + e[1]
-        if (not (newl, newc) in visitees) and (composantes[newl][newc] != -1):
+        if newl >= 0 and newl < len(composantes) and newc >= 0 and newc < len(composantes[0]) and (not (newl*len(composantes[0])+newc) in visitees) and (composantes[newl][newc] != -1):
             composanteConnexe(newl, newc, composante, composantes, visitees)
-    return
+    return None
 
 def toMots(grille):
     mots = []
@@ -707,19 +709,21 @@ def toMots(grille):
     for i in range(lis):
         for j in range(cols):
             if grille[i][j] != ".":
-                if (j != cols-1) and (grille[i][j+1] != ".") and (grille[i][j-1] == "."):
+                if (j != cols-1) and (grille[i][j+1] != ".") and ( j == 0 or grille[i][j-1] == "."):
                     k = 1 + j
                     mot = grille[i][j]
                     while (k != cols) and (grille[i][k] != "."):
                         mot += grille[i][k]
                         k += 1
+                    print(mot)
                     mots.append(mot)
-                if (i != cols-1) and (grille[i+1][j] != ".") and (grille[i-1][j] == "."):
+                if (i != lis-1) and (grille[i+1][j] != ".") and ( i == 0 or grille[i-1][j] == "." ):
                     k = 1 + i
                     mot = grille[i][j]
                     while (k != lis) and (grille[k][j] != "."):
                         mot += grille[k][j]
                         k += 1
+                    print(mot)
                     mots.append(mot)
     return mots
 
@@ -728,15 +732,24 @@ def estGrilleValide(grille, socketId):
     OJ = rooms[room]["objJeu"]
     joueur = OJ.getJoueurFromSockID(socketId)
     mots = toMots(grille)
+    lettres = []
+    for ligne in grille:
+        for lettre in ligne:
+            if lettre != ".":
+                lettres.append(lettre)
+    print(mots)
     tirageDistantJoueur = []
     motsInvalide = []
     for mot in mots:
         if not OJ.estValide(mot):
+            print(mot)
             motsInvalide.append(mot)
-        for lettre in mot:
-            tirageDistantJoueur.append(lettre)
+    print(motsInvalide)
+    for lettre in lettres:
+        tirageDistantJoueur.append(lettre)
     tirageDistantJoueur.sort()
-    tirageLocalJoueur = OJ.getLettresJoueur(socketId).sort()
+    tirageLocalJoueur = joueur.getMain()
+    tirageLocalJoueur.sort()
     raison = ""
     if len(tirageDistantJoueur) > len(tirageLocalJoueur):
         estValide = False
@@ -752,7 +765,7 @@ def estGrilleValide(grille, socketId):
         raison = "La réponse est invalide les mots suivants ne sont pas dans le dictionnaire :"
         for mot in motsInvalide:
             raison += mot+", "
-    if not estConnexe(grille):
+    elif not estConnexe(grille):
         if len(raison) > 0:
             raison += "et la grille n'est pas connexe"
         else:
@@ -771,7 +784,7 @@ def onPiocheBanana():
         flio.emit("fonctionaliteIndisponible")
         return None
     regime = rooms[room]["objJeu"].getRegime()
-    if len(regime<1):
+    if len(regime) < 1:
         flio.emit("recupCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime"})
     else :
         lettreAEnvoyer = rooms[room]["objJeu"].piocherLettres(fl.request.sid,1)
@@ -783,25 +796,25 @@ def onJeterBanana(data):
     if rooms[room]["objJeu"].getNomDuJeu() != "BananaCafe":
         flio.emit("fonctionaliteIndisponible")
         return None
-    main=rooms[getRoom(fl.request.sid)]["objJeu"].getMain()
-    carte=data["carte"]
+    main = rooms[getRoom(fl.request.sid)]["objJeu"].getJoueurFromSockID(fl.request.sid).getMain()
+    carte = data
     if carte not in main:
         flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "la carte jeter n'est pas dans la main", "code" : 1, "oldmain" : main})
-    elif len(rooms[room]["objJeu"].getRegime()<2):
+    elif len(rooms[room]["objJeu"].getRegime()) < 2:
         flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime", "code" : 2, "oldmain" : main})
     else :
         lettresAEnvoyer = rooms[room]["objJeu"].jeterLettre(fl.request.sid, carte)
-        flio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait"})
+        flio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait", "code" : 0, "oldmain" : main})
 
 
 @socketio.on("verifGrille")
 def onVerifGrille(data):
     room = getRoom(fl.request.sid)
-    grille = data["grille"]
+    grille = data
     joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
-    res=estGrilleValide(grille, joueur)
+    res=estGrilleValide(grille, fl.request.sid)
     if (res["estValide"]==True):
-        socketio.emit("Victoire",f"La partie est terminé le gagnant est : {joueur.getNom()}",to = room)
+        socketio.emit("victoire",f"La partie est terminé le gagnant est : {joueur.getNom()}",to = room)
     else : 
         flio.emit("grilleInvalide", res)
 

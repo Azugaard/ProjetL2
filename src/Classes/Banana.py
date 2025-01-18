@@ -6,16 +6,22 @@ from Classes.Jeux import *
 class Banana(JeuLettre, ABC):
     
 
-    def __init__(self, nomDuJeu: str, tailleTirage: int, joueursMax: int = 8):
+    def __init__(self, nomDuJeu: str, tailleTirage: int, joueursMax: int = 8, test = False):
         super().__init__(nomDuJeu, joueursMax)
         self._regime = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
         random.shuffle(self._regime)
         self._tailleTirage = tailleTirage
+        self._test = test
     
     def distribuerLettres(self):
         """Distribute a chaque joueur le nombre de lettres dans _tailleTirage"""
-        for joueur in self.getJoueurs():
-            self.piocherLettres(joueur.getSocketId(), self._tailleTirage)
+        if self._test == True :
+            for joueur in self.getJoueurs():
+                for lettre in "BONJOURRULE" :
+                    joueur.ajouteEnMain(lettre)
+        else:
+            for joueur in self.getJoueurs():
+                self.piocherLettres(joueur.getSocketId(), self._tailleTirage)
     
     def getRegime(self) -> list[str]:
         """Renvoi le regime courant"""

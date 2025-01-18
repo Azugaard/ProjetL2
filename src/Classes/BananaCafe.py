@@ -24,6 +24,7 @@ class BananaCafe(Banana):
         if 4 >= nbJoueurs >= 2: return 21
         elif 6 >= nbJoueurs >= 5: return 15
         elif 8 >= nbJoueurs >= 7: return 11
+        elif nbJoueurs == 1: return 3
 
     def jeterLettre(self, socketId : str, aJeter: str)-> list[str]:
         """
