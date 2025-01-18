@@ -2,8 +2,8 @@ let sio = io();
 
 let sortableDico = {};
 
-const nombreLigne = 20;
-const nombreColonne = 20;
+const nombreLigne = 30;
+const nombreColonne = 30;
 const milieu = Math.floor(nombreColonne / 2)
 
 Sortable.create(document.getElementById("main"), {
@@ -37,7 +37,7 @@ let tailleTirage = (urlParams.has("tailleTirage") ? urlParams.get("tailleTirage"
 let joueursMax = (urlParams.has("joueursMax") ? urlParams.get("joueursMax") : 2)
 let newGame = (urlParams.has("newGame") ? urlParams.get("newGame") == "true" : true)
 let room = (urlParams.has("room") ? urlParams.get("room") : "");
-let jeuLang = (uQS.has("jeuLang") ? uQS.get("jeuLang") : "FR");
+let jeuLang = (urlParams.has("jeuLang") ? uQS.get("jeuLang") : "FR");
 
 
 //////* definitons partie responsive provenant de OPM ici juste pour pouvoir tester
@@ -206,6 +206,11 @@ function ajouterEnMain(lettre){
     const carte = templateCarte(lettre);
     const main = document.getElementById("main")
     main.appendChild(carte);
+}
+
+function reCentrer(){
+    console.log(document.getElementById(`l${milieu}-c${milieu}`));
+    document.getElementById(`l${milieu}-c${milieu}`).focus();
 }
 
 function toTab(){

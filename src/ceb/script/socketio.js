@@ -25,6 +25,7 @@ let indexLigne = 0;
 let calculs = []; // liste de strings representant les calcules faits sur chaque ligne
 let tempsRestant = 10;
 let timeout;
+let derniereCarteGenerer = [];
 
 // verifie que la ligne courante est correcte.
 // si oui, calcule le resultat, fait une nouvelle 
@@ -78,9 +79,13 @@ function calculerLigne() {
     // on cree la carte avec le resultat et on le met dans la main
     let nouvelleCarte = templateCarte(result);
     nouvelleCarte.classList.add("carteNombre");
+    nouvelleCarte.classList.add(`calcule-${indexLigne}`)
+    nouvelleCarte.id = `carteGenerer-${indexLigne}-main`
     main.appendChild(nouvelleCarte);
+    derniereCarteGenerer.push(indexLigne);
 
     let nouvelleCarte2 = nouvelleCarte.cloneNode(true);
+    nouvelleCarte2.id = `carteGenerer-${indexLigne}-plateau`
     document.getElementById(`l${indexLigne}`).appendChild(nouvelleCarte2);
 
     // on enleve la posibilite de travaille avec la ligne courant
@@ -101,7 +106,7 @@ function calculerLigne() {
                 name: "shared",
                 pull: true, // Allow dragging out of the plateau
             },
-            animation: 150,
+            animation: 0,
             sort: true, // Enable sorting within each plateau
             onAdd: function(ev) {
                 if (ev.item.innerHTML == "=") {
@@ -115,6 +120,33 @@ function calculerLigne() {
     
 }
 
+function defaireCoup(){
+    if (derniereCarteGenerer.length >= 1){
+        document.getElementById(`carteGenerer-${indexLigne-1}-main`).remove();
+        document.getElementById(`carteGenerer-${indexLigne-1}-plateau`).remove();
+        derniereCarteGenerer.pop();
+        document.getElementById(`l${indexLigne}`).remove();
+        indexLigne--;
+        const ligne = `l${indexLigne}`;
+        console.log()
+        document.getElementById(`l${indexLigne}`).removeChild(document.getElementById(ligne).lastChild);
+        let nouvelleLigneCourante = document.getElementById(`l${indexLigne}`);
+        const cartesARemmettre = [nouvelleLigneCourante.lastChild.innerText, nouvelleLigneCourante.firstChild.innerText];
+        console.log(cartesARemmettre);
+        for (carte of cartesARemmettre){
+            let nouvelleCarte = templateCarte(carte);
+            nouvelleCarte.classList.add("carteNombre");
+            document.getElementById("main").appendChild(nouvelleCarte);
+        }
+        while (document.getElementById(`l${indexLigne}`).children.length > 0){
+            console.log("avant effacement",document.getElementById(`l${indexLigne}`).children.length)
+            document.getElementById(`l${indexLigne}`).removeChild(document.getElementById(`l${indexLigne}`).firstChild);
+            console.log("apres effacement",document.getElementById(`l${indexLigne}`).children.length)
+
+        }
+        lignesSortable[indexLigne].option("disabled", false);
+    }
+}
 function sousmettre() {
     // console.log(...calculs);
     sio.emit("tentativeCEB", {"calculs": calculs, "temps": tempsRestant});
