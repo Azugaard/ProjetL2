@@ -7,3 +7,4 @@ from Classes.BananaCafe import BananaCafe
 from Classes.BananaSolitaire import BananaSolitaire
 from Classes.BananaChrono import BananaChrono
 from Classes.CompteEstBon import CompteEstBon
+from Classes.ChiffresEtLettres import ChiffresEtLettres

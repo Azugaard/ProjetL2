@@ -175,13 +175,29 @@ sio.on("evaluationTentative", (data) => {
     }
 });
 
-sio.on("resultatsCEB", (scores) => {
-    let texte = "Bravo, voici les résultats !<br>";
+sio.on("resultatsCEB", (data) => {
+    scores = data["resultats"];
+    estChiffresEtLettres = data["estChiffresEtLettres"];
+    let texte;
+    if (estChiffresEtLettres)
+        texte = "Bravo, voici les resultats totale pour ce round de Chiffres Et Lettres:";
+    else
+        texte = "Bravo, voici les résultats !<br>";
     for (let cle of Object.keys(scores))
         texte += `${cle}: ${scores[cle]}<br>`
     msg.innerHTML = texte;
     win.classList.add("w-[calc(20vw)]","min-h-[calc(20vh)]","flex","flex-col","justify-around",
-        "rounded","items-center", "p-2", "gap-1")
+        "rounded","items-center", "p-2", "gap-1");
+    //!!!!!! si C&L alors changer le bouton pour amener au prochain jeu
+    if (estChiffresEtLettres && !data["dernierJeu"]) {
+        retourHub.innerHTML = "passer a MPL";
+        retourHub.removeEventListener("click", retour);
+        retourHub.addEventListener("click", () => {
+            window.location.assign(
+                `/MotPlusLong?pseudo=${pseudo}&newGame=false&room=${room}`
+            )
+        })
+    }
     win.showModal()
 });
 
