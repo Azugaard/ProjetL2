@@ -18,6 +18,7 @@ let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
 let tempsLimiteCEB = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60);
 let rounds = (uQS.has("rounds") ? uQS.get("rounds") : 2);
 let jeuLang = (uQS.has("jeuLang") ? uQS.get("jeuLang") : "FR");
+console.log("jeuLang", jeuLang);
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
