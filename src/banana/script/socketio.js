@@ -460,12 +460,14 @@ sio.on("recupCarte", (data) => {
 });
 
 sio.on("victoire", (message) => {
-    alert(message);
     document.getElementById("reset").remove();
     if (typeJeu == "Solitaire"){
         document.getElementById("pioche").remove();
     }
-    document.getElementById("jouer").innerHTML = "<button class='w-auto px-1 rounded bg-orange-400 text-white font-medium' id='retourHub' onclick='retour()'>Retour sur le hub </button>"
+    msg.innerHTML = message;
+    win.classList.add("w-[calc(20vw)]","min-h-[calc(20vh)]","flex","flex-col","justify-around",
+        "rounded","items-center", "p-2", "gap-1", "text-center");
+    win.showModal()
 });
 
 sio.on("grilleInvalide", (data) => {

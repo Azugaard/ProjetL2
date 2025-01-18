@@ -162,7 +162,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage: int = 10, modeScrabbl
         OJ = BananaChrono(tt, JM, test = True)
         dico = {"objJeu": OJ}
     elif typeJeu == "CompteEstBon":
-        OJ = CompteEstBon(JM, tempsLimite, True)
+        OJ = CompteEstBon(JM, tempsLimite)
         if roomAJoindre == "":
             dico = {"objJeu": OJ, "tempsLimite": tempsLimite}
         else: # cas ChiffresEtLettres
@@ -822,7 +822,7 @@ def onVerifGrille(data):
     joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
     res=estGrilleValide(grille, fl.request.sid)
     if (res["estValide"]==True):
-        socketio.emit("victoire",f"La partie est terminé le gagnant est : {joueur.getNom()}",to = room)
+        socketio.emit("victoire",f"La partie est terminé ! Le gagnant est : {joueur.getNom()}",to = room)
     else : 
         flio.emit("grilleInvalide", res)
 
