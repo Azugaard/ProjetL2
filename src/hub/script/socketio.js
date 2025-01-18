@@ -1,6 +1,5 @@
 let sio = io();
 
-//! a implementer en input graphic dans le html
 let newGame = false;
 let jeuchoisis = "";
 let roomAJoindre = "..."; // si newGame = false
@@ -20,85 +19,88 @@ if (urlQueryString.has("echecMsg")) {
 let pseudo = (urlQueryString.has("pseudo") ? urlQueryString.get("pseudo") : "");
 inputPseudo.value = pseudo;
 
+const inputsJeux = 
+{"MPL": 
+    [
+        {"id": "tailleTir", "type": "number", "min": 5, "label": "taille tirage: "},
+        {"id": "scrabble", "type": "checkbox", "label": "mode scrabble? "},
+        {"id": "jeuLang", "type": "select", "label": "langue: ", 
+            "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
+    ], 
+"BananaSolitaire":
+    [
+        {"id": "tailleTir", "type": "number", "min": 10, "label": "taille tirage: "},
+        {"id": "jeuLang", "type": "select", "label": "langue: ", 
+            "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
+    ],
+"BananaChrono": 
+    [
+        {"id": "tailleTir", "type": "number", "min": 10, "label": "taille tirage: "},
+        {"id": "jMax", "type": "number", "min": 1, "label": "nb joueurs: "},
+        {"id": "jeuLang", "type": "select", "label": "langue: ", 
+            "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
+    ],
+"CompteEstBon":
+    [
+        {"id": "jMax", "type": "number", "min": 1, "label": "nb joueurs: "},
+        {"id": "tLimite", "type": "number", "min": 60, "label": "temps limite: "},
+    ],
+"ChiffresEtLettres": 
+    [
+        {"id": "tailleTir", "type": "number", "min": 5, "label": "taille tirage: "},
+        {"id": "scrabble", "type": "checkbox", "label": "mode scrabble? "},
+        {"id": "jMax", "type": "number", "min": 1, "label": "nb joueurs: "},
+        {"id": "tLimite", "type": "number", "min": 60, "label": "temps limite: "},
+        {"id": "jeuLang", "type": "select", "label": "langue: ", 
+            "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
+    ],
+"default": // OptiMot, BananaCafe
+    [
+        {"id": "jMax", "type": "number", "min": 1, "label": "nb joueurs: "},
+        {"id": "jeuLang", "type": "select", "label": "langue: ", 
+            "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
+    ]
+};
+
+function fabriquerInput(dico) {
+    let type = dico["type"];
+    let elem;
+    let label;
+    if (type == "select") {
+        elem = document.createElement("select");
+        elem.setAttribute("id", dico["id"]);
+        for (let op of dico["options"]) {
+            let option = document.createElement("option");
+            option.setAttribute("value", op["value"]);
+            option.innerHTML = op["texte"];
+            elem.appendChild(option)
+        }
+        label = document.createElement("label");
+        label.setAttribute("for", dico["id"]);
+        label.innerHTML = dico["label"]
+    } else {
+        elem = document.createElement("input");
+        elem.setAttribute("type", dico["type"]);
+        elem.setAttribute("id", dico["id"]);
+        if (dico["type"] == "number") elem.setAttribute("min", dico["min"])
+        label = document.createElement("label");
+        label.setAttribute("for", dico["id"]);
+        label.innerHTML = dico["label"];    
+    }
+    elem.classList.add("font-normal", "rounded", "bg-zinc-100", "text-black");
+    let nouvDiv = document.createElement("div");
+    nouvDiv.append(label, elem)
+    parametres.appendChild(nouvDiv);
+}
+
 function afficherParametres(elem) {
     let jeuChoisi = elem.value;
-    console.log(jeuChoisi)
     parametres.innerHTML = "";
-    switch (jeuChoisi) {
-        case "MPL":
-            let elem1 = document.createElement("input");
-            elem1.setAttribute("type", "number");
-            elem1.setAttribute("id", "tailleTir");
-            elem1.setAttribute("min", 5)
-            let label1 = document.createElement("label");
-            label1.setAttribute("for", "tailleTir");
-            label1.innerHTML = "taille tirage: "
-            let lineBreak1 = document.createElement("br")
-
-            let elem2 = document.createElement("input");
-            elem2.setAttribute("type", "checkbox");
-            elem2.setAttribute("id", "scrabble");
-            let label2 = document.createElement("label");
-            label2.setAttribute("for", "scrabble")
-            label2.innerHTML = "mode scrabble? "
-            // let div1 = document.createElement("div");
-            // let div2 = document.createElement("div");
-
-            parametres.append(label1, elem1, lineBreak1, label2, elem2);
-            break;
-        case "BananaSolitaire": case "BananaChrono":
-            let elem3 = document.createElement("input");
-            elem3.setAttribute("type", "number");
-            elem3.setAttribute("id", "tailleTir");
-            elem3.setAttribute("min", 10)
-            let label3 = document.createElement("label");
-            label3.setAttribute("for", "tailleTir");
-            label3.innerHTML = "taille tirage:"
-            let lineBreak2 = document.createElement("br");
-
-            parametres.append(label3, elem3, lineBreak2);
-            
-            switch (jeuChoisi) {
-                case "BananaChrono":
-                    let elem = document.createElement("input");
-                    elem.setAttribute("type", "number")
-                    elem.setAttribute("id", "jMax");
-                    elem.setAttribute("min", 1);
-                    let label = document.createElement("label");
-                    label.setAttribute("for", "jMax");
-                    label.innerHTML = "nb joueurs: "
-
-                    parametres.append(label, elem);
-                    break;
-                default: break; 
-            }
-
-            break;
-        default: // cas OptiMot, BananaCafe, CompteEstBon
-            let elem5 = document.createElement("input");
-            elem5.setAttribute("type", "number")
-            elem5.setAttribute("id", "jMax");
-            elem5.setAttribute("min", 1);
-            let label5 = document.createElement("label");
-            label5.setAttribute("for", "jMax");
-            label5.innerHTML = "nb joueurs: "
-
-            parametres.append(label5, elem5);
-
-            if (jeuChoisi == "CompteEstBon") {
-                let elem6 = document.createElement("input");
-                elem6.setAttribute("type", "number")
-                elem6.setAttribute("id", "tLimite");
-                elem6.setAttribute("min", 30);
-                let label6 = document.createElement("label");
-                label6.setAttribute("for", "tLimite");
-                label6.innerHTML = "temps limite: ";
-                let lineBreak3 = document.createElement("br");
-
-                parametres.append(lineBreak3, label6, elem6);
-            }
-
-            break;
+    if (jeuChoisi == "OptiMot" || jeuChoisi == "BananaCafe") {
+        jeuChoisi = "default";
+    }
+    for (let input of inputsJeux[jeuChoisi]) {
+        fabriquerInput(input);
     }
 }
 
@@ -110,7 +112,7 @@ function fabriqueRoomBox(roomId, roomData) {
     // on cree le boutton formate avec tout les infos du jeu en question
     let roomBox = document.createElement("button");
     roomBox.setAttribute("id", roomId);
-    roomBox.classList.add("w-auto","px-1", "my-0.5","rounded","bg-white","text-black","font-medium");
+    roomBox.classList.add("w-auto","px-1", "my-0.5","rounded","bg-white","text-black","font-medium", "bg-sky-500/35");
     roomBox.addEventListener("click", function(e) {
         joindreJeu(gameName, roomId);
         // console.log("clicked on button", this.id);
@@ -131,7 +133,7 @@ function fabriqueRoomBox(roomId, roomData) {
 
 // evenement pour mettre a jour la liste des jeux joingnable 
 sio.on("updateRoomDispo", (updateData) => {
-    console.log("Mis a jour de boutons:", updateData);
+    // console.log("Mis a jour de boutons:", updateData);
     let roomId = updateData["roomId"];
     let updateType = updateData["type"];
 
@@ -158,8 +160,7 @@ sio.on("updateRoomDispo", (updateData) => {
 });
 
 sio.on("roomsDispo", roomsDispo => {
-
-    console.log("roomsDispo: " + Object.keys(roomsDispo))
+    // console.log("roomsDispo: " + Object.keys(roomsDispo))
     boutonsJeux.innerHTML = "";
     for (let roomId of Object.keys(roomsDispo)) {
         let roomData = roomsDispo[roomId];
@@ -198,7 +199,7 @@ function joindreJeu(jeu, roomId){
             case "CompteEstBon":
                 window.location.assign(`/CompteEstBon?pseudo=${pseudo}&room=${roomId}&newGame=false`);
                 break;
-            case "Chiffres Et Lettres":
+            case "ChiffresEtLettres":
                 window.location.assign(`/MotPlusLong?pseudo=${pseudo}&room=${roomId}&newGame=false&ChiffresEtLettres=true`);
         }
     } else {
@@ -246,4 +247,9 @@ function inscrire(){
     } 
 
 }
-choixMPL.setAttribute("selected", "selected")
+
+// pour s'assurer que MPL est l'option selection on load
+for (let kid of document.getElementById("jeux")) {
+    kid.removeAttribute("selected");
+}
+choixMPL.setAttribute("selected", "selected");

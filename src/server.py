@@ -227,7 +227,7 @@ def onInscriptionClient(data: dict):
             "numJoueurs": 1, #jeuCree.getNumJoueurs(),
         }
         if "objJeuPrincipale" in rooms[roomAct]:
-            roomDetails["nomDuJeu"] = "Chiffres Et Lettres"
+            roomDetails["nomDuJeu"] = "ChiffresEtLettres"
 
 
         if not roomDetails["nomDuJeu"] == "MPL":

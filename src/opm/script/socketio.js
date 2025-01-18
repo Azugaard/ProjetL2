@@ -33,7 +33,7 @@ let hBouttonPlatSM = vhPlat + "*0.07";
 let hGapSM = vhPlat + "*0.01";
 let fontSM = hLigneSM + "*0.50";
 
-let hLigneLG = vhPlat  + "*0.14";
+let hLigneLG = vhPlat  + "*0.12"; //* cense etre 0.14 mais pas de temps
 let wCartesLG = hLigneLG + "*(9/14)";
 let hBouttonPlatLG = vhPlat + "*0.12";
 let hGapLG = vhPlat + "*0.01";
