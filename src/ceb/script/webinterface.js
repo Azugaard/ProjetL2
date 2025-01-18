@@ -8,7 +8,7 @@ lignesSortable.push(
             name: "shared",
             pull: true, // Allow dragging out of the plateau
         },
-        animation: 150,
+        animation: 0,
         sort: true, // Enable sorting within each plateau
         onAdd: function(ev) {
             if (ev.item.innerHTML == "=") {
@@ -26,7 +26,7 @@ Sortable.create(document.getElementById("main"), {
             return !draggedElement.classList.contains("carteOperateur")
         }
     },
-    animation: 150,
+    animation: 0,
     sort: true, // Enable sorting within #cartes
 });
 
@@ -39,7 +39,7 @@ Sortable.create(document.getElementById("operateurs"), {
             && !draggedElement.classList.contains("carteOperateur"))
         }
     },
-    animation: 150,
+    animation: 0,
     sort: false,
     filter: ".carteNombre",
 })
@@ -48,7 +48,7 @@ Sortable.create(document.getElementById("poubelle"), {
     group: {
         name: "shared",
     },
-    animation: 150,
+    animation: 0,
     sort: false,
     onAdd: function(ev) {
         let item = ev.item

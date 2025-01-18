@@ -2,8 +2,8 @@ let sio = io();
 
 let sortableDico = {};
 
-const nombreLigne = 20;
-const nombreColonne = 20;
+const nombreLigne = 30;
+const nombreColonne = 30;
 const milieu = Math.floor(nombreColonne / 2)
 
 Sortable.create(document.getElementById("main"), {
@@ -205,6 +205,11 @@ function ajouterEnMain(lettre){
     const carte = templateCarte(lettre);
     const main = document.getElementById("main")
     main.appendChild(carte);
+}
+
+function reCentrer(){
+    console.log(document.getElementById(`l${milieu}-c${milieu}`));
+    document.getElementById(`l${milieu}-c${milieu}`).focus();
 }
 
 function toTab(){
