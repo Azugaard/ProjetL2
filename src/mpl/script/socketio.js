@@ -9,14 +9,15 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
 } else {
     pseudo = uQS.get("pseudo");
 }
-let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") == "true" : false);
 let tailleTirage = (uQS.has("tailleTirage") ? uQS.get("tailleTirage") : 10);
-let modeScrabble = (uQS.has("scrabble") ? uQS.get("scrabble") : false);
+let modeScrabble = (uQS.has("scrabble") ? uQS.get("scrabble") == "true" : false);
 let room = (uQS.has("room") ? uQS.get("room") : "");
-let ChiffresEtLettres = (uQS.has("ChiffresEtLettres") ? uQS.get("ChiffresEtLettres") : false);
+let ChiffresEtLettres = (uQS.has("ChiffresEtLettres") ? uQS.get("ChiffresEtLettres") == "true" : false);
 let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
-let tempsLimiteCEB = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60)
-let rounds = (uQS.has("rounds") ? uQS.get("rounds") : 2)
+let tempsLimiteCEB = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60);
+let rounds = (uQS.has("rounds") ? uQS.get("rounds") : 2);
+let jeuLang = (uQS.has("jeuLang") ? uQS.get("jeuLang") : "FR");
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
@@ -109,9 +110,9 @@ sio.on("connected", () => {
     typeJeu = ChiffresEtLettres ? "ChiffresEtLettres" : "MPL";
     sio.emit("inscriptionClient", {
         "pseudo": pseudo, "typeJeu": typeJeu,
-        "tailleTirage": tailleTirage, "modeScrabble": ((modeScrabble) ? "true" : "false"), // jsp si il est emis en tant que string ou boolean
+        "tailleTirage": tailleTirage, "modeScrabble": modeScrabble, // jsp si il est emis en tant que string ou boolean
         "newGame": newGame, "room": room, "joueursMax": joueursMax,
-        "rounds": rounds, "tempsLimite": tempsLimiteCEB
+        "rounds": rounds, "tempsLimite": tempsLimiteCEB, "jeuLang": jeuLang
     });
 });
 

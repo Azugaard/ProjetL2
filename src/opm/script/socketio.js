@@ -16,9 +16,10 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
     pseudo = uQS.get("pseudo");
 }
 
-let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") == "true" : false);
 let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
 let room = (uQS.has("room") ? uQS.get("room") : "");
+let jeuLang = (uQS.has("jeuLang") ? uQS.get("jeuLang") : "FR");
 
 //////* definitons partie responsive
 let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
@@ -438,7 +439,7 @@ sio.on("connected", () => {
     sio.emit("inscriptionClient", {
         "pseudo": pseudo, "typeJeu": "OptiMot", 
         "joueursMax": joueursMax, "newGame": newGame, 
-        "room": room
+        "room": room, "jeuLang": jeuLang
     });
 });
 

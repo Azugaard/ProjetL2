@@ -9,7 +9,7 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
 } else {
     pseudo = uQS.get("pseudo");
 }
-let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") == "true" : false);
 let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 1); //! 2 normalement, change pour les tests
 let tempsLimite = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60)
 let room = (uQS.has("room") ? uQS.get("room") : "");
