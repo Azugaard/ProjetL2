@@ -77,7 +77,7 @@ def onConnected(roomsDisponibles):
 
     sio.emit("inscriptionClient", {
         "pseudo": username, "typeJeu": "MPL", "newGame": nouvelleJeu,
-        "modeScrabble": modeScrabble, "tailleTirage": tailleTirage})
+        "modeScrabble": "true" if modeScrabble else "false", "tailleTirage": tailleTirage})
 
 @sio.on("waitingRoomMain") # ici sera le premier joueur qui pourra lancer la partie
 def onWaitingRoomMain():

@@ -36,15 +36,17 @@
         <div id="plateau"
             class="h-[calc(85vw/4+20px)] max-h-[175px] sortable-list flex flex-row justify-center items-center w-11/12 mb-4 gap-2 p-2 border border-gray-300 rounded-lg">
         </div>
-        <div id="buttonsRE" class="justify-center align-center mb-4">
-            <button class="w-auto px-1 rounded bg-orange-400 text-white font-medium" style="visibility: hidden;"
+        <div id="buttonsRE" class="flex flex-col justify-center align-center mb-4 gap-1">
+            <button class="invisible w-auto px-1 rounded bg-orange-400 text-white font-medium" style="visibility: hidden;"
                 id="retourHub" onclick="retour()">
                 Retour sur le hub </button>
-            <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" style="visibility: hidden;"
+            <button class="invisible w-auto px-1 rounded bg-sky-400 text-white font-medium"
                 id="envoyermot" onclick="jouer()">
                 Envoyer </button>
-            <div id="displayNumJoueurs"><span id="numJoueurs">1</span> joueurs connecté</div>
-            <button class="w-auto px-1 rounded bg-green-400 text-white font-medium" id="lancerPartie"
+            <div id="displayNumJoueurs" class="invisible">
+                <span id="numJoueurs">1</span> joueurs connecté
+            </div>
+            <button class="invisible w-auto px-1 rounded bg-green-400 text-white font-medium" id="lancerPartie"
                 onclick="clickDemarre()">
                 Lancer la partie </button>
         </div>

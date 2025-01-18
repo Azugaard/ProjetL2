@@ -199,8 +199,6 @@ class CompteEstBon(Jeu):
         return resultats
 
 
-
-
     def toutesLesReponses(self) -> bool: 
         """Renvoie un boolean disant si on a toutes les reponses des joueurs"""
         return len(self._reponsesJoueurs) == self._joueursMax

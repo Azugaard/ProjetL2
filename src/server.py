@@ -99,7 +99,12 @@ def getRoomsDispo() -> dict[str, dict]:
     # dico de la forme: {idRoom: dico donnees room}
     roomsDisponibles = {}
     for roomId, roomInfo in rooms.items():
-        nomDuJeu = roomInfo["objJeu"].getNomDuJeu()
+        if roomInfo["objJeu"] == None:
+            continue
+        if "objJeuPrincipale" in roomInfo:
+            nomDuJeu = "Chiffres Et Lettres"
+        else:
+            nomDuJeu = roomInfo["objJeu"].getNomDuJeu()
         # si ce jeu n'a pas encore commence 
         if nomDuJeu == "MPL" and not roomInfo["objJeu"].getJeuEnCours() or not roomInfo["objJeu"].estPlein():
             roomsDisponibles[roomId] = {
@@ -109,7 +114,6 @@ def getRoomsDispo() -> dict[str, dict]:
             # seulement Mot Plus Long n'a pas de limite de joueurs
             if nomDuJeu != "MPL":
                 roomsDisponibles[roomId]["numJoueursMax"] = roomInfo["objJeu"].getJoueursMax()
-
     return roomsDisponibles
 
 @socketio.on("connect")
@@ -122,49 +126,94 @@ def onConnect():
     flio.emit("connected")
     flio.emit("roomsDispo", getRoomsDispo())
 
-##! ajouter bananas
 
-def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage: int = 10, modeScrabble: int  = False, 
-                joueursMax: int = 2, tempsLimite: int = 60) -> str:
-    """Creer une nouvelle room avec l'instance du jeu specifie
-    et y ajout le joueur passe en param. 
-    Renvoie l'id de la room creee."""
-    global rooms, roomCmpt
+def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
+    """
+    Cree un nouveau instance de jeu et room a partir des parametres de jeu donnee.
     
-    OJ = None
-    tt = (tailleTirage if tailleTirage >= 5 else 10)
-    JM = (joueursMax if joueursMax > 0 else 2)
+    @param (str) typeJeu: le jeu que nous voulons cree (ex: MPL, BananaChrono, OptiMot, ...)
+    @param (Joueur) joueur: le joueur qui cree le jeu depuis le hub
+    @param (dict[str, any]) params: les parametres de cette jeu (joueurs max, mode scrabble, ...)
+    
+    @returns (str) l'id du room qui a ete cree. De la forme /room\d+/ (regex)
+    """
+    global rooms, roomCmpt
+
+    OJ = None # objet jeu
+    TT = 10 # taille tirage
+    JMAX = 2 # joueurs max
+    TLIMITE = 60 # temps limite
+    ROUNDS = 2 # pour chiffres et lettres
+    modeScrabble = params.get("modeScrabble") == True
+    print("mode scrabbel:", modeScrabble, params.get("modeScrabble"))
+
+    # traitement des valeurs integer et defaults
+    if "tailleTirage" in params:
+        TT = int(params["tailleTirage"])
+        TT = TT if TT >= 5 else 10
+    if "joueursMax" in params:
+        JMAX = int(params["joueursMax"])
+        JMAX = JMAX if JMAX > 0 else 2
+    if "tempsLimite" in params:
+        TLIMITE = int(params["tempsLimite"])
+    if "rounds" in params: # pour chiffres et lettres
+        ROUNDS = int(params["rounds"])
+    
+    
+    #! present while implementation is under way
+    params["jeuLang"] = "EN"
+    
+    # traitement de la creation de chaque type de jeu
+    roomInfo = {}
+    if typeJeu in ("MPL", "ChiffresEtLettres") and params["room"] == "":
+        roomInfo = {
+            "posJoueur": 0, "tailleTirage": TT,
+            "modeScrabble": modeScrabble, "leaderJeu": "",
+            "indices": {}
+        }
+
 
     if typeJeu == "MPL":
-        OJ = PlusLongMot(lettresMax=tt , scrabble=modeScrabble) 
-        dico = {
-            "posJoueur": 0, "tailleTirage": tailleTirage,
-            "modeScrabble": modeScrabble, "leaderJeu": "",
-            "objJeu": OJ, "indices": {} 
-        }
+        OJ = PlusLongMot(JMAX, TT, modeScrabble, params["jeuLang"])
+
     elif typeJeu == "OptiMot":
-        OJ = OptiMot(joueursMax=JM)
-        dico =  {"objJeu": OJ}
+        OJ = OptiMot(JMAX, langue = params["jeuLang"])
+
     elif typeJeu == "BananaCafe":
-        OJ = BananaCafe(JM)
-        dico = {"objJeu": OJ}
+        OJ = BananaCafe(JMAX, params["jeuLang"])
+
     elif typeJeu == "BananaSolitaire":
-        OJ = BananaSolitaire(tt)
-        dico = {"objJeu": OJ}
+        OJ = BananaSolitaire(TT, params["jeuLang"])
+
     elif typeJeu == "BananaChrono":
-        OJ = BananaChrono(tt, JM, test = True)
-        dico = {"objJeu": OJ}
+        OJ = BananaChrono(TT, JMAX, langue = params["jeuLang"])
+
     elif typeJeu == "CompteEstBon":
-        OJ = CompteEstBon(JM, tempsLimite, True)
-        dico = {"objJeu": OJ, "tempsLimite": tempsLimite}
-    
-    roomAct = "room" + str(roomCmpt)
-    roomCmpt += 1
-    rooms[roomAct] = dico
+        OJ = CompteEstBon(JMAX, TLIMITE)
+        roomInfo["tempsLimite"] = TLIMITE
+
+    elif typeJeu == "ChiffresEtLettres":
+        OJPrincipale = ChiffresEtLettres(JMAX, ROUNDS)
+        OJPrincipale.initialiseScoreJoueur(joueur.getNom())
+        OJ = PlusLongMot(JMAX, TT, modeScrabble)
+        roomInfo["objJeuPrincipale"] = OJPrincipale
+        roomInfo["joueursMax"] = JMAX
+        roomInfo["tempsLimite"] = TLIMITE
+        roomInfo["langue"] = params["jeuLang"]
+
+    if params["room"] == "":
+        roomInfo["objJeu"] = OJ
+        roomAct = f"room{roomCmpt}" # l'id du jeu
+        roomCmpt += 1
+        rooms[roomAct] = roomInfo
+    else:
+        roomAct = params["room"]
+        rooms[roomAct]["objJeu"] = OJ
+
+    # on ajoute le joueur au jeu et on le fait join le room aussi
     OJ.ajouteJoueur(joueur)
     flio.join_room(roomAct)
     return roomAct
-
 
 @socketio.on("inscriptionClient")
 def onInscriptionClient(data: dict):
@@ -177,46 +226,57 @@ def onInscriptionClient(data: dict):
     nouvJoueur = Joueur(pseudo, socketId)
     typeJeu = data["typeJeu"]
 
-    if data["newGame"] == True or data["newGame"] == "true":
+    if data["newGame"]:
         print(f"* INITIATION D'UN NOUVEAU OBJET DE JEU {typeJeu} *")
-        if typeJeu == "MPL":
-            ms = (True if (data["modeScrabble"] == True or data["modeScrabble"] == "true") else False)
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage=int(data["tailleTirage"]), modeScrabble=ms)
-        elif typeJeu == "OptiMot" or typeJeu == "BananaCafe":
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax=int(data["joueursMax"]))
-        elif typeJeu == "BananaSolitaire":
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, tailleTirage = int(data["tailleTirage"]))
-        elif typeJeu == "BananaChrono":
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax = int(data["joueursMax"]), tailleTirage = int(data["tailleTirage"]))
-        elif typeJeu == "CompteEstBon":
-            roomAct = nouveauJeu(typeJeu, nouvJoueur, joueursMax=int(data["joueursMax"]), tempsLimite=int(data["tempsLimite"]))
+        roomAct = nouveauJeu(typeJeu, nouvJoueur, data)
 
         jeuCree = rooms[roomAct]["objJeu"]
 
         roomDetails = {
             "nomDuJeu": jeuCree.getNomDuJeu(),
-            "numJoueurs": jeuCree.getNumJoueurs(),
+            "numJoueurs": 1, #jeuCree.getNumJoueurs(),
         }
+        if "objJeuPrincipale" in rooms[roomAct]:
+            roomDetails["nomDuJeu"] = "ChiffresEtLettres"
+
         if not roomDetails["nomDuJeu"] == "MPL":
             roomDetails["numJoueursMax"] = jeuCree.getJoueursMax()
 
         # pour ajouter un nouveau jeu au liste des jeux disponibles a ceux dans le hub
-        flio.emit("updateRoomDispo", {"roomId": roomAct, "type":"nouveauJeu", "jeu": roomDetails}, broadcast = True)
+        if not ("objJeuPrincipale" in rooms[roomAct]
+            and rooms[roomAct]["objJeuPrincipale"].getNbJeuEnCours() != 0):
+            flio.emit("updateRoomDispo", {"roomId": roomAct, "type": "nouveauJeu", "jeu": roomDetails}, broadcast = True)
     else:
         roomTrouvee = False
         if data["room"] in rooms:
-            roomChoisie = data["room"]
-            OJ = rooms[roomChoisie]["objJeu"]
-            if OJ.ajouteJoueur(nouvJoueur):
+            dicoRoom = rooms[data["room"]]
+            if "objJeuPrincipale" in dicoRoom: # C&L
+                if nouvJoueur.getNom() not in dicoRoom["objJeuPrincipale"].getScores():
+                    dicoRoom["objJeuPrincipale"].initialiseScoreJoueur(nouvJoueur.getNom())
+                if dicoRoom["objJeu"] is None: # premier joueur a joindre
+                    # on cree le nouvel jeu
+                    roomAct = nouveauJeu(typeJeu, nouvJoueur, {"modeScrabble":dicoRoom["modeScrabble"],
+                                        "tailleTirage":dicoRoom["tailleTirage"], "tempsLimite":dicoRoom["tempsLimite"],
+                                        "joueursMax":dicoRoom["joueursMax"], "room":data["room"]})
+                else: # autres joueurs
+                    OJ = dicoRoom["objJeu"]
+                    roomAct = data["room"]
+                    OJ.ajouteJoueur(nouvJoueur)
+                    flio.join_room(roomAct, socketId)
                 roomTrouvee = True
-                roomAct = roomChoisie
-                flio.join_room(roomAct)
-                # met a joueur le compteur de joueurs pour ce jeu dans le hub. Car quelqu'un vien de join
-                flio.emit("updateRoomDispo", {"roomId":roomAct, "type": "numJoueurs", "numJoueurs": OJ.getNumJoueurs()}, broadcast = True)
+            else:
+                roomChoisie = data["room"]
+                OJ = rooms[roomChoisie]["objJeu"]
+                if OJ.ajouteJoueur(nouvJoueur):
+                    roomTrouvee = True
+                    roomAct = roomChoisie
+                    flio.join_room(roomAct)
+                    # met a joueur le compteur de joueurs pour ce jeu dans le hub. Car quelqu'un vien de join
+                    flio.emit("updateRoomDispo", {"roomId":roomAct, "type": "numJoueurs", "numJoueurs": OJ.getNumJoueurs()}, broadcast = True)
 
         if not roomTrouvee:
             print(f"* INITIATION D'UN NOUVEAU OBJET DE JEU {typeJeu} *")
-            roomAct = nouveauJeu(typeJeu, nouvJoueur)
+            roomAct = nouveauJeu(typeJeu, nouvJoueur, data)
             flio.emit("echecInscription", 
                 {"raison" : "Impossible de rejoindre un jeu en cours. Une nouvelle partie a ete creee."})
 
@@ -225,8 +285,23 @@ def onInscriptionClient(data: dict):
 
     print(f"* UTILISATEUR \033[36m{pseudo}\033[0m INSCRIT DANS {roomAct}*")
     
-    if OJ.getNomDuJeu() == "MPL":
-        if (data["newGame"] and data["modeScrabble"]) or (OJ.modeScrabble == True):
+    if OJ.getNomDuJeu() == "MPL" and "objJeuPrincipale" in rooms[roomAct]:
+        if (data["newGame"] and data["modeScrabble"]) or OJ.modeScrabble:
+            flio.emit("scrabble", PlusLongMot.POINTS_LETTRES)
+        
+        OJP = rooms[roomAct]["objJeuPrincipale"]
+        if OJ.getNumJoueurs() == OJP.getJoueursMax():
+            print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
+            OJ.setJeuEnCours(True)
+            jCourant = rooms[roomAct]["posJoueur"]
+            if (OJP.getNbJeuEnCours() == 0): # premier jeu
+                flio.emit("updateRoomDispo", {"roomId": roomAct, "type":"unJoinable"}, broadcast = True) # rend cette partie plus joignable depuis le hub
+            OJP.avancerNbJeu()
+            flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=OJ.getJoueurN(jCourant).getSocketId())
+            rooms[roomAct]["posJoueur"] = (jCourant+1) % OJ.getNumJoueurs()
+
+    elif OJ.getNomDuJeu() == "MPL":
+        if (data["newGame"] and data["modeScrabble"]) or OJ.modeScrabble:
             flio.emit("scrabble", PlusLongMot.POINTS_LETTRES)
 
         # recuper le socketID du joueur qui demarera la partie
@@ -242,6 +317,15 @@ def onInscriptionClient(data: dict):
             flio.emit("waitingRoomAnnexe")
             socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=rooms[roomAct]["leaderJeu"])
     
+    elif OJ.estPlein() and "objJeuPrincipale" in rooms[roomAct]:
+        rooms[roomAct]["objJeuPrincipale"].avancerNbJeu()
+        nombresAUtiliser = OJ.genereNombresAUtiliser()
+        socketio.emit("listeNombres", {
+            "aUtiliser": nombresAUtiliser, 
+            "aObtenir": OJ.getAObtenir(),
+            "tempsLimite": rooms[roomAct]["tempsLimite"]
+        }, to=getRoom(fl.request.sid))
+
     elif OJ.estPlein():
         nomDuJeu = OJ.getNomDuJeu()
         # would be ideal if people in the hub were in a separate room. Then we could send to everyone in the hub instead of broadcast.
@@ -342,33 +426,43 @@ def trouverGagnant(room):
     global rooms
     dicoRoom = rooms[room]
     objJeu = dicoRoom["objJeu"]
+    estChiffresEtLettres = "objJeuPrincipale" in dicoRoom
+    if estChiffresEtLettres:
+        OJP = dicoRoom["objJeuPrincipale"]
 
     # on recuper la dictionnaire de points de tout les joueurs
     tentativesJoueurs = objJeu.getTentativesJoueurs()
     ptsMax = 0
     gagnants = []
+    if estChiffresEtLettres: scores = OJP.getScores()
     # calcule des joueurs gagnants + les points maximum
     for user, tent in tentativesJoueurs.items():
         pts = tent["pts"]
+        if estChiffresEtLettres: OJP.ajoutePoints(pts, user)
         if pts > ptsMax:
             gagnants = [user]
             ptsMax = pts
         elif ptsMax != 0 and pts == ptsMax:
             gagnants.append(user)
     motOpt, ptsMotOpt = objJeu.motMax()
-    #defMotOpt=larousse.get_definitions(motOpt)
-    defMotOpt="n'est plus disponible à cause du temps de recherche parfois un peu trop long"
     print(f"* MOT OPTIMAL: \033[38;5;220m\"{motOpt}\" ({ptsMotOpt}pts)\033[0m *")
 
     ##! supprimer resetJeu dans mpl
     # objJeu.resetJeu() # reinisialize le jeu. Si un joueur rejou, on les reajoutera au jeu
     
     dicoRoom["objJeu"] = None # on supprime l'objet jeu
-    del rooms[room] # on enleve le room de la liste des rooms
+    
+    if not estChiffresEtLettres:
+        del rooms[room] # on enleve le room de la liste des rooms
+        jeuSuivant = ""
+    else:
+        jeuSuivant = "MPL" if (OJP.getNbJeuEnCours()-1) % 3 == 0 else "CompteEstBon"
 
     socketio.emit("gagnantsFinJeu", {"gagnants" : gagnants,
                                 "motOpt" : motOpt, "ptsMotOpt": ptsMotOpt,
-                                "toutesTentatives": tentativesJoueurs, "definition": defMotOpt},
+                                "toutesTentatives": tentativesJoueurs,
+                                "estChiffresEtLettres": estChiffresEtLettres,
+                                "jeuSuivant": jeuSuivant, "room": room},
                                 to=room)
 
 @socketio.on("motTentativeMPL")
@@ -737,7 +831,7 @@ def onVerifGrille(data):
     joueur = rooms[room]["objJeu"].getJoueurFromSockID(fl.request.sid)
     res=estGrilleValide(grille, fl.request.sid)
     if (res["estValide"]==True):
-        socketio.emit("victoire",f"La partie est terminé le gagnant est : {joueur.getNom()}",to = room)
+        socketio.emit("victoire",f"La partie est terminé ! Le gagnant est : {joueur.getNom()}",to = room)
     else : 
         flio.emit("grilleInvalide", res)
 
@@ -763,22 +857,34 @@ def onDemandeNombres():
 def onTentativeCEB(data):
     global rooms
     calculs = data["calculs"]
-    temps = data["temps"]
+    # temps = data["temps"]
     joueurId = fl.request.sid
-    OJ = rooms[getRoom(joueurId)]["objJeu"]
+    dicoRoom = rooms[getRoom(joueurId)]
+    OJ = dicoRoom["objJeu"]
     joueur = OJ.getJoueurFromSockID(joueurId)
-    if calculs == []:
-        OJ.setReponseJoueur(-1000, -1, joueur)
-        if OJ.toutesLesReponses():
-            resultats = OJ.calculerGagnants()
-            socketio.emit("resultatsCEB", resultats)
+    # if calculs == []:
+    #     OJ.setReponseJoueur(-1000, joueur)
+    #     if OJ.toutesLesReponses():
+    #         resultats = OJ.calculerGagnants()
+    #         socketio.emit("resultatsCEB", resultats)
     correcte, nombre = OJ.verificationTentativeComplete(calculs)
     if correcte:
         OJ.setReponseJoueur(nombre, joueur)
         flio.emit("evaluationTentative", {"accepte": True, "raison": "tout est bon!"})
         if OJ.toutesLesReponses():
             resultats = OJ.calculerGagnants()
-            socketio.emit("resultatsCEB", resultats)
+            if "objJeuPrincipale" in dicoRoom:
+                OJP = dicoRoom["objJeuPrincipale"]
+                estChiffresEtLettres = True
+                for joueur, score in resultats.items():
+                    resultats[joueur] = OJP.ajoutePoints(score, joueur)
+                dernierJeu = OJP.getNbJeuEnCours() == OJP.getJeuxTotales()
+            else:
+                estChiffresEtLettres = False
+                dernierJeu = False
+            dicoRoom["objJeu"] = None
+            socketio.emit("resultatsCEB", {"resultats": resultats, "estChiffresEtLettres": estChiffresEtLettres,
+                                            "dernierJeu": dernierJeu})
     else:
         if nombre == 1:
             flio.emit("evaluationTentative", {
@@ -802,6 +908,8 @@ def trouverRoomAvecSocketId(sid: str) -> str:
     roomTrouvee = ""
 
     for rid, dico in rooms.items():
+        if dico["objJeu"] == None:
+            continue
         if dico["objJeu"].getJoueurFromSockID(sid) != None:
             roomTrouvee = rid
     return roomTrouvee
@@ -831,7 +939,8 @@ def onSortie(sid):
         # vue qu'il n'y a plus de joueurs, on veut enlever la visibilite de cette room dans le hub
         flio.emit("updateRoomDispo", {"roomId": roomDeJoueur, "type":"unJoinable"}, broadcast = True)
         dicoRoom["objJeu"] = None
-        del rooms[roomDeJoueur] # on enleve le room de la liste des rooms
+        if not ("objJeuPrincipale" in dicoRoom):
+            del rooms[roomDeJoueur] # on enleve le room de la liste des rooms
         return None
     else:
         # quelqu'un a quitee mais le jeu n'est pas vide et continue quand meme. On met donc a jour que le compteur
@@ -892,19 +1001,11 @@ if __name__ == "__main__":
     parser.add_argument("-scrb", "--mode_scrabble", type=bool,
                         help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
                         action=argp.BooleanOptionalAction)
-    parser.add_argument("-cdict", "--custom_dictionary", type=str,
-                        metavar = "PATH",
-                        help="Change le dictionnaire pour MotPlusLong au fichier donnée",
-                        default="")
     args = parser.parse_args()
     # gDict["joueursMax"] = args.n_joueurs
     # gDict["tailleTirage"] = args.taille_tirage
     # gDict["modeScrabble"] = args.mode_scrabble
 
-    if args.custom_dictionary != "":
-        # list le fichier entier, met tout en upper, enleve les lignes vides (nouvelles lignes a la fin), separe par mot et met dans un ensemble
-        # apres cela, remplace notre dictionnaire dans la classe PlusLongMot
-        JeuLettre.dictionnaire = set(open(args.custom_dictionary, "r").read().strip("\n").upper().split("\n"))
 
 # pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
     # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html

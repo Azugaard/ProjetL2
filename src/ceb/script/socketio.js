@@ -9,7 +9,7 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
 } else {
     pseudo = uQS.get("pseudo");
 }
-let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") == "true" : false);
 let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 1); //! 2 normalement, change pour les tests
 let tempsLimite = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60)
 let room = (uQS.has("room") ? uQS.get("room") : "");
@@ -148,7 +148,7 @@ function defaireCoup(){
     }
 }
 function sousmettre() {
-    console.log(...calculs);
+    // console.log(...calculs);
     sio.emit("tentativeCEB", {"calculs": calculs, "temps": tempsRestant});
 }
 
@@ -207,13 +207,28 @@ sio.on("evaluationTentative", (data) => {
     }
 });
 
-sio.on("resultatsCEB", (scores) => {
-    let texte = "Bravo, voici les résultats !<br>";
+sio.on("resultatsCEB", (data) => {
+    scores = data["resultats"];
+    estChiffresEtLettres = data["estChiffresEtLettres"];
+    let texte;
+    if (estChiffresEtLettres)
+        texte = "Bravo, voici les resultats totale pour ce round de Chiffres Et Lettres:<br>";
+    else
+        texte = "Bravo, voici les résultats !<br>";
     for (let cle of Object.keys(scores))
         texte += `${cle}: ${scores[cle]}<br>`
     msg.innerHTML = texte;
     win.classList.add("w-[calc(20vw)]","min-h-[calc(20vh)]","flex","flex-col","justify-around",
-        "rounded","items-center", "p-2", "gap-1")
+        "rounded","items-center", "p-2", "gap-1");
+    if (estChiffresEtLettres && !data["dernierJeu"]) {
+        retourHub.innerHTML = "passer a MPL";
+        retourHub.removeEventListener("click", retour);
+        retourHub.addEventListener("click", () => {
+            window.location.assign(
+                `/MotPlusLong?pseudo=${pseudo}&newGame=false&room=${room}`
+            )
+        })
+    }
     win.showModal()
 });
 

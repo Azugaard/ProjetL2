@@ -9,10 +9,15 @@ if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour develop
 } else {
     pseudo = uQS.get("pseudo");
 }
-let newGame = (uQS.has("newGame") ? uQS.get("newGame") : false);
+let newGame = (uQS.has("newGame") ? uQS.get("newGame") == "true" : false);
 let tailleTirage = (uQS.has("tailleTirage") ? uQS.get("tailleTirage") : 10);
-let modeScrabble = (uQS.has("scrabble") ? uQS.get("scrabble") : false);
+let modeScrabble = (uQS.has("scrabble") ? uQS.get("scrabble") == "true" : false);
 let room = (uQS.has("room") ? uQS.get("room") : "");
+let ChiffresEtLettres = (uQS.has("ChiffresEtLettres") ? uQS.get("ChiffresEtLettres") == "true" : false);
+let joueursMax = (uQS.has("joueursMax") ? uQS.get("joueursMax") : 2);
+let tempsLimiteCEB = (uQS.has("tempsLimite") ? uQS.get("tempsLimite") : 60);
+let rounds = (uQS.has("rounds") ? uQS.get("rounds") : 2);
+let jeuLang = (uQS.has("jeuLang") ? uQS.get("jeuLang") : "FR");
 
 let timeLeft; // variable qui stock la variable timer pour le display sur l'html 
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
@@ -80,7 +85,7 @@ function clickDemarre(){
     if(droit){
         document.getElementById("lancerPartie").style.visibility = "hidden";
         document.getElementById("displayNumJoueurs").style.visibility = "hidden";
-        document.getElementById("envoyermot").style.visibility = "visible";
+        // document.getElementById("envoyermot").style.visibility = "visible";
         document.getElementById("retourHub").style.visibility = "hidden";
         droit=false;
         sio.emit("demarrerPartie");
@@ -100,12 +105,14 @@ function jouer(){
 }
 
 sio.on("connected", () => {
-    document.getElementById("lancerPartie").style.visibility = "visible";
-    document.getElementById("displayNumJoueurs").style.visibility = "visible";
+    // document.getElementById("lancerPartie").style.visibility = "visible";
+    // document.getElementById("displayNumJoueurs").style.visibility = "visible";
+    typeJeu = ChiffresEtLettres ? "ChiffresEtLettres" : "MPL";
     sio.emit("inscriptionClient", {
-        "pseudo": pseudo, "typeJeu": "MPL",
-        "tailleTirage": tailleTirage, "modeScrabble": modeScrabble,
-        "newGame": newGame, "room": room
+        "pseudo": pseudo, "typeJeu": typeJeu,
+        "tailleTirage": tailleTirage, "modeScrabble": modeScrabble, // jsp si il est emis en tant que string ou boolean
+        "newGame": newGame, "room": room, "joueursMax": joueursMax,
+        "rounds": rounds, "tempsLimite": tempsLimiteCEB, "jeuLang": jeuLang
     });
 });
 
@@ -116,15 +123,17 @@ sio.on("scrabble", (valeurs) => {
 
 //* une nouvelle partie est creer pour le joueur
 sio.on("echecInscription", (rep) => {
-    window.location.assign(`/OptiMot?echecMsg=${rep["raison"]}&pseudo=${pseudo}&newGame=true&tailleTirage=10&scrabble=false`);
+    window.location.assign(`/MotPlusLong?echecMsg=${rep["raison"]}&pseudo=${pseudo}&newGame=true&tailleTirage=10&scrabble=false`);
 });
 
 
 sio.on("waitingRoomMain",() => {
     droit=true;
     console.log(droit);
-    document.getElementById("lancerPartie").style.visibility = "visible";
-    document.getElementById("displayNumJoueurs").style.visibility = "visible";
+    lancerPartie.classList.remove("invisible");
+    displayNumJoueurs.classList.remove("invisible")
+    // document.getElementById("lancerPartie").style.visibility = "visible";
+    // document.getElementById("displayNumJoueurs").style.visibility = "visible";
 });
 
 sio.on("updateNumJoueurs", (nJoueurs) => {
@@ -133,10 +142,10 @@ sio.on("updateNumJoueurs", (nJoueurs) => {
 })
 
 sio.on("waitingRoomAnnexe",() => {
-    document.getElementById("lancerPartie").style.visibility = "hidden";
-    document.getElementById("displayNumJoueurs").style.visibility = "hidden";
-    document.getElementById("envoyermot").style.visibility = "hidden";
-    document.getElementById("retourHub").style.visibility = "hidden";
+    // document.getElementById("lancerPartie").style.visibility = "hidden";
+    // document.getElementById("displayNumJoueurs").style.visibility = "hidden";
+    // document.getElementById("envoyermot").style.visibility = "hidden";
+    // document.getElementById("retourHub").style.visibility = "hidden";
 });
 
 sio.on("scrabble", (valeurs) => {
@@ -148,8 +157,11 @@ sio.on("scrabble", (valeurs) => {
 // et que nous les affichons sous forme de carte.
 sio.on("lettresTirage",data =>{
     // cacher la boutton rejouer et faire apparaitre le boutton envoyer une fois qu'on recoi les lettres
-    document.getElementById("envoyermot").style.visibility = "visible";
-    document.getElementById("retourHub").style.visibility = "hidden";
+    // document.getElementById("envoyermot").style.visibility = "visible";
+    // document.getElementById("retourHub").style.visibility = "hidden";
+    lancerPartie.classList.add("invisible");
+    displayNumJoueurs.classList.add("invisible")
+    envoyermot.classList.remove("invisible");
     let liste=[];
     let lettresMot = data["lettres"]; //LettreMot contiens sous forme de (liste/string<-)
     timeLeft = data["timer"];// Ici on initialise notre timer a la valeur donner par le serveur
@@ -238,13 +250,27 @@ sio.on("gagnantsFinJeu", (data) =>{
         gagnant.innerHTML = "Il n'y a aucun gagnants!"
     }
     opti.innerHTML = `Une réponse optimale a ${ptsMotOpt} points est écrite sur le plateau`;
-    //opti.innerHTML = ` la definition : ${def}`
+    if (data["estChiffresEtLettres"]){
+        retourHub.removeEventListener("click", retour);
+        if (data["jeuSuivant"] == "MPL") {
+            retourHub.innerHTML = "continue sur une autre partie de Mot Plus Long";
+            retourHub.addEventListener("click", () => {
+                window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=false&room=${data["room"]}`)
+            }); 
+        } else { // jeu suivant est CEB
+            retourHub.innerHTML = "continue sur une partie de Compte Est Bon";
+            retourHub.addEventListener("click", () => {
+                window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=false&room=${data["room"]}`)
+            });
+        }
+    }
+    
     retourHub.disabled = false;// Ici on rend le bouton rejouer cliquable puisque la partie est terminer.
     document.getElementById("retourHub").style.visibility = "visible";
 });
 
 sio.on("choisirTypeLettre", (data) => {
-    console.log("fairechoix")
+    // console.log("fairechoix")
     dialogChoix.showModal();
     choixString = "Les joueurs avant vous ont choisi " + data["voyelles"] + " voyelle(s) et "
     + data["consonnes"] + " consonne(s).<br>Veuillez choisir la prochaine lettre: ";
