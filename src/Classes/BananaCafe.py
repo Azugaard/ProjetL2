@@ -5,8 +5,8 @@ from Classes.Banana import *
 
 class BananaCafe(Banana):
 
-    def __init__(self, joueursMax: int = 8):
-        super().__init__("BananaCafe", BananaCafe.calculeTailleTirage(joueursMax), joueursMax)
+    def __init__(self, joueursMax: int = 8, langue: str = "FR"):
+        super().__init__("BananaCafe", BananaCafe.calculeTailleTirage(joueursMax), joueursMax, langue)
 
     @staticmethod
     def calculeTailleTirage(nbJoueurs: int) -> int:
@@ -14,7 +14,7 @@ class BananaCafe(Banana):
         La taille de tirage dans BananCafe est derivee du nombre de joueurs en jeu.
         Voila comment c'est calcule:
         - 2 <= nbJoueurs <= 4 -> 21
-        - 5 <= nbJoueurs ,= 6 -> 15
+        - 5 <= nbJoueurs <= 6 -> 15
         - 7 <= nbJoueurs <= 8 -> 11
 
         @param (int) nbJoueurs: le nombre de joueurs max qui seront dans le jeu

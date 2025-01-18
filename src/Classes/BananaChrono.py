@@ -5,8 +5,8 @@ from Classes.Banana import *
 
 class BananaChrono(Banana):
 
-    def __init__(self, tailleTirage: int, joueursMax: int = 8, tempsLimite: int = 30, test = False):
-        super().__init__("BananaChrono", tailleTirage, joueursMax, test)
+    def __init__(self, tailleTirage: int, joueursMax: int = 8, tempsLimite: int = 30, langue: str = "FR", test = False):
+        super().__init__("BananaChrono", tailleTirage, joueursMax, langue, test)
         self._tempsLimite = tempsLimite
         self._test = test
     

@@ -144,16 +144,31 @@ class Jeu(ABC):
 class JeuLettre(Jeu, ABC):
 
     # attributes statiques de Class
-    dictionnaire = set(open(os.path.join(os.path.dirname(__file__), "dictMots.txt"), "r").read().split("\n"))
+    dictionnaire = {}
+    for lang in ("FR", "EN"):
+        dictionnaire[lang] = set(open(os.path.join(os.path.dirname(__file__), f"dictMots{lang}.txt"), "r").read().split("\n")) 
+    
     lenMotMax = len(max(dictionnaire, key=lambda w: len(w))) #? I never use this?????
 
-    def __init__(self, nomDuJeu: str, joueursMax: int = 1):
+    def __init__(self, nomDuJeu: str, joueursMax: int = 1, langue = "FR"):
         super().__init__(nomDuJeu, joueursMax)
+        self._langue = langue
+    
+    def getLangue(self) -> str:
+        """Renvoi la language courant du dictionnaire de jeu"""
+        return self._langue
+    
+    def setLangue(self, langue: str):
+        """Met a jour la langue du dictionnaire de jeu"""
+        # on le met a jour seulement si la langue existe
+        if langue in JeuLettre.dictionnaire:
+            self._langue = langue
+            
     
     def estValide(self, mot: str) -> bool:
         """Renvoi si un mot donnee est present dans JeuLettre.dictionnaire"""
         #! tout les mots de JeuLettre.dictionnaire doivent etre en MAJUSCULE
-        return mot.upper() in JeuLettre.dictionnaire
+        return mot.upper() in JeuLettre.dictionnaire[self._langue]
 
 class PlusLongMot(JeuLettre):
 
@@ -161,8 +176,8 @@ class PlusLongMot(JeuLettre):
     ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
     POINTS_LETTRES = toFreq(ALPHABET) # associe une frequence a chaque lettre
 
-    def __init__(self, joueursMax: int = 2, lettresMax: int = 10, scrabble: bool = False):
-        super().__init__("MPL", joueursMax)
+    def __init__(self, joueursMax: int = 2, lettresMax: int = 10, scrabble: bool = False, langue: str = "FR"):
+        super().__init__("MPL", joueursMax, langue)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
         self._typesLettres = [] # liste des types de lettres a que les joueurs vont choisir (consonnes et voyelles)
@@ -243,7 +258,7 @@ class PlusLongMot(JeuLettre):
         """
         # Les lettres default sont les lettres de tirage de la classe
         lettres = self._lettres if lettresPermis is None else lettresPermis
-        wordList = JeuLettre.dictionnaire if wordList is None else wordList
+        wordList = JeuLettre.dictionnaire[self.getLangue()] if wordList is None else wordList
         baseFreqs = toFreq(lettres)
 
         motValMax = ("", 0)
@@ -278,7 +293,7 @@ class PlusLongMot(JeuLettre):
         
         freqLT = toFreq(self._lettres) # frequences des lettres tirages
         freqMTent = toFreq(mot) # frequences du mot tentative
-        return freqSousFreq(freqMTent, freqLT) and (mot in JeuLettre.dictionnaire)
+        return freqSousFreq(freqMTent, freqLT) and super().estValide(mot)
 
     def setLettresMax(self, limit: int):
         """Changer la longeur max d'un mot"""
@@ -319,8 +334,8 @@ class OptiMot(JeuLettre):
     LISTE_LETTRES = "BGHJKQWXYZ" + "CDFPV"*2 + "LMNORTU"*3 +  "S"*4 + "AI"*5 + "E"*9
     strLettresInterdits = ["DJFOQ", "AWHCL","SNZUD", "MCSEP", "TRGIX", "SCFDT", "GEYDS", "DBCOH"]
 
-    def __init__(self, joueursMax: int = 2, ptsMax: int = 50):
-        super().__init__("OptiMot", joueursMax)
+    def __init__(self, joueursMax: int = 2, ptsMax: int = 50, langue: str = "FR"):
+        super().__init__("OptiMot", joueursMax, langue)
         self._ptsMax = ptsMax
         # initialize la pioche avec tout les lettres avec les bonnes frequences
         self._pioche: list[Carte] = [CarteLettre(l) for l in OptiMot.LISTE_LETTRES] ## liste de Cartes
@@ -682,7 +697,7 @@ if __name__ == "__main__":
     # import time
     LETTRES = "DOPNAEURIHQIAAS" # lettres pour ANAPHRODISIAQUE
     plm._lettres = LETTRES
-    JDIC = JeuLettre.dictionnaire # dictionnaire de tout les mots valides
+    JDIC = JeuLettre.dictionnaire["FR"] # dictionnaire de tout les mots valides
     
     #* note: pour les testes de estValide() avec un check dans JDIC, je sais que cette
     #*       check JDIC est aussi present dans estValide() mais je le reteste ici pour

@@ -184,6 +184,76 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, tailleTirage: int = 10, modeScrabbl
     flio.join_room(roomAct, joueur.getSocketId())
     return roomAct
 
+def nouveauJeu2(typeJeu: str, joueur: Joueur, params: dict[str, any]):
+    global rooms, roomCmpt
+
+    OJ = None # objet jeu
+    TT = 10 # taille tirage
+    JMAX = 2 # joueurs max
+    TLIMITE = 60 # temps limite
+    ROUNDS = 2 # pour chiffres et lettres
+    modeScrabble = params.get("modeScrabble") == "true"
+
+    # traitement des valeurs integer et defaults
+    if "tailleTirage" in params:
+        TT = int(params["tailleTirage"])
+        TT = TT if TT >= 5 else 10
+    if "joueursMax" in params:
+        JMAX = int(params["joueursMax"])
+        JMAX = JMAX if JMAX > 0 else 2
+    if "tempsLimite" in params:
+        TLIMITE = int(params["tempsLimite"])
+    if "rounds" in params: # pour chiffres et lettres
+        ROUNDS = int(params["rounds"])
+    
+    
+    #! present while implementation is under way
+    params["langue"] = "FR"
+    
+    # traitement de la creation de chaque type de jeu
+    roomInfo = {}
+    if typeJeu in ("MPL", "ChiffresEtLettres"):
+        roomInfo = {
+            "posJoueur": 0, "tailleTirage": TT,
+            "modeScrabble": modeScrabble, "leaderJeu": "",
+            "indices": {}
+        }
+
+    if typeJeu == "MPL":
+        OJ = PlusLongMot(JMAX, TT, modeScrabble, params["langue"])
+
+    elif typeJeu == "OptiMot":
+        OJ = OptiMot(JMAX, langue = params["langue"])
+
+    elif typeJeu == "BananaCafe":
+        OJ = BananaCafe(JMAX, langue = params["langue"])
+
+    elif typeJeu == "BananaSolitaire":
+        OJ = BananaSolitaire(TT, langue = params["langue"])
+
+    elif typeJeu == "BananaChrono":
+        OJ = BananaChrono(TT, JMAX, langue = params["langue"])
+
+    elif typeJeu == "CompteEstBon":
+        OJ = CompteEstBon(JMAX, TLIMITE)
+        roomInfo["tempsLimite"] = TLIMITE
+
+    elif typeJeu == "ChiffresEtLettres":
+        OJPrincipale = ChiffresEtLettres(JMAX, ROUNDS)
+        OJPrincipale.initialiseScoreJoueur(joueur.getNom())
+        roomInfo["objJeuPrincipale"] = OJPrincipale
+        roomInfo["joueursMax"] = JMAX
+        roomInfo["tempsLimite"] = TLIMITE
+
+    
+    roomInfo["objJeu"] = OJ
+    roomAct = f"room{roomCmpt}"
+    roomCmpt += 1
+
+    rooms[roomAct] = roomInfo
+    OJ.ajouteJoueur(joueur)
+    flio.join_room(roomAct)
+    return roomAct
 
 @socketio.on("inscriptionClient")
 def onInscriptionClient(data: dict):
@@ -229,7 +299,7 @@ def onInscriptionClient(data: dict):
         # pour ajouter un nouveau jeu au liste des jeux disponibles a ceux dans le hub
         if not ("objJeuPrincipale" in rooms[roomAct]
             and rooms[roomAct]["objJeuPrincipale"].getNbJeuEnCours() != 0):
-            flio.emit("updateRoomDispo", {"roomId": roomAct, "type":"nouveauJeu", "jeu": roomDetails}, broadcast = True)
+            flio.emit("updateRoomDispo", {"roomId": roomAct, "type": "nouveauJeu", "jeu": roomDetails}, broadcast = True)
     else:
         roomTrouvee = False
         if data["room"] in rooms:

@@ -109,7 +109,7 @@ sio.on("connected", () => {
     typeJeu = ChiffresEtLettres ? "ChiffresEtLettres" : "MPL";
     sio.emit("inscriptionClient", {
         "pseudo": pseudo, "typeJeu": typeJeu,
-        "tailleTirage": tailleTirage, "modeScrabble": modeScrabble,
+        "tailleTirage": tailleTirage, "modeScrabble": ((modeScrabble) ? "true" : "false"), // jsp si il est emis en tant que string ou boolean
         "newGame": newGame, "room": room, "joueursMax": joueursMax,
         "rounds": rounds, "tempsLimite": tempsLimiteCEB
     });
