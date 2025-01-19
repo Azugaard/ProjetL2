@@ -17,8 +17,11 @@ Sortable.create(document.getElementById("main"), {
     onStart: function(){
         document.getElementById('plateau').style.overflow = "hidden";
     },
-    onEnd: function(){
+    onEnd: function(evt){
         document.getElementById('plateau').style.overflow = "scroll";
+        if (evt.item.children.length == 1){
+            evt.item.children[0].style.visibility = "hidden"
+        }
     }
 });
 
@@ -156,16 +159,14 @@ function genererSortable(cellule, l, c) {
     },
     onEnd : function (evt){
         cellule.classList.add("Lettre");
-        if (evt.item.children.length == 1){
-            evt.item.children[0].style.visibility = "hidden"
-        }
         document.getElementById('plateau').style.overflow = "scroll";
-    },
-    onStart: function(evt){
-        cellule.classList.remove("Lettre");
         if (evt.item.children.length == 1){
             evt.item.children[0].style.visibility = "visible"
         }
+    },
+    onStart: function(evt){
+        cellule.classList.remove("Lettre");
+        
         document.getElementById('plateau').style.overflow = "hidden";
     },
     animation: 0,
@@ -217,7 +218,7 @@ function toTab(){
     let cMax = -100;
     for (ligne of document.getElementById("plateau").children){
         for (cases of ligne.children){
-            if (cases.classList.contains("Lettre")){
+            if (cases.children.length > 0){
                 let l;
                 let c;
                 for (attrClasse of cases.classList) {
@@ -250,7 +251,7 @@ function toTab(){
         for (let colonne = 0; colonne < nombreColonne; colonne++){
             let caselettre = document.getElementById(`l${ligne}-c${colonne}`);
             let lettre = "."
-            if (caselettre.children.length >= 1 && caselettre.classList.contains("Lettre")){
+            if (caselettre.children.length >= 1){
                 lettre = caselettre.firstChild.innerText;
             }
             lignetab.push(lettre)
