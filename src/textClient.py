@@ -167,6 +167,12 @@ def onLettresTirage(data):
         # seule maniere de mettre qqch dans infoQueue est de donner une tentative
         if infoQueue.empty():
             limit -= 0.5
+            if(limit==(TIME_LIMIT*(3/4))):
+                sio.emit("getIndice", 1)
+            if(limit==(TIME_LIMIT*(1/2))):
+                sio.emit("getIndice", 2)
+            if(limit==(TIME_LIMIT*(1/4))):
+                sio.emit("getIndice", 3)
             if limit%1 == 0:
                 # save cursor pos -> go to beginning of next line -> print text -> return to saved pos
                 print(f"\033[s\033[1EIl vous reste \033[38;5;196m{int(limit)}\033[0m seconds restant!\033[u", end="", flush=1)
@@ -187,6 +193,17 @@ def onLettresTirage(data):
     else:
         print(Colorate.Color(Colors.red,"Tentative non acceptee car le temps est ecoule."))
         sio.emit("motTentativeMPL", {"tentative" : "", "user" : username})
+
+@sio.on("affichageIndices")
+def onAffichageIndices(data):
+    numInd = data["numInd"]
+    indice = data["indice"]
+    if (numInd == 1):
+        print("Premier indice ! Voici le nombre de lettres du mot optimal à trouver : ${indice}")
+    elif (numInd == 2):
+        print("Deuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${indice}")
+    else :
+        print("Dernier indice ! Voici la première lettre du mot optimal à trouver : ${indice}")
 
 # evalution de la tentative d'un joeur
 @sio.on("resultatTentativeMPL")
