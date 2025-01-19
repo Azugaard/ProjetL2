@@ -13,14 +13,14 @@
 </head>
 
 <body class="h-screen flex flex-col items-center font-sans">
-    <header class="h-[12vh] w-screen relative flex flex-row justify-between">
+    <header class="h-[15vh] w-screen relative flex flex-row justify-center">
         <div></div>
-        <h1 id="titre" class="mb-4 font-extrabold  dark:text-white text-[calc(12vh*0.65)]">
+        <h1 id="titre" class="font-extrabold dark:text-white text-[calc(12vh*0.65)]">
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-500 to-blue-500">
                 Compte est bon
             </span>
         </h1>
-        <div id="divTimer" class="relative right-[calc(2vw)] top-[calc(2vh)] text-[calc(12vh*0.6)] font-extrabold">
+        <div id="divTimer" class="absolute right-[calc(2vw)] top-[calc(2vh)] text-[calc(12vh*0.6)] font-extrabold">
         </div>
     </header>
 
@@ -30,34 +30,35 @@
             Retour sur le hub </button>
     </dialog>
 
-    <main id="grille" class="h-[85vh] flex flex-col items-center w-screen overflow-y-auto">
+    <main id="grille" class="h-[85vh] flex flex-col items-center w-screen overflow-y-auto m-1">
         <div id="aObtenir" class="flex flex-row gap-2 items-center">Le nombre a trouve: </div>
-        <div id="board" class=" items-center max-h-[60vh] overflow-y-auto">
+        <div id="board" class=" items-center h-[calc(65vh)] overflow-y-auto">
             <div id="l0"
                 class="sortable-list plateau flex flex-row justify-center items-center border border-gray-300 rounded-lg">
             </div>
         </div>
 
-        
-        <div id="cartes" class="sortable-list absolute bottom-0 flex flex-row justify-center items-center border border-gray-300 rounded-lg">
-            <div id="buttons" class=" absolute bottom-[7vh] justify-center align-center">
+        <div id="conteneurDerniereLigne" class="flex flex-col items-center h-[calc(15vh)] w-full gap-1">
+            <div id="buttons" class="justify-center align-center">
                 <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="jouer" onclick="sousmettre()">
                     Soumettre tentative </button>
                 <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="piocher" onclick="reset()">
                     Reset plateau </button>
                 <button class="w-auto px-1 rounded bg-sky-400 text-white font-medium" id="piocher" onclick="defaireCoup()">
                     Defaire coup</button>
+            </div><br>
+            <div id="cartes" class="sortable-list flex flex-row justify-center items-center border border-gray-300 rounded-lg">
+                <div id="main" class="flex flex-row w-5/12 h-full bg-blue-300 rounded-lg DeEc overflow-x-auto">
+                </div>
+                <div id="operateurs" class="flex flex-row w-5/12 h-full bg-red-200 rounded-lg DeEc overflow-x-auto">
+                </div>
+                <div id="poubelle" class="flex flex-row w-2/12 h-full bg-gray-300 rounded-lg DeEc">
+                </div>
             </div>
-            <div id="main" class="flex flex-row w-5/12 h-full bg-blue-300 rounded-lg DeEc overflow-x-auto">
-            </div>
-            <div id="operateurs" class="flex flex-row w-5/12 h-full bg-red-200 rounded-lg DeEc overflow-x-auto">
-            </div>
-            <div id="poubelle" class="flex flex-row w-2/12 h-full bg-gray-300 rounded-lg DeEc"></div>
         </div>
         <!-- <div id="mots"
             class="h-[calc(85vh/4)] flex flex-row w-11/12 mb-10 gap-2 p-2 border border-gray-300 rounded-lg" style="visibility: hidden;">
             <div id="msg" class="flex-grow">
         </div> -->
-        </div>
     </main>
 </body>

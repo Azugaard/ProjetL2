@@ -90,8 +90,7 @@ let hButtonSideLG = vhPlat + "*0.075";
 
 let classesCartesTW =
     [`h-[calc(${hLigneSM})]`, `max-h-[125px]`, `w-[calc(${wCartesSM})]`,
-    `max-w-[100px]`, `lg:h-[calc(${hLigneLG})]`, `lg:w-[calc(${wCartesLG})]`, 
-    `text-[calc(${fontSM})]`, `lg:text-[calc(${fontLG})]`];
+    `max-w-[100px]`, `lg:h-[calc(${hLigneLG})]`, `lg:w-[calc(${wCartesLG})]`];
 
 let tailleLignes = 
     ["h-[calc("+ hLigneSM +")]", "max-h-[125px]", 
@@ -109,7 +108,7 @@ function templateCarte(v){
     let classes = 
         [`item`, `flex`, `items-center`, `justify-center`, `bg-gray-100`, `border`,
         `border-gray-300`, `rounded`,`cursor-grab`, `font-bold`].concat(classesCartesTW);
-    newElem.classList.add(...classes);
+    newElem.classList.add(...classes, `text-[calc((${fontSM})-5px*${String(v).length})]`);
     newElem.innerHTML = v;
     return newElem;
 }
@@ -126,6 +125,8 @@ for (let elem of document.getElementsByClassName("plateau")) {
 }
 
 cartes.classList.add(...tailleLignes, "w-11/12", "gap-1");
+// cartes.classList.remove("h-[calc(85vh*0.12)]","max-h-[125px]")
+// cartes.classList.add("h-[calc(85vh*0.12*(7/6))]", "max-h-[calc(125px*(7/6))]")
 
 buttons.classList.add(
     "h-[calc("+ hBouttonPlatSM +")]", "mb-[calc("+ hGapSM +")]",

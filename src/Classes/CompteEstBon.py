@@ -182,7 +182,7 @@ class CompteEstBon(Jeu):
                     if (differenceN1 < differenceA1 
                     or differenceN2 < differenceA2):
                         gagnants = [pseudo]
-                        meilleuresReponses = [resultats]
+                        meilleuresReponses = [resultat]
                     elif (differenceN1 == differenceA1
                     or differenceN2 == differenceA2):
                         gagnants.append(pseudo)
