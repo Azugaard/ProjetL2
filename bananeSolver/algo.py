@@ -35,36 +35,6 @@ def freqSousFreq(freq1: dict[str, int], freq2: dict[str, int]) -> bool:
     # et que sa frequence dans freq1 ne depase pas celle de freq2
     return all(c in freq2 and freq1[c] <= freq2[c] for c in freq1)
 
-def motMax(wordlist: set[str] = None, lettresPermis: list[str] = None, includesChar: str = "", minLen: int = 0) -> tuple[str,int]:
-    """
-    Dans un liste de mots, trouve le mot qui a la plus grande
-    valeur ET qui est construit avec max les memes occurrences
-    de lettres qui sont present dans la liste donnee `lettres`
-
-    @param (set[str]) wordlist: l'ensemble de mots parmis lequels on va chercher le maximum
-                                Par default c'est notre dictionnaire Jeu.dictionnaire
-    @param (list[str]) lettresPermis: de characteres contenant
-                                        les occurences de lettres dont chaque mot dans wordlist
-                                        n'a pas le droit de depasser
-    @returns (tuple[str,int]) le mot dans wordlist qui a la plus grand valeur, et son valeur
-    """
-    # Les lettres default sont les lettres de tirage de la classe
-    lettres = lettresPermis
-    baseFreqs = toFreq(lettres)
-
-    motValMax = ("", minLen)
-    # for each word in our word list
-    for word in wordlist:
-        # calculate the frequencies of all the letters of the word
-        wordFreqs = toFreq(word)
-        # Verifie que wordFreqs est "sous ensemble" de baseFreqs
-        if freqSousFreq(wordFreqs,baseFreqs):
-            # print(word, len(word) > motValMax[1] >= minLen, includesChar in word)
-            if len(word) > motValMax[1] >= minLen and includesChar in word: # if the current word is longer
-                motValMax = (word, len(word))
-    
-    return motValMax
-
 def addCol(grid: list[list[str]], left=False):
     
     for row in grid:
@@ -111,16 +81,18 @@ def placeWordFromPos(grid, allowedLetters, posList) -> bool:
     lettersInWord = []
 
     for r,c,char,d in posList:
-        # if char in allowedLetters or char == gird[r][c]:
+        # si la lettre n'est pas parmis les lettres dans notre main, et la case du grille est vide, on ne peut pas le poser
         if char not in allowedLetters and grid[r][c][0] == '.':
             return False
-        else:
+        else: # si c'est un lettre qu'on peut utiliser
+            # si la case du grille a deja un lettre
             if grid[r][c][0] != '.':
                 usableOnBoard.append(grid[r][c][0])
-            grid[r][c] = (char,d)
+            else: # sinon, place la lettre sur le grille
+                grid[r][c] = (char,d)
             lettersInWord.append(char)
-            # return True
 
+    # verifie qu'on n'a pas placee plus de lettre que nous avons le droit
     return freqSousFreq(toFreq(lettersInWord), toFreq(allowedLetters + usableOnBoard))
 
 def adjacentValid(wordlist: set[str], grid, pos, char, vertical: bool = False) -> bool:
@@ -172,19 +144,26 @@ def adjacentValid(wordlist: set[str], grid, pos, char, vertical: bool = False) -
 def allAdjacentValid(wordlist: set[str], grid, gridSize, posList) -> bool:
     """posList is the list of the same form as the one returned by calcGridPos"""
     gridR, gridC = gridSize
-    allValid = True
-    for r,c,char,d in posList:
+    r,c,char,direction = posList[0]
+    # on verifie deja que le mot qu'on pose ne fait pas un concatenation menant a un mot invalide
+    allValid = adjacentValid(wordlist, grid, (r,c), char, direction == 'v') #True
+    i = 0
+    while allValid and i < len(posList):
+        r,c,char,_ = posList[i]
+    # for r,c,char,_ in posList:
 
         hasAdjHorizontal = gridR > r >= 0 and ((gridC >= c > 0 and grid[r][c-1][0] != '.') or (gridC-1 > c >= 0 and grid[r][c+1][0] != '.'))
         
         hasAdjVertical = gridC > c >= 0 and ((gridR >= r > 0 and grid[r-1][c][0] != '.') or (gridR-1 > r >= 0 and grid[r+1][c][0] != '.'))
         
         # we have to do both if present no matter what. Just incase the algo tries to place something at the end of another word (concatinate two words)
-        if hasAdjHorizontal:# and d == 'v':
-            allValid = allValid and adjacentValid(wordlist, grid, (r,c), char, vertical=False)
+        if hasAdjHorizontal and direction == 'v':
+            allValid = adjacentValid(wordlist, grid, (r,c), char, vertical=False)
 
-        if hasAdjVertical:# and d == 'h':
-            allValid = allValid and adjacentValid(wordlist, grid, (r,c), char, vertical=True)
+        if hasAdjVertical and direction == 'h':
+            allValid = adjacentValid(wordlist, grid, (r,c), char, vertical=True)
+        
+        i += 1
 
     return allValid
 
@@ -249,7 +228,7 @@ def rectifyBounds(grid, gridSize: tuple[int,int], positions) -> tuple[tuple[int,
     r1,c1,_,d = positions[0]
     r2,c2,_,_ = positions[-1]
 
-    nro, nco = 0, 0
+    # nro, nco = 0, 0
 
     nGridR, nGridC = gridSize
 
@@ -259,43 +238,32 @@ def rectifyBounds(grid, gridSize: tuple[int,int], positions) -> tuple[tuple[int,
     leftCol = abs(c1) if c1 < 0 else 0
     rightCol = c2 - nGridC + 1 if c2 >= nGridC else 0
 
+    nGridC += rightCol + leftCol
+    nGridR += topRow + bottomRow
     # print(cleanGridScreen(grid))
     # print("GridSize:", gridSize)
     # print("Positions", positions)
 
     if d == 'v':
-        # print("startRow", topRow)
-        # print(r1, ro, nro)
         for _ in range(topRow):
             addRow(grid, top=True)
-            nro += 1
-            nGridR += 1
-        # print(r1, ro, nro, (nGridR, nGridC))
-        
-        # print("endRow", bottomRow)
-        # print(r2, ro, nro)
+            # nro += 1
+            # nGridR += 1
         for _ in range(bottomRow):
             addRow(grid)
-            nGridR += 1
-        # print(r2, ro, nro, (nGridR, nGridC))
+            # nGridR += 1
     else:
-        # print("startCol", leftCol)
-        # print(c1,co,nco)
         for _ in range(leftCol):
             addCol(grid, left=True)
-            nco += 1
-            nGridC += 1
-        # print(c1,co,nco, (nGridR, nGridC))
-        
-        # print("endCol", rightCol)
-        # print(c2,co,nco)
+            # nco += 1
+            # nGridC += 1
         for _ in range(rightCol):
             addCol(grid)
-            nGridC += 1
-        # print(c2,co,nco, (nGridR, nGridC))
+            # nGridC += 1
 
     # print(cleanGridScreen(grid))
-    return (nGridR, nGridC), (nro, nco)
+    # on change seulement le offset si on ajoute un ligne au debut, ou un colonne au debut
+    return (nGridR, nGridC), (topRow, leftCol)
 
 
 def iCharInWord(word: str, char:str) -> list[int]:
@@ -305,7 +273,7 @@ def iCharInWord(word: str, char:str) -> list[int]:
             lst.append(i)
     return lst
 
-def solver2Rec(
+def bananaSolverRec(
         wordlist: set[str],\
         offsets: tuple[int, int],\
         gridSize: tuple[int,int],\
@@ -335,10 +303,7 @@ def solver2Rec(
     else:
         result = []
         ro, co = offsets
-        if depth%2 == 0:
-            r, c = toTreat.pop()
-        else:
-            r, c = toTreat.pop(0)
+        r, c = toTreat.pop()
         posChar, d = grid[r+ro][c+co]
 
         # all words that contain the character at (r,c) + the characters that the word could intersect with from (r,c)
@@ -360,8 +325,7 @@ def solver2Rec(
                 if start < 0: start = 0
                 for i in range(start, end):
                     templetters.append(grid[i][c+co][0])
-            
-            if freqSousFreq(toFreq(word), toFreq(templetters)) and len(word) > 1 and posChar in word:
+            if len(word) > 1 and posChar in word and freqSousFreq(toFreq(word), toFreq(templetters)):
                 wordsAtPos.append(word)
 
         # wordsAtPos = list(filter(lambda x: freqSousFreq(toFreq(x), toFreq(letters+[posChar])) and len(x) > 1 and posChar in x, wordlist))
@@ -371,21 +335,16 @@ def solver2Rec(
         while not result and i < len(wordsAtPos):
             word: str = wordsAtPos[i]
             posInWord = word.index(posChar)
-            # posesInWord = iCharInWord(word, posChar)
-            # j = 0
-            # while not result and j < len(posesInWord):
-            # posInWord = posesInWord[j]
+
             # the "offset" or "character alignment" between the gridword and this word
             diffPos = (r+ro, c+co-posInWord) if d == 'v' else (r+ro-posInWord, c+co)
             newPositions = calcGridPos(word, diffPos, d == 'h')
-            # print(newPositions)
 
             # resize grid if needed
             copiedGrid = [line.copy() for line in grid]
-            # print("\n\n")
             newGridSize, offsetDiffs = rectifyBounds(copiedGrid, gridSize, newPositions)
-            # setting the new offsets
             nro, nco = offsetDiffs
+
             # we only need to apply the nro and nco because the previous offsets have already been applied at creation of these positions
             newPositions = [(rr+nro, cc+nco, char, direction) for rr, cc, char, direction in newPositions]
             alreadyOnGrid = []
@@ -414,25 +373,24 @@ def solver2Rec(
                 for nr, nc, nChar, _ in newPositions:
                     origPos = (nr-ro-nro, nc-co-nco) # remove the applied offsets from the positions, that way we can store the relative positions from offsets. Offsets are applied each call
                     if (nr,nc) not in alreadyOnGrid and origPos != (r,c):
-                        try:
+                        # try:
                             # copiedToTreat.insert(0, origPos) # while the grid is broken, this will cause issues
-                            copiedToTreat.append(origPos)
-                            copiedLetters.remove(nChar)
-                        except:
-                            print("Letters:", copiedLetters)
-                            print("Character a enlever:",nChar, (nr,nc))
-                            print("Liste d'ou l'enlever:", newPositions)
-                            sys.exit(1)
+                        copiedToTreat.append(origPos)
+                        copiedLetters.remove(nChar)
+                        # except:
+                        #     print("Letters:", copiedLetters)
+                        #     print("Character a enlever:",nChar, (nr,nc))
+                        #     print("Liste d'ou l'enlever:", newPositions)
+                        #     sys.exit(1)
 
                             
-                result = solver2Rec(wordlist, (ro+nro, co+nco), newGridSize, copiedGrid, copiedToTreat, copiedLetters, depth + 1)
-                    # j += 1
+                result = bananaSolverRec(wordlist, (ro+nro, co+nco), newGridSize, copiedGrid, copiedToTreat, copiedLetters, depth + 1)
             i += 1
 
         # if no words can be placed on the current position, try on the next position
         if not result and i == len(wordsAtPos):
 
-            result = solver2Rec(wordlist.copy(),
+            result = bananaSolverRec(wordlist.copy(),
                              offsets,
                              gridSize,
                              [line.copy() for line in grid],
@@ -452,24 +410,36 @@ def toNormalCharMat(grid: list[list[tuple[str,str]]]):
         for c in range(len(grid[0])):
             grid[r][c] = grid[r][c][0]
 
-def solver2(wordlist: set[str], letters: str):
-    lettersList = list(letters)
+def bananaSolver(wordlist, letters: str) -> list[list[str]]:
+    """
+    Fonction d'initiation du bananaSolver
+    
+    @param (iterable de str) wordlist: un objet iterable contennant tout les mots valides
+    @pram (str) lettres: string contennat tout les lettres que nous pouvons utiliser
 
-    usableWords = set(filter(lambda x: freqSousFreq(toFreq(x), toFreq(lettersList)), wordlist))
-    wordsToTreat = usableWords.copy()
-    # random.shuffle(wordsToTreat)
+    @returns le tableau resultant d'un bananagram utilisant tout les lettres donnees
+    """
+    lettersList = list(letters)
+    lettersFreq = toFreq(lettersList)
+    startingWords = [word for word in wordlist if freqSousFreq(toFreq(word), lettersFreq)]
+    # a copy here is not ideal. But the O(1) of the inclusion is pretty good so...
+    usableWords = set(startingWords)
+
     result = []
-    while not result and wordsToTreat:
-        word = wordsToTreat.pop()
+    i = 0
+    while not result and i < len(startingWords):
+        word = startingWords[i]
         # print(word)
         copiedLetters = lettersList.copy()
-        for c in word: copiedLetters.remove(c)
-        toTreat = [(0,i) for i in range(len(word))]
-        grid = [[(char, 'h') for char in word]]
+        toTreat = []
+        grid = [[]]
+        for i,char in enumerate(word):
+            copiedLetters.remove(char)
+            toTreat.append( (0, i) )
+            grid[0].append( (char, 'h') )
 
-        # we have to refilter since we have removed some letters from copiedLetters
-        # wordsFromLetters = set(filter(lambda x: freqSousFreq(toFreq(x), toFreq(copiedLetters)), wordlist))
-        result = solver2Rec(usableWords.copy(), (0,0), (len(grid), len(grid[0])), grid, toTreat, copiedLetters)
+        result = bananaSolverRec(usableWords, (0,0), (len(grid), len(grid[0])), grid, toTreat, copiedLetters)
+        i += 1
 
     toNormalCharMat(result)
     return result
@@ -489,31 +459,24 @@ if __name__ == "__main__":
     # print(cleanGridScreen(solver( wordlist, "ANYATATHINTOMBANYHOWBORTHEMELEWRAIDERGANY")))
 
     
-    cond = 3
+    cond = 2
     if cond == 0:
         test = set(("AXIOME", "INCOME", "COURSE", "MOUNTAIN"))#, "NORSE"))
-        print(cleanGridScreen(solver2(test, "AXIOMENOCOURSEONMTEAIN")))
+        print(cleanGridScreen(bananaSolver(test, "AXIOMENOCOURSEONMTEAIN")))
     elif cond == 1:
         justunionDict = set("JUST;UNION;THORN;NONE".split(';'))
         letters = list("JUSTNHIOORNONE")
-        print(cleanGridScreen(solver2(justunionDict, letters)))
+        print(cleanGridScreen(bananaSolver(justunionDict, letters)))
     elif cond == 2:
-        for _ in range(50):
-            mots = set("BANANE;NUIT;POULAIN;SOLUTION;NUL;NAISSANCE;BONJOUR".split(";"))
-            lettres = list("POBONJOURAULNAISSANCEATISOLUTIONNULE")
-            print(cleanGridScreen(solver2(mots, lettres)))
+        mots = set("BANANE;NUIT;POULAIN;SOLUTION;NUL;NAISSANCE;BONJOUR".split(";"))
+        lettres = list("POBONJOURAULNAISSANCEATISOLUTIONNULE")
+        print(cleanGridScreen(bananaSolver(mots, lettres)))
     elif cond == 3:
         
-        vraisDict = set(open("../src/Classes/dictMots.txt").read().split("\n"))
+        vraisDict = set(open("../src/Classes/dictMotsFR.txt").read().split("\n"))
         hand = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
         # hand = "BONJOURMONAMIVOUSETESICIANTICONSITUTIONNELEMENT"
-        print(cleanGridScreen(solver2(vraisDict, hand)))
-
-        # J U S T
-        #   N   H
-        #   I   O
-        #   O   R
-        #   N O N E
+        print(cleanGridScreen(bananaSolver(vraisDict, hand)))
     
     interGrid = [
         [("J", 'h'), ("U", 'h'), ("S", 'h'), ("T", 'h')],
@@ -526,10 +489,3 @@ if __name__ == "__main__":
     # print(cleanGridScreen(interGrid))
     none = [(4, 1, 'N', 'h'), (4, 2, 'O', 'h'), (4,3,'N','h'), (4,4,'E', 'H')]
     PASS = [(0, 2, 'S', 'v'), (-1, 2, 'S', 'v'), (-2, 2, 'A', 'v'), (-3, 2, 'P', 'v')][::-1]
-
-    # rectifyBounds(interGrid, gridSize, none)
-    # print(cleanGridScreen(interGrid))
-    # print(intersectValid(interGrid, none))
-    # placeWordFromPos(interGrid, none)
-    # print(cleanGridScreen(interGrid))
-    # print(allAdjacentValid(justunionDict, interGrid, gridSize, none))
