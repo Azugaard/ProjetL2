@@ -206,11 +206,11 @@ sio.on("affichageIndices", data =>{
     }
     else if (numInd == 2){
         // console.log(carac)
-        gagnant.innerHTML = `Deuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${indice}`;
+        gagnant.innerHTML = `Deuxième indice ! Voici la première lettre du mot optimal à trouver : ${indice}`;
     }
     else {
         // console.log(pl)
-        opti.innerHTML = `Dernier indice ! Voici la première lettre du mot optimal à trouver : ${indice}`;
+        opti.innerHTML = `Dernier indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${indice}`;
     }
 });
 
