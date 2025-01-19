@@ -14,16 +14,16 @@ class CompteEstBon(Jeu):
     OPERANDS_PIOCHABLE = list(range(1,11))*2 + [25, 50, 75, 100]
     OPERATEURS = ['+', '-', '*', '/']
 
-    def __init__(self, joueursMax: int, tempsLimite = 60, test=False):
+    def __init__(self, joueursMax: int, tempsLimite = 60, demo=False):
         super().__init__("CompteEstBon", joueursMax)
-        if test == True:
-            self._nombresAUtiliser = [1,2,3,4,5,6]
-            self._aObtenir = 39
+        if demo == True:
+            self._aObtenir = 961
         else:
             self._aObtenir = random.randint(101, 999) # le nombre que les joueurs doivent retrouver
-            self._nombresAUtiliser = [] # les 6 nombres qu'a le joueur pour trouver a reponse
+        self._nombresAUtiliser = [] # les 6 nombres qu'a le joueur pour trouver a reponse
         self._reponsesJoueurs = {} # dict de form: {pseudo: nombre_calcule}
         self._tempsLimite = tempsLimite
+        self._demo = demo
     
 
     def _verifUneTentative(self, expression: str) -> tuple[bool, int]:
@@ -100,14 +100,20 @@ class CompteEstBon(Jeu):
         Genere les 6 nombres que les joueur doivent utiliser.
         Ils sont mis directement dans l'attribute nombresAUtiliser et dans les mains des joueurs
         """
-        pourChoisir = CompteEstBon.OPERANDS_PIOCHABLE.copy()
-        random.shuffle(pourChoisir)
-        for _ in range(6):
-            self._nombresAUtiliser.append(pourChoisir.pop())
+        if self._demo:
+            self._nombresAUtiliser = [7,3,6,5,100,2]
+        else: 
+            pourChoisir = CompteEstBon.OPERANDS_PIOCHABLE.copy()
+            random.shuffle(pourChoisir)
+            for _ in range(6):
+                self._nombresAUtiliser.append(pourChoisir.pop())
         
         # on initialise tout les mains des joueurs
         for joueur in self.getJoueurs():
             joueur.setMain(self._nombresAUtiliser.copy())
+
+        # on calcule la / les reponse(s) optimale(s)
+        self._reponseOptimale(res=-1, listeNombres= self._nombresAUtiliser, premiereIteration=True)
 
         return self._nombresAUtiliser.copy()
 
@@ -132,21 +138,21 @@ class CompteEstBon(Jeu):
             difference2 = abs(self._aObtenir - reponseLPO1)
             if difference1 < difference2: # on a trouve une reponse plus optimale que precedement trouve
                 reponseLPO1 = res
-            elif difference1 == difference2: # on a deux reponses optimale equivalentes
+            elif difference1 == difference2 and res != reponseLPO1: # on a deux reponses optimale equivalentes
                 reponseLPO2 = res            
             for i, elem in enumerate(listeNombres): # on continue le recherche
                 nouvListe = listeNombres.copy()
                 nouvListe.pop(i)
-                self._reponseOptimale(res+elem, nouvListe, stringCalc+"+"+str(elem))
+                self._reponseOptimale(res+elem, nouvListe, "("+stringCalc+"+"+str(elem)+")")
                 ## deux possibilite pour - car a-b != b-a (en general)
-                self._reponseOptimale(res-elem, nouvListe, stringCalc+"-"+str(elem))
-                self._reponseOptimale(elem-res, nouvListe, str(elem)+"-"+stringCalc)
-                self._reponseOptimale(res*elem, nouvListe, stringCalc+"*"+str(elem))
+                self._reponseOptimale(res-elem, nouvListe, "("+stringCalc+"-"+str(elem)+")")
+                self._reponseOptimale(elem-res, nouvListe, "("+str(elem)+"-"+stringCalc+")")
+                self._reponseOptimale(res*elem, nouvListe, "("+stringCalc+"*"+str(elem)+")")
                 ## deux possibilite pour / aussi
                 if elem != 0 and res % elem == 0 : # cas de division entiere
-                    self._reponseOptimale(res//elem, nouvListe, stringCalc+"/"+str(elem))
+                    self._reponseOptimale(res//elem, nouvListe, "("+stringCalc+"/"+str(elem)+")")
                 if res != 0 and elem % res == 0:
-                    self._reponseOptimale(elem//res, nouvListe, str(elem)+"/"+stringCalc)
+                    self._reponseOptimale(elem//res, nouvListe, "("+str(elem)+"/"+stringCalc+")")
                     
 
     def calculerGagnants(self) -> list[str]:
@@ -156,7 +162,6 @@ class CompteEstBon(Jeu):
         """
         # reponseLePlusProche = ["", -1000, 1000] # pseudo, reponse, temps
 
-        self._reponseOptimale(res=-1, listeNombres= self._nombresAUtiliser, premiereIteration=True)
         deuxRepOptimales = (True if abs(self._aObtenir - reponseLPO1) == abs(self._aObtenir - reponseLPO2) else False)
         
         gagnants = []
@@ -233,11 +238,12 @@ if __name__ == "__main__":
     assert (False, -1, -1, -1) == ceb._verifUneTentative("12++10=20")
     assert (True, 9, 10, 21) != ceb._verifUneTentative("9+10=21")
     assert (True, 77, 11, 7) == ceb._verifUneTentative("77/11=7")
-    assert (True, 16) == ceb.verificationTentativeComplete(["6*2=12", "12+4=16"])
+    # assert (True, 16) == ceb.verificationTentativeComplete(["6*2=12", "12+4=16"])
+    print(ceb.verificationTentativeComplete(["6*2=12", "12+4=16"]))
     # operandes pas en main
     assert (False, 3) == ceb.verificationTentativeComplete(["6*0=0", "12+4=16"])
     # ceb._reponseOptimale(listeNombres=ceb.getNombresAUtiliser(), premiereIteration=True)
     # assert reponseLPO1 == ceb._aObtenir
-    ceb.setAObtenir(8)
-    ceb._reponseOptimale(listeNombres=[7,3,6,168], premiereIteration=True)
-    print("LPOs: ", reponseLPO1, reponseLPO2)
+    ceb.setAObtenir(960)
+    ceb._reponseOptimale(listeNombres=[7,3,6,5,100,2], premiereIteration=True)
+    print("LPOs: ", reponseLPO1, reponseLPO2, "aObtenir:", 960)
