@@ -2,6 +2,7 @@ let sio = io();
 
 let pseudo = ""
 let timermax;
+let reponse = false;
 // check le query string pour le pseudo qui a ete donné dans le hub
 let uQS = new URLSearchParams(window.location.search); // uQS = urlQueryString
 if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
@@ -214,6 +215,7 @@ sio.on("affichageIndices", data =>{
 });
 
 sio.on("resultatTentativeMPL", data =>{
+    reponse = true;
     clearTimeout(timeout);
     clearContainers();
     points.innerHTML = data.message;

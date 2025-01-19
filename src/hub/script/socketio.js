@@ -76,6 +76,9 @@ function fabriquerInput(dico) {
             let option = document.createElement("option");
             option.setAttribute("value", op["value"]);
             option.innerHTML = op["texte"];
+            if (op.value == "FR"){
+                option.selected = true;
+            }
             elem.appendChild(option)
         }
         label = document.createElement("label");
@@ -85,7 +88,7 @@ function fabriquerInput(dico) {
         elem = document.createElement("input");
         elem.setAttribute("type", dico["type"]);
         elem.setAttribute("id", dico["id"]);
-        // elem.setAttribute("required", "required");
+        elem.required = true;
         if (dico["type"] == "number") elem.setAttribute("min", dico["min"])
         label = document.createElement("label");
         label.setAttribute("for", dico["id"]);
@@ -212,6 +215,7 @@ function joindreJeu(jeu, roomId){
 }
 
 function inscrire(){
+    console.log("coucou");
     let type = jeux.value;
     
     if (inputPseudo.value.match(/^[a-zA-Z0-9]+$/) == null) {
@@ -259,9 +263,8 @@ function inscrire(){
             window.location.assign(`/Banana?pseudo=${pseudo}&type=Cafe&newGame=true&joueursMax=${JM}&jeuLang=${lang}`);
         }
     } 
-
 }
-
+document.getElementById("formulaireInscription").addEventListener("submit",inscrire);
 // pour s'assurer que MPL est l'option selection on load
 for (let kid of document.getElementById("jeux")) {
     kid.removeAttribute("selected");
