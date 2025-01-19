@@ -9,6 +9,8 @@ let tailleTirage = 10;
 let modeScrabble = false;
 let joueursMax = 2;
 let tempsLimite = 60;
+let rounds = 2;
+let lang = "FR"
 
 
 // pour un alert a afficher au echec d'inscription
@@ -50,6 +52,7 @@ const inputsJeux =
         {"id": "tailleTir", "type": "number", "min": 5, "label": "taille tirage: "},
         {"id": "scrabble", "type": "checkbox", "label": "mode scrabble? "},
         {"id": "jMax", "type": "number", "min": 1, "label": "nb joueurs: "},
+        {"id": "nbRounds", "type": "number", "min": 1, "label": "nb rounds: "},
         {"id": "tLimite", "type": "number", "min": 60, "label": "temps limite: "},
         {"id": "jeuLang", "type": "select", "label": "langue: ", 
             "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
@@ -82,6 +85,7 @@ function fabriquerInput(dico) {
         elem = document.createElement("input");
         elem.setAttribute("type", dico["type"]);
         elem.setAttribute("id", dico["id"]);
+        // elem.setAttribute("required", "required");
         if (dico["type"] == "number") elem.setAttribute("min", dico["min"])
         label = document.createElement("label");
         label.setAttribute("for", dico["id"]);
@@ -216,33 +220,43 @@ function inscrire(){
     }
     let pseudo = inputPseudo.value;
     
-    //* on peut pas factoriser tt et JM car les champs ne sont pas toujours presents dans le DOM
-    if (type == "MPL") {
-        let tt = tailleTir.value ? tailleTir.value : tailleTirage;
+    let tt;
+    let JM;
+    let tempsLim;
+    if (document.getElementById("tailleTir") != null) {
+        tt = tailleTir.value ? tailleTir.value : tailleTirage;
+    } 
+    if (document.getElementById("jMax") != null) {
+        JM = jMax.value ? jMax.value : joueursMax;
+    }
+    if (document.getElementById("tLimite") != null) {
+        tempsLim = tLimite.value ? tLimite.value : tempsLimite;
+    }
+    if (document.getElementById("scrabble") != null) {
         modeScrabble = scrabble.checked;
-        window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=true&tailleTirage=${tt}&scrabble=${modeScrabble}`);
+    }
+    if (document.getElementById("jeuLang") != null) {
+        lang = jeuLang.value;
+    }
+
+    if (type == "MPL") {
+        window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=true&tailleTirage=${tt}&scrabble=${modeScrabble}&jeuLang=${lang}`);
     } else if (type == "BananaChrono") {
-        let JM = jMax.value ? jMax.value : joueursMax;
-        let tt = tailleTir.value ? tailleTir.value : tailleTirage;
-        window.location.assign(`/Banana?pseudo=${pseudo}&type=Chrono&newGame=true&joueursMax=${JM}&tailleTirage${tt}`)
+        window.location.assign(`/Banana?pseudo=${pseudo}&type=Chrono&newGame=true&joueursMax=${JM}&tailleTirage${tt}&jeuLang=${lang}`)
     } else if (type == "BananaSolitaire") {
-        let tt = tailleTir.value ? tailleTir.value : tailleTirage;
-        window.location.assign(`/Banana?pseudo=${pseudo}&type=Solitaire&newGame=true&tailleTirage=${tt}`)
+        window.location.assign(`/Banana?pseudo=${pseudo}&type=Solitaire&newGame=true&tailleTirage=${tt}&jeuLang=${lang}`)
     } else if (type == "CompteEstBon") {
-        let JM = jMax.value ? jMax.value : joueursMax;
-        let tempsLim = tLimite.value ? tLimite.value : tempsLimite;
         window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=true&joueursMax=${JM}&tempsLimite=${tempsLim}`)
     } else if (type == "ChiffresEtLettres") {
-        let JM = jMax.value ? jMax.value : joueursMax;
-        window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=true&ChiffresEtLettres=true&joueursMax=${JM}`);
+        rounds = nbRounds.value;
+        window.location.assign(
+            `/MotPlusLong?pseudo=${pseudo}&newGame=true&ChiffresEtLettres=true&joueursMax=${JM}&tailleTirage=${tt}&modeScrabble=${modeScrabble}&tempsLimite=${tempsLim}&rounds=${rounds}&jeuLang=${lang}`
+        );
     } else { // OptiMot, BananaCafe
-        let JM = jMax.value ? jMax.value : joueursMax;
         if (type == "OptiMot"){
-            window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=true&joueursMax=${JM}`);
+            window.location.assign(`/OptiMot?pseudo=${pseudo}&newGame=true&joueursMax=${JM}&jeuLang=${lang}`);
         } else if (type == "BananaCafe") {
-            window.location.assign(`/Banana?pseudo=${pseudo}&type=Cafe&newGame=true&joueursMax=${JM}`);
-        } else { //CompteEstBon
-            window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=true`);
+            window.location.assign(`/Banana?pseudo=${pseudo}&type=Cafe&newGame=true&joueursMax=${JM}&jeuLang=${lang}`);
         }
     } 
 

@@ -37,7 +37,7 @@ let tailleTirage = (urlParams.has("tailleTirage") ? urlParams.get("tailleTirage"
 let joueursMax = (urlParams.has("joueursMax") ? urlParams.get("joueursMax") : 2)
 let newGame = (urlParams.has("newGame") ? urlParams.get("newGame") == "true" : true)
 let room = (urlParams.has("room") ? urlParams.get("room") : "");
-let jeuLang = (urlParams.has("jeuLang") ? uQS.get("jeuLang") : "FR");
+let jeuLang = (urlParams.has("jeuLang") ? urlParams.get("jeuLang") : "FR");
 
 
 //////* definitons partie responsive provenant de OPM ici juste pour pouvoir tester
@@ -47,7 +47,7 @@ let vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight
 // partie plateau
 let vhPlat = "85vh";
 
-let hLigneSM = vhPlat + "*0.10";
+let hLigneSM = vhPlat + "*0.14";
 let wCartesSM = hLigneSM + "*(9/14)";  
 let hBouttonPlatSM = vhPlat + "*0.06";
 let hGapSM = vhPlat + "*0.01";
@@ -68,12 +68,12 @@ let hMainSM = hLigneSM;
 //let hButtonSideLG = vhPlat + "*0.075";
 
 let classesCartesTW =
-    `h-[calc(${hLigneSM})] max-h-[125px] w-[calc(${wCartesSM})] max-w-[100px]` +
+    `h-[calc(${wCartesSM})] max-h-[100px] w-[calc(${wCartesSM})] max-w-[100px]` +
     ` text-[calc(${fontSM})]`;
 
 
 let tailleLignes = 
-    ["h-[calc("+ hLigneSM +")]", "max-h-[125px]", 
+    ["h-[calc("+ wCartesSM +")]", "max-h-[125px]", 
     "mb-[calc("+ hGapSM +")]"];
     /* the cat jumped over the fish in the white snow */
 

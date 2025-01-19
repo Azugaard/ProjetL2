@@ -161,7 +161,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
     
     
     #! present while implementation is under way
-    params["jeuLang"] = "EN"
+    # params["jeuLang"] = "EN"
     
     # traitement de la creation de chaque type de jeu
     roomInfo = {}
@@ -175,6 +175,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
 
     if typeJeu == "MPL":
         OJ = PlusLongMot(JMAX, TT, modeScrabble, params["jeuLang"])
+        print("MPL lang:", params["jeuLang"] )
 
     elif typeJeu == "OptiMot":
         OJ = OptiMot(JMAX, langue = params["jeuLang"])
@@ -200,6 +201,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         roomInfo["joueursMax"] = JMAX
         roomInfo["tempsLimite"] = TLIMITE
         roomInfo["langue"] = params["jeuLang"]
+        print("language: ", params["jeuLang"])
 
     if params["room"] == "":
         roomInfo["objJeu"] = OJ
@@ -257,7 +259,7 @@ def onInscriptionClient(data: dict):
                     # on cree le nouvel jeu
                     roomAct = nouveauJeu(typeJeu, nouvJoueur, {"modeScrabble":dicoRoom["modeScrabble"],
                                         "tailleTirage":dicoRoom["tailleTirage"], "tempsLimite":dicoRoom["tempsLimite"],
-                                        "joueursMax":dicoRoom["joueursMax"], "room":data["room"]})
+                                        "joueursMax":dicoRoom["joueursMax"], "room":data["room"], "jeuLang":dicoRoom["langue"]})
                 else: # autres joueurs
                     OJ = dicoRoom["objJeu"]
                     roomAct = data["room"]

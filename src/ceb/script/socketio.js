@@ -25,7 +25,6 @@ let indexLigne = 0;
 let calculs = []; // liste de strings representant les calcules faits sur chaque ligne
 let tempsRestant = 10;
 let timeout;
-let derniereCarteGenerer = [];
 
 // verifie que la ligne courante est correcte.
 // si oui, calcule le resultat, fait une nouvelle 
@@ -82,7 +81,6 @@ function calculerLigne() {
     nouvelleCarte.classList.add(`calcule-${indexLigne}`)
     nouvelleCarte.id = `carteGenerer-${indexLigne}-main`
     main.appendChild(nouvelleCarte);
-    derniereCarteGenerer.push(indexLigne);
 
     let nouvelleCarte2 = nouvelleCarte.cloneNode(true);
     nouvelleCarte2.id = `carteGenerer-${indexLigne}-plateau`
@@ -97,7 +95,7 @@ function calculerLigne() {
     nouvelleLigne.setAttribute("id", `l${indexLigne}`);
     nouvelleLigne.classList.add(
         "sortable-list","plateau","flex","flex-row","justify-center",
-        "items-center","border","border-gray-300","rounded-lg",
+        "items-center","border","border-gray-300","rounded-lg", "min-w-[calc(4*"+ wCartesSM +")]",
         ...tailleLignes);
 
     lignesSortable.push(
@@ -121,16 +119,24 @@ function calculerLigne() {
 }
 
 function defaireCoup(){
-    if (derniereCarteGenerer.length >= 1){
+    if (indexLigne >= 1){
         document.getElementById(`carteGenerer-${indexLigne-1}-main`).remove();
         document.getElementById(`carteGenerer-${indexLigne-1}-plateau`).remove();
-        derniereCarteGenerer.pop();
-        document.getElementById(`l${indexLigne}`).remove();
+        let derniereLigne = document.getElementById(`l${indexLigne}`)
+        // on evite d'enlever des cartes chiffres si elles etaitent sur la derniere ligne
+        while (derniereLigne.children.length > 0) {
+            if (derniereLigne.lastChild.innerText.match(/^\d+$/) != null) {
+                main.append(derniereLigne.lastChild)
+            } else {
+                derniereLigne.lastChild.remove()
+            }
+        }
+        derniereLigne.remove();
+        lignesSortable.pop()
         indexLigne--;
         const ligne = `l${indexLigne}`;
-        console.log()
-        document.getElementById(`l${indexLigne}`).removeChild(document.getElementById(ligne).lastChild);
-        let nouvelleLigneCourante = document.getElementById(`l${indexLigne}`);
+        let nouvelleLigneCourante = document.getElementById(ligne);
+        nouvelleLigneCourante.removeChild(nouvelleLigneCourante.lastChild);
         const cartesARemmettre = [nouvelleLigneCourante.lastChild.innerText, nouvelleLigneCourante.firstChild.innerText];
         console.log(cartesARemmettre);
         for (carte of cartesARemmettre){
