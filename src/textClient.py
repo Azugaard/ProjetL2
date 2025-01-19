@@ -46,14 +46,20 @@ def onConnected(roomsDisponibles):
     modeScrabble = False
     tailleTirage = 5
     room = ""
+    langues = ("EN", "FR")
+    jeuLang = ""
 
     flush_input()
     while len(username) == 0:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
+    
+    while jeuLang not in langues:
+        jeuLang = input("Choisisez la langue desiree parmis ({}): ".format(",".join(langues))).upper()
 
-    existeRoomMPL = [(roomId,roomInfo) for roomId,roomInfo in roomsDisponibles.items() if roomInfo["nomDuJeu"] == "MPL"]
+    # on filtre les jeux disponibles en MPL et en la langue choisit
+    existeRoomMPL = [(roomId,roomInfo["jeuLang"]) for roomId,roomInfo in roomsDisponibles.items() if roomInfo["nomDuJeu"] == "MPL" and roomInfo["jeuLang"] == jeuLang]
     if not existeRoomMPL:
-        print("Pas de parties a joindre. Votre inscription creera une nouvelle partie.")
+        print("Pas de parties a joindre dans la langue que vous voulais. Votre inscription creera donc une nouvelle partie.")
         nouvelleJeu = True
     else:
         reponse = ""
@@ -75,15 +81,14 @@ def onConnected(roomsDisponibles):
 
         reponse = ""        
         while reponse not in ("n", "o"):
-            reponse = input("Joueur en mode Scrabble (o/n): ").lower()
-        if reponse == "o":
-            modeScrabble = True
+            reponse = input("Jouer en mode Scrabble (o/n): ").lower()
+        modeScrabble = reponse == 'o'
         
 
     sio.emit("inscriptionClient", {
         "pseudo": username, "typeJeu": "MPL", 
         "newGame": nouvelleJeu, "modeScrabble": modeScrabble,
-        "tailleTirage": tailleTirage, "jeuLang": "FR", #TODO permettre de le modifier
+        "tailleTirage": tailleTirage, "jeuLang": jeuLang,
         "room": room
         })
 

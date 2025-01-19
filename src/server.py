@@ -109,7 +109,8 @@ def getRoomsDispo() -> dict[str, dict]:
         if nomDuJeu == "MPL" and not roomInfo["objJeu"].getJeuEnCours() or not roomInfo["objJeu"].estPlein():
             roomsDisponibles[roomId] = {
                 "nomDuJeu": nomDuJeu, 
-                "numJoueurs": roomInfo["objJeu"].getNumJoueurs()
+                "numJoueurs": roomInfo["objJeu"].getNumJoueurs(),
+                "jeuLang": roomInfo["objJeu"].getLangue()
             }
             # seulement Mot Plus Long n'a pas de limite de joueurs
             if nomDuJeu != "MPL":
