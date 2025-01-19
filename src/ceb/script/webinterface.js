@@ -1,23 +1,3 @@
-
-let lignesSortable = []
-
-//let plateaux = document.querySelectorAll(`#board > .plateau`);
-lignesSortable.push(
-    Sortable.create(document.getElementById("l0"), {
-        group: {
-            name: "shared",
-            pull: true, // Allow dragging out of the plateau
-        },
-        animation: 0,
-        sort: true, // Enable sorting within each plateau
-        onAdd: function(ev) {
-            if (ev.item.innerHTML == "=") {
-                calculerLigne()
-            }
-        }
-    })
-);
-
 Sortable.create(document.getElementById("main"), {
     group: {
         name: "shared",
@@ -115,8 +95,6 @@ function templateCarte(v){
 
 
 //////* on load 
-
-lignesSortable[0].option("disabled", false)
 
 // on ajoute des classes TW pour responsivite
 

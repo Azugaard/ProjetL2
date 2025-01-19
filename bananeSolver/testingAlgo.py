@@ -1,5 +1,5 @@
-import random, time, sys
-from algo import bananaSolver, cleanGridScreen, toFreq, freqSousFreq
+import random, time
+from bananaSolver import bananaSolver, toFreq, freqSousFreq
 
 DICT = open("../src/Classes/dictMotsFR.txt").read().split("\n")
 TIRAGE_COMPLET = hand = list("JKQWXY" + "GHZ"*2 + "BFPV"*3 + "CDM"*4 + "L"*7 + "NORSTU"*9 + "I"*12 + "A"*14 + "E"*21)
@@ -21,19 +21,27 @@ def ffl(words, letters):
     lf = toFreq(letters)
     return [word for word in words if freqSousFreq(toFreq(word), lf)]
 
-# for i in range(reps):
-#     letters = random.sample(TIRAGE_COMPLET, length)
-#     start = time.time()
-#     res = bananaSolver(DICT, letters)
-#     end = time.time()
-#     exTime = end - start
-#     print(round(((i+1)/reps)*100, 2))
+def validGrid(wordlist, grid:list[list[str]]) -> bool:
+    vertical = ""
+    horizontal = ""
 
-#     if res:
-#         solved += 1
-#         allTimes.append(exTime)
-#         displayOutput(res)
-#         #print(cleanGridScreen(res))
+    # on out les lignes
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            horizontal += grid[r][c]
+        horizontal += "." # pour le cas ou une ligne termine par un lettre, puis le prochain commence par un lettre
+    
+    # on concaten tout les colonnes
+    for c in range(len(grid[0])):
+        for r in range(len(grid)):
+            vertical += grid[r][c]
+        vertical += "." 
+    
+    # tout les mots valides de notre grille ont forcement au moins 2 chracacteres
+    words = [word for word in (vertical+horizontal).split(".") if len(word) > 1]
+
+    # verifie que tout ces mots sont dans notre dictionnaire
+    return all(word in wordlist for word in words)
 
 def timedAlgo(wordlist: set[str], letters: list[str]):
     start = time.time()
@@ -44,14 +52,17 @@ def timedAlgo(wordlist: set[str], letters: list[str]):
 
 results = []
 REPS = 16
-HAND = 26
+HAND = 144
 letters = random.sample(TIRAGE_COMPLET, HAND)
 for i in range(REPS):
     random.shuffle(DICT)
     res = timedAlgo(DICT, letters)
     print(f"{i+1}/{REPS}")
     print(f"time: {round(res[0], 2)}")
-    if res[1]: displayOutput(res[1])
+
+    if res[1]: 
+        displayOutput(res[1])
+        print("Is Valid:", validGrid(DICT, res[1]))
     results.append(res)
 
 

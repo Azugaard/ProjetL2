@@ -212,20 +212,20 @@ def onAffichageIndices(data):
     numInd = data["numInd"]
     indice = data["indice"]
     if (numInd == 1):
-        print(f"\nPremier indice ! Voici le nombre de lettres du mot optimal à trouver : {indice}\n")
-        print("Veuillez entrer votre tentative: ", end="", flush=1)
+        print(f"\0337\033[2EPremier indice ! Voici le nombre de lettres du mot optimal à trouver : {indice}\0338", end="", flush=1)
+        # print("Veuillez entrer votre tentative: ", end="", flush=1)
     elif (numInd == 2):
-        print(f"\nDeuxième indice ! Voici la première lettre du mot optimal à trouver : {indice}\n")
-        print("Veuillez entrer votre tentative: ", end="", flush=1)
+        print(f"\0337\033[3EDeuxième indice ! Voici la première lettre du mot optimal à trouver : {indice}\0338", end="", flush=1)
+        # print("Veuillez entrer votre tentative: ", end="", flush=1)
     else :
-        print(f"\nDernier indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: {indice}\n")
-        print("Veuillez entrer votre tentative: ", end="", flush=1)
+        print(f"\0337\033[4EDernier indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: {indice}\0338", end="", flush=1)
+        # print("Veuillez entrer votre tentative: ", end="", flush=1)
 
 # evalution de la tentative d'un joeur
 @sio.on("resultatTentativeMPL")
 def onResultatTentativeMPL(data):
     message = data["message"]
-    print(message)
+    print("\033[6E"+message)
 
 @sio.on("gagnantsFinJeu")
 def onGagnantsFinjeu(data):

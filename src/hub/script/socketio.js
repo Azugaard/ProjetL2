@@ -24,42 +24,42 @@ inputPseudo.value = pseudo;
 const inputsJeux = 
 {"MPL": 
     [
-        {"id": "tailleTir", "type": "number", "min": 5, "label": "taille tirage: "},
+        {"id": "tailleTir", "type": "number", "min": 5, "value": 7,"label": "taille tirage: "},
         {"id": "scrabble", "type": "checkbox", "label": "mode scrabble? "},
         {"id": "jeuLang", "type": "select", "label": "langue: ", 
             "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
     ], 
 "BananaSolitaire":
     [
-        {"id": "tailleTir", "type": "number", "min": 10, "label": "taille tirage: "},
+        {"id": "tailleTir", "type": "number", "min": 10, "value": 10,"label": "taille tirage: "},
         {"id": "jeuLang", "type": "select", "label": "langue: ", 
             "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
     ],
 "BananaChrono": 
     [
-        {"id": "tailleTir", "type": "number", "min": 10, "label": "taille tirage: "},
-        {"id": "jMax", "type": "number", "min": 1, "label": "nb joueurs: "},
+        {"id": "tailleTir", "type": "number", "min": 10, "value": 10,"label": "taille tirage: "},
+        {"id": "jMax", "type": "number", "min": 1, "value": 1, "label": "nb joueurs: "},
         {"id": "jeuLang", "type": "select", "label": "langue: ", 
             "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
     ],
 "CompteEstBon":
     [
-        {"id": "jMax", "type": "number", "min": 1, "label": "nb joueurs: "},
-        {"id": "tLimite", "type": "number", "min": 60, "label": "temps limite: "},
+        {"id": "jMax", "type": "number", "min": 1, "value": 1, "label": "nb joueurs: "},
+        {"id": "tLimite", "type": "number", "min": 60, "value": 60, "label": "temps limite: "},
     ],
 "ChiffresEtLettres": 
     [
-        {"id": "tailleTir", "type": "number", "min": 5, "label": "taille tirage: "},
+        {"id": "tailleTir", "type": "number", "min": 5, "value": 7,"label": "taille tirage: "},
         {"id": "scrabble", "type": "checkbox", "label": "mode scrabble? "},
-        {"id": "jMax", "type": "number", "min": 1, "label": "nb joueurs: "},
-        {"id": "nbRounds", "type": "number", "min": 1, "label": "nb rounds: "},
-        {"id": "tLimite", "type": "number", "min": 60, "label": "temps limite: "},
+        {"id": "jMax", "type": "number", "min": 1, "value": 1, "label": "nb joueurs: "},
+        {"id": "nbRounds", "type": "number", "min": 1, "value": 1, "label": "nb rounds: "},
+        {"id": "tLimite", "type": "number", "min": 60, "value": 60, "label": "temps limite: "},
         {"id": "jeuLang", "type": "select", "label": "langue: ", 
             "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
     ],
 "default": // OptiMot, BananaCafe
     [
-        {"id": "jMax", "type": "number", "min": 1, "label": "nb joueurs: "},
+        {"id": "jMax", "type": "number", "min": 1, "value": 1, "label": "nb joueurs: "},
         {"id": "jeuLang", "type": "select", "label": "langue: ", 
             "options": [{"value": "FR", "texte": "Francais"}, {"value": "EN", "texte": "Anglais"}]}
     ]
@@ -97,8 +97,11 @@ function fabriquerInput(dico) {
         elem = document.createElement("input");
         elem.setAttribute("type", dico["type"]);
         elem.setAttribute("id", dico["id"]);
-        elem.required = true;
-        if (dico["type"] == "number") elem.setAttribute("min", dico["min"])
+        if (dico["type"] != "checkbox") {
+            elem.required = true;
+            elem.setAttribute("min", dico["min"])
+            elem.setAttribute("value", dico["value"])
+        }
         label = document.createElement("label");
         label.setAttribute("for", dico["id"]);
         label.innerHTML = dico["label"];    
@@ -135,7 +138,12 @@ function fabriqueRoomBox(roomId, roomData) {
     });
 
     // le string formate
-    let innerhtml = gameName + ": ";
+    let scrabble = "";
+    let langue = "";
+    if ("modeScrabble" in roomData && roomData["modeScrabble"]) scrabble = " scrabble";
+    if ("jeuLang" in roomData) langue = ` (${roomData["jeuLang"]})`;
+
+    let innerhtml = `${gameName}${scrabble}${langue}: `;
     innerhtml += `<span id="${roomId}PNum">${roomData["numJoueurs"]}</span>`;
     if (gameName != "MPL") 
         innerhtml += `/${roomData["numJoueursMax"]}`;
@@ -263,7 +271,7 @@ function inscrire(){
     } else if (type == "ChiffresEtLettres") {
         rounds = nbRounds.value;
         window.location.assign(
-            `/MotPlusLong?pseudo=${pseudo}&newGame=true&ChiffresEtLettres=true&joueursMax=${JM}&tailleTirage=${tt}&modeScrabble=${modeScrabble}&tempsLimite=${tempsLim}&rounds=${rounds}&jeuLang=${lang}`
+            `/MotPlusLong?pseudo=${pseudo}&newGame=true&ChiffresEtLettres=true&joueursMax=${JM}&tailleTirage=${tt}&scrabble=${modeScrabble}&tempsLimite=${tempsLim}&rounds=${rounds}&jeuLang=${lang}`
         );
     } else { // OptiMot, BananaCafe
         if (type == "OptiMot"){

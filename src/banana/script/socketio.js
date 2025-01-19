@@ -91,12 +91,12 @@ function templateCarte(valeur){
         newElem.innerHTML = valeur;
         let boutton = document.createElement("button");
         let classesBoutton = 
-            (`w-fit h-fit buttonJeter carte rounded bg-orange-400 text-white absolute font-medium ` +
-            `text-[calc(${hLigneSM + "*0.2"})]` + 
+            (`w-[calc(30%)] h-[calc(30%)] buttonJeter carte rounded bg-orange-400 text-white absolute font-bold ` +
+            `text-[calc(${hLigneSM + "*0.2"})] leading-none ` + 
             `right-[calc(100%*0.05)] top-[calc(100%*0.05)]`).split(" ");
         boutton.addEventListener("click", function (ev) { jeter(this); });
         boutton.classList.add(...classesBoutton);
-        boutton.innerHTML = "-";
+        boutton.innerHTML = "<div class='mt-[-3px]'>-</div>";
         newElem.appendChild(boutton);
         return newElem;
     } else {
@@ -184,7 +184,8 @@ function genererPlateau() {
         for (let colonne = 0; colonne < nombreColonne; colonne++) {
             const cellule = document.createElement("div");
             cellule.className = (`case l${ligne} c${colonne} l${ligne}-c${colonne} flex items-center justify-center bg-transparent border ` +
-            `border-gray-300 rounded ${classesCartesTW} cursor-default font-bold`);
+            `border-gray-300 rounded min-h-[calc(${wCartesSM}*1.1)] max-h-[100px] min-w-[calc(${wCartesSM}*1.1)] max-w-[100px] ` +
+            `text-[calc(${fontSM})] cursor-default font-bold`);
             cellule.id = `l${ligne}-c${colonne}`
             sortableDico[`l${ligne}-c${colonne}`] = genererSortable(cellule, ligne, colonne);
             Ligne.appendChild(cellule);
