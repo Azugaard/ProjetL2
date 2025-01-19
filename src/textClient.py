@@ -1,5 +1,5 @@
 import socketio
-import sys, os, time
+import sys, os, time, re
 import multiprocessing as mp
 from pystyle import Colors, Colorate
 
@@ -45,22 +45,33 @@ def onConnected(roomsDisponibles):
     nouvelleJeu = False
     modeScrabble = False
     tailleTirage = 5
+    room = ""
+    langues = ("EN", "FR")
+    jeuLang = ""
 
     flush_input()
-    while len(username) == 0:
+    while not username or re.match(r"^[a-zA-Z-0-9]+$", username) is None:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
+    
+    while jeuLang not in langues:
+        jeuLang = input("Choisisez la langue desiree parmis ({}): ".format(",".join(langues))).upper()
 
-    if "MPL" not in roomsDisponibles:
-        print("Pas de parties a joindre. Votre inscription creera une nouvelle partie.")
+    # on filtre les jeux disponibles en MPL et en la langue choisit
+    existeRoomMPL = [(roomId,roomInfo["jeuLang"]) for roomId,roomInfo in roomsDisponibles.items() if roomInfo["nomDuJeu"] == "MPL" and roomInfo["jeuLang"] == jeuLang]
+    if not existeRoomMPL:
+        print("Pas de parties a joindre dans la langue que vous voulais. Votre inscription creera donc une nouvelle partie.")
         nouvelleJeu = True
     else:
         reponse = ""
         while reponse not in ("n", "r"):
-            reponse = input("Il y a des parties que vous pouvez rejoindre.\nSouhaitez vous (r)ejoindre une partie ou cree une (n)ouvelle partie? (n/r) ")
+            reponse = input("Il y a des parties que vous pouvez rejoindre.\n(r)ejoindre partie ou cree une (n)ouvelle partie: ").lower()
         if reponse == "n": ## cas de "r" traiter automatiquement comme nouvelle jeu est initialise a False
             nouvelleJeu = True
+        else:
+            # on prend just le premier room libre pour l'instant
+            room = existeRoomMPL.pop()[0]
     
-    if nouvelleJeu == True:
+    if nouvelleJeu:
         reponse = ""
         while not reponse.isdigit():
             reponse = input("Veuillez entre la taille de tirage (minimum 5): ")
@@ -70,14 +81,16 @@ def onConnected(roomsDisponibles):
 
         reponse = ""        
         while reponse not in ("n", "o"):
-            reponse = input("Souhaitez vous jouer en mode scrabble? (o/n)")
-        if reponse == "o":
-            modeScrabble = True
+            reponse = input("Jouer en mode Scrabble (o/n): ").lower()
+        modeScrabble = reponse == 'o'
         
 
     sio.emit("inscriptionClient", {
-        "pseudo": username, "typeJeu": "MPL", "newGame": nouvelleJeu,
-        "modeScrabble": "true" if modeScrabble else "false", "tailleTirage": tailleTirage})
+        "pseudo": username, "typeJeu": "MPL", 
+        "newGame": nouvelleJeu, "modeScrabble": modeScrabble,
+        "tailleTirage": tailleTirage, "jeuLang": jeuLang,
+        "room": room
+        })
 
 @sio.on("waitingRoomMain") # ici sera le premier joueur qui pourra lancer la partie
 def onWaitingRoomMain():
@@ -157,7 +170,7 @@ def onLettresTirage(data):
     procInput = mp.Process(target = inputAvecTimeout ,args = (infoQueue,))
 
     print(f"Vous avez \033[38;5;196m{TIME_LIMIT}\033[0m secondes pour trouver une réponse.")
-    print("Veuillez entrer votre tentative: ", end="", flush=1)
+    print("\nVeuillez entrer votre tentative: ", end="", flush=1)
     flush_input()
     procInput.start() # on appele le processus    
 
@@ -169,7 +182,13 @@ def onLettresTirage(data):
             limit -= 0.5
             if limit%1 == 0:
                 # save cursor pos -> go to beginning of next line -> print text -> return to saved pos
-                print(f"\033[s\033[1EIl vous reste \033[38;5;196m{int(limit)}\033[0m seconds restant!\033[u", end="", flush=1)
+                print(f"\033[s\033[1EIl vous reste \033[38;5;196m{int(limit)}\033[0m secondes restantes!\033[u", end="", flush=1)
+                if(limit==(TIME_LIMIT*(3/4))):
+                    sio.emit("getIndice", 1)
+                if(limit==(TIME_LIMIT*(1/2))):
+                    sio.emit("getIndice", 2)
+                if(limit==(TIME_LIMIT*(1/4))):
+                    sio.emit("getIndice", 3)
         else:
             break
 
@@ -187,6 +206,20 @@ def onLettresTirage(data):
     else:
         print(Colorate.Color(Colors.red,"Tentative non acceptee car le temps est ecoule."))
         sio.emit("motTentativeMPL", {"tentative" : "", "user" : username})
+
+@sio.on("affichageIndices")
+def onAffichageIndices(data):
+    numInd = data["numInd"]
+    indice = data["indice"]
+    if (numInd == 1):
+        print(f"\nPremier indice ! Voici le nombre de lettres du mot optimal à trouver : {indice}\n")
+        print("Veuillez entrer votre tentative: ", end="", flush=1)
+    elif (numInd == 2):
+        print(f"\nDeuxième indice ! Voici la première lettre du mot optimal à trouver : {indice}\n")
+        print("Veuillez entrer votre tentative: ", end="", flush=1)
+    else :
+        print(f"\nDernier indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: {indice}\n")
+        print("Veuillez entrer votre tentative: ", end="", flush=1)
 
 # evalution de la tentative d'un joeur
 @sio.on("resultatTentativeMPL")

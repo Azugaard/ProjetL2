@@ -1,5 +1,6 @@
 import flask as fl
-import os, sys
+import os
+import argparse as argp
 from bs4 import BeautifulSoup
 import requests
 import flask_socketio as flio
@@ -99,7 +100,8 @@ def getRoomsDispo() -> dict[str, dict]:
             or "objJeuPrincipale" in roomInfo and not roomInfo["objJeuPrincipale"].getJeuEnCours()):
             roomsDisponibles[roomId] = {
                 "nomDuJeu": nomDuJeu, 
-                "numJoueurs": roomInfo["objJeu"].getNumJoueurs()
+                "numJoueurs": roomInfo["objJeu"].getNumJoueurs(),
+                "jeuLang": roomInfo["objJeu"].getLangue()
             }
             # seulement Mot Plus Long n'a pas de limite de joueurs
             if nomDuJeu != "MPL":
@@ -149,7 +151,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
     
     # traitement de la creation de chaque type de jeu
     roomInfo = {}
-    if typeJeu in ("MPL", "ChiffresEtLettres") and params["room"] == "":
+    if typeJeu in ("MPL", "ChiffresEtLettres") and not params["room"]:
         roomInfo = {
             "posJoueur": 0, "tailleTirage": TT,
             "modeScrabble": modeScrabble, "leaderJeu": "",
@@ -186,7 +188,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         roomInfo["langue"] = params["jeuLang"]
         roomInfo["timer"] = None
 
-    if params["room"] == "":
+    if not params["room"]:
         roomInfo["objJeu"] = OJ
         roomAct = f"room{roomCmpt}" # l'id du jeu
         roomCmpt += 1
@@ -430,7 +432,21 @@ def genereIndice(room):
     nature = nat.get_text(strip=True)
     cara=nat.find_parent("li").get_text(strip=True)
     caracteristique=cara.replace(nature, "").strip()
-    indices={"1" : longueur, "2" : caracteristique, "3" : premlettre}
+    definition=caracteristique.split()
+    if (definition[0]=="v." or definition[0]=="adj."):
+        if "d" in definition[-2]:
+            print("ici3")
+            caracteristique = " ".join(definition[:-2])
+        elif "d" in definition[-3]:
+            print("ici1")
+            caracteristique = " ".join(definition[:-3])
+    
+    print("nat: ", nat)
+    print("nature : ", nature)
+    print("cara : ", cara)
+    print("caracteristique : ", caracteristique)
+    print("definition : ", definition)
+    indices={"1" : longueur, "2" : premlettre, "3" : caracteristique}
     return indices
     
 @socketio.on("getIndice")
@@ -1024,6 +1040,27 @@ def onDisconnect():
 
 
 if __name__ == "__main__":
+
+    # Definition des arguments passable au lancement du serveur
+    parser = argp.ArgumentParser(
+                    prog="Serveur Project Programmation",
+                    description="Permet de commencer le serveur flask et servir des donnes aux clients web et textuel")
+
+    parser.add_argument("-nt", "--taille_tirage", type=int, 
+                        metavar="NUM",
+                        help="Definie combien de lettres vont etre disponibles aux joueurs",
+                        default=10)
+    parser.add_argument("-nj", "--n_joueurs", type=int,
+                        metavar="NUM",
+                        help="Nombre maximum de joueurs qui peuvent joindre le jeu",
+                        default=2)
+    parser.add_argument("-scrb", "--mode_scrabble", type=bool,
+                        help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
+                        action=argp.BooleanOptionalAction)
+    args = parser.parse_args()
+    # gDict["joueursMax"] = args.n_joueurs
+    # gDict["tailleTirage"] = args.taille_tirage
+    # gDict["modeScrabble"] = args.mode_scrabble
 
     # pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
     # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html

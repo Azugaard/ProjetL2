@@ -24,48 +24,49 @@
             Jeux Joinable:<br>
             <div id="boutonsJeux" class="flex flex-col justify-items-stretch overflow-y-auto h-3/4 w-44 bg-zinc-100 rounded"></div>
         </div>
+        <form action="javascript:void(0);" id="formulaireInscription">
+            <div id="inputForm" class="grid grid-cols-1 justify-items-center content-evently items-center ms-2 gap-1">
+                <div>
+                    <label for="inputPseudo">Pseudo: </label>
+                    <input type="text" id="inputPseudo"
+                    class="w-auto px-1 rounded bg-zinc-100 text-black border-black border-1 font-medium" required>
+                </div>
+                <br>
 
-        <div id="inputForm" class="grid grid-cols-1 justify-items-center content-evently items-center ms-2 gap-1">
-            <div>
-                <label for="inputPseudo">Pseudo: </label>
-                <input type="text" id="inputPseudo"
-                class="w-auto px-1 rounded bg-zinc-100 text-black border-black border-1 font-medium">
+                <label for="jeux">Veuillez choisir un jeu: </label>
+                <select id="jeux" class="rounded font-normal bg-zinc-100 text-black" onchange="afficherParametres(this)">
+                    <option value="MPL" id="choixMPL">Mot Plus Long</option>
+                    <option value="OptiMot" id="choixOPM">OptiMot</option>
+                    <option value="BananaCafe">Banana Cafe</option>
+                    <option value="BananaSolitaire">Banana Solitaire</option>
+                    <option value="BananaChrono">Chrono Banane</option>
+                    <option value="CompteEstBon">Compte Est Bon</option>
+                    <option value="ChiffresEtLettres">Des Chiffres et Des Lettres</option>
+                </select>
+                <div id="parametres" class="flex flex-col gap-1">
+                    <div>
+                        <label for="tailleTir">taille tirage: </label>
+                        <input type="number" id="tailleTir" min=5 class="text-black bg-zinc-100 font-normal rounded" value="5" required><br>
+                    </div>
+                    <div>
+                        <label for="scrabble">mode scrabble? </label>
+                        <input type="checkbox" id="scrabble" class="text-black bg-zinc-100 font-normal rounded">
+                    </div>
+                    <div>
+                        <label for="jeuLang">langue: </label>
+                        <select id="jeuLang" class="font-normal rounded bg-zinc-100 text-black">
+                            <option value="FR">Francais</option selected="selected">
+                            <option value="EN">Anglais</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button id="inscrire" onsubmit="inscrire()"
+                    class="w-auto px-1 rounded bg-white text-black font-medium bg-zinc-100">
+                    inscrire
+                </button> 
             </div>
-            <br>
-
-            <label for="jeux">Veuillez choisir un jeu: </label>
-            <select id="jeux" class="rounded font-normal bg-zinc-100 text-black" onchange="afficherParametres(this)">
-                <option value="MPL" id="choixMPL">Mot Plus Long</option>
-                <option value="OptiMot" id="choixOPM">OptiMot</option>
-                <option value="BananaCafe">Banana Cafe</option>
-                <option value="BananaSolitaire">Banana Solitaire</option>
-                <option value="BananaChrono">Chrono Banane</option>
-                <option value="CompteEstBon">Compte Est Bon</option>
-                <option value="ChiffresEtLettres">Des Chiffres et Des Lettres</option>
-            </select>
-            <div id="parametres" class="flex flex-col gap-1">
-                <div>
-                    <label for="tailleTir">taille tirage: </label>
-                    <input type="number" id="tailleTir" min=5 class="text-black bg-zinc-100 font-normal rounded" value="5" required><br>
-                </div>
-                <div>
-                    <label for="scrabble">mode scrabble? </label>
-                    <input type="checkbox" id="scrabble" class="text-black bg-zinc-100 font-normal rounded">
-                </div>
-                <div>
-                    <label for="jeuLang">langue: </label>
-                    <select id="jeuLang" class="font-normal rounded bg-zinc-100 text-black">
-                        <option value="FR">Francais</option>
-                        <option value="EN">Anglais</option>
-                    </select>
-                </div>
-            </div>
-            
-            <button id="inscrire" onclick="inscrire()"
-                class="w-auto px-1 rounded bg-white text-black font-medium bg-zinc-100">
-                inscrire
-            </button> 
-        </div>
+        </form>
     </div>
 </body>
 

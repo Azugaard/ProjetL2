@@ -175,7 +175,7 @@ function genererPlateau() {
         for (let colonne = 0; colonne < nombreColonne; colonne++) {
             const cellule = document.createElement("div");
             cellule.className = (`case l${ligne} c${colonne} l${ligne}-c${colonne} flex items-center justify-center bg-transparent border ` +
-            `border-gray-300 rounded ${classesCartesTW} cursor-grab font-bold`);
+            `border-gray-300 rounded ${classesCartesTW} cursor-default font-bold`);
             cellule.id = `l${ligne}-c${colonne}`
             sortableDico[`l${ligne}-c${colonne}`] = genererSortable(cellule, ligne, colonne);
             Ligne.appendChild(cellule);

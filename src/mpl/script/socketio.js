@@ -2,6 +2,7 @@ let sio = io();
 
 let pseudo = ""
 let timermax;
+let reponse = false;
 // check le query string pour le pseudo qui a ete donné dans le hub
 let uQS = new URLSearchParams(window.location.search); // uQS = urlQueryString
 if (!uQS.has("pseudo") || uQS.get("pseudo") == "") { // plus rapide pour developpeur de tester le site
@@ -201,15 +202,16 @@ sio.on("affichageIndices", data =>{
     }
     else if (numInd == 2){
         // console.log(carac)
-        gagnant.innerHTML = `Deuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${indice}`;
+        gagnant.innerHTML = `Deuxième indice ! Voici la première lettre du mot optimal à trouver : ${indice}`;
     }
     else {
         // console.log(pl)
-        opti.innerHTML = `Dernier indice ! Voici la première lettre du mot optimal à trouver : ${indice}`;
+        opti.innerHTML = `Dernier indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${indice}`;
     }
 });
 
 sio.on("resultatTentativeMPL", data =>{
+    reponse = true;
     clearTimeout(timeout);
     clearContainers();
     points.innerHTML = data.message;
