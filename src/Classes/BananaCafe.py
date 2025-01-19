@@ -5,8 +5,8 @@ from Classes.Banana import *
 
 class BananaCafe(Banana):
 
-    def __init__(self, joueursMax: int = 8, langue: str = "FR"):
-        super().__init__("BananaCafe", BananaCafe.calculeTailleTirage(joueursMax), joueursMax, langue)
+    def __init__(self, joueursMax: int = 8, langue: str = "FR" , demo = False):
+        super().__init__("BananaCafe", BananaCafe.calculeTailleTirage(joueursMax), joueursMax, langue, demo)
 
     @staticmethod
     def calculeTailleTirage(nbJoueurs: int) -> int:
