@@ -110,11 +110,14 @@ def getRoomsDispo() -> dict[str, dict]:
             roomsDisponibles[roomId] = {
                 "nomDuJeu": nomDuJeu, 
                 "numJoueurs": roomInfo["objJeu"].getNumJoueurs(),
-                "jeuLang": roomInfo["objJeu"].getLangue()
             }
+            if nomDuJeu != "CompteEstBon":
+                roomsDisponibles[roomId]["jeuLang"] = roomInfo["objJeu"].getLangue()
             # seulement Mot Plus Long n'a pas de limite de joueurs
             if nomDuJeu != "MPL":
                 roomsDisponibles[roomId]["numJoueursMax"] = roomInfo["objJeu"].getJoueursMax()
+            else:
+                roomsDisponibles[roomId]["modeScrabble"] = roomInfo["objJeu"].modeScrabble
     return roomsDisponibles
 
 @socketio.on("connect")
@@ -238,9 +241,14 @@ def onInscriptionClient(data: dict):
         }
         if "objJeuPrincipale" in rooms[roomAct]:
             roomDetails["nomDuJeu"] = "ChiffresEtLettres"
+        
+        if roomDetails["nomDuJeu"] != "CompteEstBon":
+            roomDetails["jeuLang"] = jeuCree.getLangue()
 
-        if not roomDetails["nomDuJeu"] == "MPL":
+        if roomDetails["nomDuJeu"] != "MPL":
             roomDetails["numJoueursMax"] = jeuCree.getJoueursMax()
+        else:
+            roomDetails["modeScrabble"] = jeuCree.modeScrabble
 
         # pour ajouter un nouveau jeu au liste des jeux disponibles a ceux dans le hub
         if not ("objJeuPrincipale" in rooms[roomAct]

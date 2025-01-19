@@ -126,7 +126,12 @@ function fabriqueRoomBox(roomId, roomData) {
     });
 
     // le string formate
-    let innerhtml = gameName + ": ";
+    let scrabble = "";
+    let langue = "";
+    if ("modeScrabble" in roomData && roomData["modeScrabble"]) scrabble = " scrabble";
+    if ("jeuLang" in roomData) langue = ` (${roomData["jeuLang"]})`;
+
+    let innerhtml = `${gameName}${scrabble}${langue}: `;
     innerhtml += `<span id="${roomId}PNum">${roomData["numJoueurs"]}</span>`;
     if (gameName != "MPL") 
         innerhtml += `/${roomData["numJoueursMax"]}`;
