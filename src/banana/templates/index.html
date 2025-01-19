@@ -13,7 +13,11 @@
 
 <body class="h-screen flex flex-col items-center font-sans">
     <dialog id="regles">
-        <button id="fermerRegles" onclick="function close(this) {this.parentNode.close()}"></button>
+        <div id="reglesTexte"></div>
+        <button id="fermerRegles"
+        class="w-auto px-1 rounded bg-sky-400 text-white font-medium justify-self-end">
+        j'ai compris !
+    </button>
     </dialog>
     <dialog id="win">
         <div id="msg"></div>

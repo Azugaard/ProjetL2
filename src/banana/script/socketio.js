@@ -424,16 +424,18 @@ sio.on("jeterCarte", (data) => {
 
 sio.on("envoieCartes", (data) => {
     deck = data["cartes"]
-    console.log(deck)
-    console.log("chui la ")
+    // console.log(deck)
+    // console.log("chui la ")
     genererMain()
-    alert(`             Règle du jeu:
-Vous devez construire une grille connexe utilisant tout les mots dans votre main 
-toute les lignes et colonne de cette grille doivent former des mots du dictionnaire
-                    Régle specifique:
-Banana Solitaire: Si vous êtes bloqué vous piocher des lettres
-Banana Cafe: Si vous êtes bloqué vous pouvez échanger une carte (bouton -) contre 3 nouvelles
-Banana Chrono et Banana Solitaire : Le premier joueur qui soumet une grille valide gagne`);
+    reglesTexte.innerHTML = `<b>Règles du jeu</b>:<br>
+Vous devez construire une grille connexe utilisant tout les mots dans votre main<br> 
+toute les lignes et colonne de cette grille doivent former des mots du dictionnaire<br>
+                    <b>Régles specifiques</b>:<br>
+<em>Banana Solitaire</em>: Si vous êtes bloqué vous piocher des lettres<br>
+<em>Banana Cafe</em>: Si vous êtes bloqué vous pouvez échanger une carte (bouton -) contre 3 nouvelles<br>
+<em>Banana Chrono</em> et <em>Banana Solitaire</em> : Le premier joueur qui soumet une grille valide gagne<br>`;
+    regles.classList.add("flex","flex-col","max-[40vw]", "h-fit", "text-pretty", "rounded", "p-2", "gap-2", "items-center");
+    regles.showModal();
 });
 
 sio.on("fonctionaliteIndisponible"), () => {
@@ -469,11 +471,8 @@ sio.on("grilleInvalide", (data) => {
     alert(raison)
 });
 
-
-
-//cartes.classList.add(...tailleLignes, "w-11/12", "gap-1");
-
-// buttons.classList.add(
-//     "h-[calc("+ hBouttonPlatSM +")]", "mb-[calc("+ hGapSM +")]",
-//     "lg:mb-[calc("+ hGapLG +")]"
-// )
+document.getElementById("fermerRegles").addEventListener("click", function () {
+    let dialog = this.parentNode;
+    dialog.classList = "";
+    dialog.close();
+})
