@@ -105,6 +105,7 @@ function calculerLigne() {
                 name: "shared",
                 pull: true, // Allow dragging out of the plateau
             },
+            direction: "horizontal",
             animation: 0,
             sort: true, // Enable sorting within each plateau
             onAdd: function(ev) {
@@ -133,7 +134,7 @@ function defaireCoup(){
             }
         }
         derniereLigne.remove();
-        lignesSortable.pop()
+        lignesSortable.pop();
         indexLigne--;
         const ligne = `l${indexLigne}`;
         let nouvelleLigneCourante = document.getElementById(ligne);
@@ -151,7 +152,35 @@ function defaireCoup(){
             console.log("apres effacement",document.getElementById(`l${indexLigne}`).children.length)
 
         }
-        lignesSortable[indexLigne].option("disabled", false);
+        // on enleve la derniere ligne et on la refait entierement, sinon elle mange des cartes
+        lignesSortable.pop();
+        nouvelleLigneCourante.remove();
+        let nouvelleLigne = document.createElement("div");
+        nouvelleLigne.setAttribute("id", `l${indexLigne}`);
+        nouvelleLigne.classList.add(
+            "sortable-list","plateau","flex","flex-row","justify-center",
+            "items-center","border","border-gray-300","rounded-lg", "min-w-[calc(4*"+ wCartesSM +")]",
+            ...tailleLignes);
+
+        lignesSortable.push(
+            Sortable.create(nouvelleLigne, {
+                group: {
+                    name: "shared",
+                    pull: true, // Allow dragging out of the plateau
+                },
+                direction: "horizontal",
+                animation: 0,
+                sort: true, // Enable sorting within each plateau
+                onAdd: function(ev) {
+                    if (ev.item.innerHTML == "=") {
+                        calculerLigne()
+                    }
+                }
+            })
+        );
+
+        board.appendChild(nouvelleLigne)
+        // lignesSortable[indexLigne].option("disabled", false);
     }
 }
 function sousmettre() {

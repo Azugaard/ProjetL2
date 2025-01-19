@@ -8,6 +8,7 @@ lignesSortable.push(
             name: "shared",
             pull: true, // Allow dragging out of the plateau
         },
+        direction: "horizontal",
         animation: 0,
         sort: true, // Enable sorting within each plateau
         onAdd: function(ev) {
