@@ -14,16 +14,16 @@ class CompteEstBon(Jeu):
     OPERANDS_PIOCHABLE = list(range(1,11))*2 + [25, 50, 75, 100]
     OPERATEURS = ['+', '-', '*', '/']
 
-    def __init__(self, joueursMax: int, tempsLimite = 60, test=False):
+    def __init__(self, joueursMax: int, tempsLimite = 60, demo=False):
         super().__init__("CompteEstBon", joueursMax)
-        if test == True:
+        if demo == True:
             self._aObtenir = 961
         else:
             self._aObtenir = random.randint(101, 999) # le nombre que les joueurs doivent retrouver
         self._nombresAUtiliser = [] # les 6 nombres qu'a le joueur pour trouver a reponse
         self._reponsesJoueurs = {} # dict de form: {pseudo: nombre_calcule}
         self._tempsLimite = tempsLimite
-        self._test = test
+        self._demo = demo
     
 
     def _verifUneTentative(self, expression: str) -> tuple[bool, int]:
@@ -100,7 +100,7 @@ class CompteEstBon(Jeu):
         Genere les 6 nombres que les joueur doivent utiliser.
         Ils sont mis directement dans l'attribute nombresAUtiliser et dans les mains des joueurs
         """
-        if self._test:
+        if self._demo:
             self._nombresAUtiliser = [7,3,6,5,100,2]
         else: 
             pourChoisir = CompteEstBon.OPERANDS_PIOCHABLE.copy()

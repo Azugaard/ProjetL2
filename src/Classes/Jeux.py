@@ -176,13 +176,14 @@ class PlusLongMot(JeuLettre):
     ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
     POINTS_LETTRES = toFreq(ALPHABET) # associe une frequence a chaque lettre
 
-    def __init__(self, joueursMax: int = 2, lettresMax: int = 10, scrabble: bool = False, langue: str = "FR"):
+    def __init__(self, joueursMax: int = 2, lettresMax: int = 10, scrabble: bool = False, langue: str = "FR", demo: bool = False):
         super().__init__("MPL", joueursMax, langue)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
         self._typesLettres = [] # liste des types de lettres a que les joueurs vont choisir (consonnes et voyelles)
         self._numLettresMax = lettresMax
         self.modeScrabble = scrabble #! is public
+        self._demo = demo
 
     def ajouteTentativeJoueur(self, pseudo: str, tentative: str):
         """Ajout `tentative` pour le joueur `pseudo`"""
@@ -233,12 +234,15 @@ class PlusLongMot(JeuLettre):
 
     def genererLettres(self):
         """Genere les lettres de tirage pour la partie des joueurs"""
-        lettres=""
-        # il faut 2 voyelles minimum d'apres nouveaux specifications
-        lettres += self.piocheLettre("v")
-        lettres += self.piocheLettre("v")
-        for i in range(len(self._typesLettres)):
-            lettres += self.piocheLettre(self._typesLettres[i])
+        if self._demo:
+            lettres="CHOANT"
+        else:
+            lettres=""
+            # il faut 2 voyelles minimum d'apres nouveaux specifications
+            lettres += self.piocheLettre("v")
+            lettres += self.piocheLettre("v")
+            for i in range(len(self._typesLettres)):
+                lettres += self.piocheLettre(self._typesLettres[i])
         
         self._lettres = lettres
 

@@ -14,7 +14,6 @@ global rooms, timerMPL, roomCmpt, demo
 rooms = {} ## forme: roomId (room\d) : dict
 timerMPL = 40
 roomCmpt = 0
-demo = False
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 
@@ -161,7 +160,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         }
 
     if typeJeu == "MPL":
-        OJ = PlusLongMot(JMAX, TT, modeScrabble, params["jeuLang"])
+        OJ = PlusLongMot(JMAX, TT, modeScrabble, params["jeuLang"], demo=DEMO)
         # print("MPL lang:", params["jeuLang"] )
 
     elif typeJeu == "OptiMot":
@@ -177,13 +176,13 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         OJ = BananaChrono(TT, JMAX, langue = params["jeuLang"], demo = DEMO)
 
     elif typeJeu == "CompteEstBon":
-        OJ = CompteEstBon(JMAX, TLIMITE, test=demo)
+        OJ = CompteEstBon(JMAX, TLIMITE, demo = DEMO)
         roomInfo["tempsLimite"] = TLIMITE
 
     elif typeJeu == "ChiffresEtLettres":
         OJPrincipale = ChiffresEtLettres(JMAX, ROUNDS)
         OJPrincipale.initialiseScoreJoueur(joueur.getNom())
-        OJ = PlusLongMot(JMAX, TT, modeScrabble)
+        OJ = PlusLongMot(JMAX, TT, modeScrabble, demo=DEMO)
         roomInfo["objJeuPrincipale"] = OJPrincipale
         roomInfo["joueursMax"] = JMAX
         roomInfo["tempsLimite"] = TLIMITE
@@ -1045,30 +1044,15 @@ def onDisconnect():
 
 
 if __name__ == "__main__":
-
     # Definition des arguments passable au lancement du serveur
     parser = argp.ArgumentParser(
                     prog="Serveur Project Programmation",
                     description="Permet de commencer le serveur flask et servir des donnes aux clients web et textuel")
 
-    parser.add_argument("-nt", "--taille_tirage", type=int, 
-                        metavar="NUM",
-                        help="Definie combien de lettres vont etre disponibles aux joueurs",
-                        default=10)
-    parser.add_argument("-nj", "--n_joueurs", type=int,
-                        metavar="NUM",
-                        help="Nombre maximum de joueurs qui peuvent joindre le jeu",
-                        default=2)
-    parser.add_argument("-scrb", "--mode_scrabble", type=bool,
-                        help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
-                        action=argp.BooleanOptionalAction)
     parser.add_argument("-demo", "--mode_demo", type=bool,
                         help="Si le parametre est passé le serveur est lancé en mode demo.",
                         action=argp.BooleanOptionalAction)
     args = parser.parse_args()
-    # gDict["joueursMax"] = args.n_joueurs
-    # gDict["tailleTirage"] = args.taille_tirage
-    # gDict["modeScrabble"] = args.mode_scrabble
 
     # pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
     # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html
