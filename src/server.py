@@ -109,7 +109,8 @@ def getRoomsDispo() -> dict[str, dict]:
         if nomDuJeu == "MPL" and not roomInfo["objJeu"].getJeuEnCours() or not roomInfo["objJeu"].estPlein():
             roomsDisponibles[roomId] = {
                 "nomDuJeu": nomDuJeu, 
-                "numJoueurs": roomInfo["objJeu"].getNumJoueurs()
+                "numJoueurs": roomInfo["objJeu"].getNumJoueurs(),
+                "jeuLang": roomInfo["objJeu"].getLangue()
             }
             # seulement Mot Plus Long n'a pas de limite de joueurs
             if nomDuJeu != "MPL":
@@ -412,6 +413,20 @@ def genereIndice(room):
     nature = nat.get_text(strip=True)
     cara=nat.find_parent("li").get_text(strip=True)
     caracteristique=cara.replace(nature, "").strip()
+    definition=caracteristique.split()
+    if (definition[0]=="v."):
+        if "d" in definition[-2]:
+            print("ici3")
+            caracteristique = " ".join(definition[:-2])
+        elif "d" in definition[-3]:
+            print("ici1")
+            caracteristique = " ".join(definition[:-3])
+    
+    print("nat: ", nat)
+    print("nature : ", nature)
+    print("cara : ", cara)
+    print("caracteristique : ", caracteristique)
+    print("definition : ", definition)
     indices={"1" : longueur, "2" : caracteristique, "3" : premlettre}
     return indices
     
