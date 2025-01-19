@@ -63,8 +63,6 @@ let tailleLignes =
     "lg:mb-[calc("+ hGapLG /* the cat jumped over the fish in the white snow */ +")]"];
 
 
-
-
 //////* fonctions d'affichage 
 /**
  * cree un conteneur contenant la carte sur laquelle le bouton etait clique
@@ -507,15 +505,19 @@ sio.on("lignesIncorrectes", (data) => { // data: liste d'ints de lignes incorrec
     }
 });
 
+function retour() {
+    window.location.assign(`/?pseudo=${pseudo}`); 
+}
+
 sio.on("finManche", (data) => {
     let finPartie = data.partieFini;
     let fin = "";
-    finPartie ? fin = "Partie fini" : fin = "Manche fini";
-    let messageFinManche = "Un joueur n'a plus de cartes dans sa main."+ fin +"!\n Tableau des Scores \n";
+    finPartie ? fin = " Partie fini" : fin = " Manche fini";
+    let messageFinManche = "Un joueur n'a plus de cartes dans sa main."+ fin +"!\n Tableau des Scores: \n";
     let i = 0;
-    for (let [nom, score] of data ){
+    for (let nom of Object.keys(data.scores)){
         i++;
-        messageFinManche += nom + " : " + score;
+        messageFinManche += nom + " : " + data.scores[nom];
         if (i % 2 == 0){
             messageFinManche += "\n";
         } else {
@@ -525,15 +527,13 @@ sio.on("finManche", (data) => {
     if (!finPartie){
         alert(messageFinManche);
     } else {
-        messageFinManche += "\n Si vous souhaitez rejouer appuyer sur OK sinon Annuler"
-        if (confirm(messageFinManche)){
-            sio.emit("finPartie",(true));
-        } else {
-            sio.emit("finPartie",(false));
+        texteFinPartie.innerText = messageFinManche;
+        dialogFinPartie.classList.add("w-[calc(40vw)]","min-h-[calc(20vh)]","flex","flex-col","justify-around",
+        "rounded","items-center", "p-2", "gap-1", "text-center");
+        dialogFinPartie.showModal();
         }
     }
-});
-
+);
 
 
 //////* on load 
