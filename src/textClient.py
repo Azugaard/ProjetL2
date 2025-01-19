@@ -1,5 +1,5 @@
 import socketio
-import sys, os, time
+import sys, os, time, re
 import multiprocessing as mp
 from pystyle import Colors, Colorate
 
@@ -50,7 +50,7 @@ def onConnected(roomsDisponibles):
     jeuLang = ""
 
     flush_input()
-    while len(username) == 0:
+    while not username or re.match(r"^[a-zA-Z-0-9]+$", username) is None:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
     
     while jeuLang not in langues:

@@ -1,5 +1,5 @@
 import flask as fl
-import os, sys
+import os
 import argparse as argp
 from bs4 import BeautifulSoup
 import requests
