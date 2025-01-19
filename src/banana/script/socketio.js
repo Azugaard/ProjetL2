@@ -40,7 +40,7 @@ let room = (urlParams.has("room") ? urlParams.get("room") : "");
 let jeuLang = (urlParams.has("jeuLang") ? urlParams.get("jeuLang") : "FR");
 
 
-//////* definitons partie responsive provenant de OPM ici juste pour pouvoir tester
+//////* definitons partie responsive
 let vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
 let vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
 
@@ -51,33 +51,21 @@ let hLigneSM = vhPlat + "*0.14";
 let wCartesSM = hLigneSM + "*(9/14)";  
 let hBouttonPlatSM = vhPlat + "*0.06";
 let hGapSM = vhPlat + "*0.01";
-let fontSM = hLigneSM + "*0.50";
+let fontSM = wCartesSM + "*0.50";
 
-//let hLigneLG = vhPlat  + "*0.14";
-//let wCartesLG = hLigneLG + "*(9/14)";
-//let hBouttonPlatLG = vhPlat + "*0.12";
-// let hGapLG = vhPlat + "*0.01";
-// let fontLG = hLigneLG + "*0.50";
-
-// partie main + zone d'echanges
+// partie main 
 let wMainSM = "80vw";
 let hMainSM = hLigneSM;
 
-// let wMainLG = "1.5* " + wCartesLG;
-// let hMainLG = vhPlat + "*0.4";
-//let hButtonSideLG = vhPlat + "*0.075";
-
 let classesCartesTW =
-    `h-[calc(${wCartesSM})] max-h-[100px] w-[calc(${wCartesSM})] max-w-[100px]` +
+    `min-h-[calc(${wCartesSM})] max-h-[100px] min-w-[calc(${wCartesSM})] max-w-[100px]` +
     ` text-[calc(${fontSM})]`;
 
 
 let tailleLignes = 
-    ["h-[calc("+ wCartesSM +")]", "max-h-[125px]", 
+    ["h-[calc("+ wCartesSM +")]", "max-h-[100px]", 
     "mb-[calc("+ hGapSM +")]"];
     /* the cat jumped over the fish in the white snow */
-
-
 
 
 //////* fonctions d'affichage 
