@@ -160,12 +160,9 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         ROUNDS = int(params["rounds"])
     
     
-    #! present while implementation is under way
-    # params["jeuLang"] = "EN"
-    
     # traitement de la creation de chaque type de jeu
     roomInfo = {}
-    if typeJeu in ("MPL", "ChiffresEtLettres") and params["room"] == "":
+    if typeJeu in ("MPL", "ChiffresEtLettres") and not params["room"]:
         roomInfo = {
             "posJoueur": 0, "tailleTirage": TT,
             "modeScrabble": modeScrabble, "leaderJeu": "",
@@ -203,7 +200,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         roomInfo["langue"] = params["jeuLang"]
         print("language: ", params["jeuLang"])
 
-    if params["room"] == "":
+    if not params["room"]:
         roomInfo["objJeu"] = OJ
         roomAct = f"room{roomCmpt}" # l'id du jeu
         roomCmpt += 1

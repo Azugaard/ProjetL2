@@ -110,7 +110,7 @@ class Jeu(ABC):
         if n < len(self._joueurs):
             return self._joueurs[n]
     
-    def getJoueurFromSockID(self, socketID: str) -> (Joueur|None):
+    def getJoueurFromSockID(self, socketID: str) -> "(Joueur|None)":
         """Renvoi le joueur avec le socket ID correspondant s'il existe, sinon None"""
         joueur = None
         i = 0
@@ -122,7 +122,7 @@ class Jeu(ABC):
         
         return joueur
     
-    def getJoueurFromPseudo(self, pseudo: str) -> (Joueur|None):
+    def getJoueurFromPseudo(self, pseudo: str) -> "(Joueur|None)":
         "Renvoi le joueur avec le pseudo correspondant, si il existe, sinon None"
         joueur = None
         i = 0
