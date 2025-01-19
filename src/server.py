@@ -437,7 +437,7 @@ def genereIndice(room):
     longueur=len(vraiMot)
     premlettre=vraiMot[0]
     nat=soup.find("a", class_="ex")
-    if nat==None:
+    if nat is None:
         caracteristique="pas de définition"
     else:
         nature = nat.get_text(strip=True)
