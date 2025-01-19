@@ -413,7 +413,7 @@ def genereIndice(room):
     cara=nat.find_parent("li").get_text(strip=True)
     caracteristique=cara.replace(nature, "").strip()
     definition=caracteristique.split()
-    if (definition[0]=="v."):
+    if (definition[0]=="v." or definition[0]=="adj."):
         if "d" in definition[-2]:
             print("ici3")
             caracteristique = " ".join(definition[:-2])
@@ -426,7 +426,7 @@ def genereIndice(room):
     print("cara : ", cara)
     print("caracteristique : ", caracteristique)
     print("definition : ", definition)
-    indices={"1" : longueur, "2" : caracteristique, "3" : premlettre}
+    indices={"1" : longueur, "2" : premlettre, "3" : caracteristique}
     return indices
     
 @socketio.on("getIndice")

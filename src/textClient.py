@@ -177,7 +177,7 @@ def onLettresTirage(data):
             limit -= 0.5
             if limit%1 == 0:
                 # save cursor pos -> go to beginning of next line -> print text -> return to saved pos
-                print(f"\033[s\033[1EIl vous reste \033[38;5;196m{int(limit)}\033[0m secondes restant!\033[u", end="", flush=1)
+                print(f"\033[s\033[1EIl vous reste \033[38;5;196m{int(limit)}\033[0m secondes restantes!\033[u", end="", flush=1)
                 if(limit==(TIME_LIMIT*(3/4))):
                     sio.emit("getIndice", 1)
                 if(limit==(TIME_LIMIT*(1/2))):
@@ -210,10 +210,10 @@ def onAffichageIndices(data):
         print(f"\nPremier indice ! Voici le nombre de lettres du mot optimal à trouver : {indice}\n")
         print("Veuillez entrer votre tentative: ", end="", flush=1)
     elif (numInd == 2):
-        print(f"\nDeuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: {indice}\n")
+        print(f"\nDeuxième indice ! Voici la première lettre du mot optimal à trouver : {indice}\n")
         print("Veuillez entrer votre tentative: ", end="", flush=1)
     else :
-        print(f"\nDernier indice ! Voici la première lettre du mot optimal à trouver : {indice}\n")
+        print(f"\nDernier indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: {indice}\n")
         print("Veuillez entrer votre tentative: ", end="", flush=1)
 
 # evalution de la tentative d'un joeur
