@@ -106,7 +106,7 @@ def getRoomsDispo() -> dict[str, dict]:
         else:
             nomDuJeu = roomInfo["objJeu"].getNomDuJeu()
         # si ce jeu n'a pas encore commence 
-        if nomDuJeu == "MPL" and not roomInfo["objJeu"].getJeuEnCours() or not roomInfo["objJeu"].estPlein():
+        if  not roomInfo["objJeu"].getJeuEnCours():
             roomsDisponibles[roomId] = {
                 "nomDuJeu": nomDuJeu, 
                 "numJoueurs": roomInfo["objJeu"].getNumJoueurs()
@@ -120,9 +120,6 @@ def getRoomsDispo() -> dict[str, dict]:
 def onConnect():
     print("* CONNECTION D'UN CLIENT *")
     # on dit au client qu'il a reussi a se connecter
-    # flio.emit("connected", {"typeJeu":typeJeu, # typeJeu = "MPL" | "OptiMot" | ""
-    #                         "modeScrabble": gDict["modeScrabble"], # boolean si on veut etre en mode scrabble (que pour MPL)
-    #                         "scrabbleValeurs": PlusLongMot.POINTS_LETTRES})  # les valeurs pour chaque lettre du mode scrabble
     flio.emit("connected")
     flio.emit("roomsDispo", getRoomsDispo())
 
@@ -330,6 +327,7 @@ def onInscriptionClient(data: dict):
 
     elif OJ.estPlein():
         nomDuJeu = OJ.getNomDuJeu()
+        OJ.setJeuEnCours(True)
         # would be ideal if people in the hub were in a separate room. Then we could send to everyone in the hub instead of broadcast.
         flio.emit("updateRoomDispo", {"roomId": roomAct, "type":"unJoinable"}, broadcast = True)
 
@@ -922,7 +920,9 @@ def onSortie(sid):
 
     roomDeJoueur = trouverRoomAvecSocketId(sid)
 
+    #! traiter cas c&l car entre jeux les joueurs ne sont dans aucun OJ
     if roomDeJoueur == "": # joueur n'est pas inscrit dans aucun jeu
+        print("* SORTIE D'UN UTILISATEUR NON INSCRIT *")
         return None
     
     dicoRoom = rooms[roomDeJoueur]
@@ -937,16 +937,22 @@ def onSortie(sid):
     OJ.enleveJoueur(sid)
 
     # si la partie n'a pas encore commencé
-    if OJ.getNumJoueurs() == 0:
+    if not OJ.getJeuEnCours() and OJ.getNumJoueurs() == 0:
         # vue qu'il n'y a plus de joueurs, on veut enlever la visibilite de cette room dans le hub
         flio.emit("updateRoomDispo", {"roomId": roomDeJoueur, "type":"unJoinable"}, broadcast = True)
         dicoRoom["objJeu"] = None
         if not ("objJeuPrincipale" in dicoRoom):
             del rooms[roomDeJoueur] # on enleve le room de la liste des rooms
         return None
-    else:
+    elif not OJ.getJeuEnCours():
         # quelqu'un a quitee mais le jeu n'est pas vide et continue quand meme. On met donc a jour que le compteur
         flio.emit("updateRoomDispo", {"roomId": roomDeJoueur, "type":"numJoueurs", "numJoueurs": OJ.getNumJoueurs()}, broadcast = True)
+        return None
+
+    if OJ.getNumJoueurs() == 0: 
+        # si y a plus de joueurs, on enleve la room
+        del rooms[roomDeJoueur]
+        return None
 
     if OJ.getNomDuJeu() == "MPL":
         if OJ.getJeuEnCours():
@@ -969,11 +975,26 @@ def onSortie(sid):
             else:
                 socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=dicoRoom["leaderJeu"])
 
-    else: #* si le jeu est OptiMot
-        if OJ.getNumJoueurs() == OJ.getJoueursMax()-1:
-            socketio.emit("nouvPlateau", OJ.getPlateau(), to=roomDeJoueur) # pour bloquer les autres joueurs
-            print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")
-            OJ.resetJeu()
+    elif OJ.getNomDuJeu() == "OptiMot":
+        # on passe le tour au prochain joueur
+        if posJoueurSortant == OJ.getNumTour():
+            envoieTourProchain(roomDeJoueur)
+    elif OJ.getNomDuJeu() == "CompteEstBon":
+        if OJ.toutesLesReponses():
+            resultats = OJ.calculerGagnants()
+            if "objJeuPrincipale" in dicoRoom:
+                OJP = dicoRoom["objJeuPrincipale"]
+                estChiffresEtLettres = True
+                for joueur, score in resultats.items():
+                    resultats[joueur] = OJP.ajoutePoints(score, joueur)
+                dernierJeu = OJP.getNbJeuEnCours() == OJP.getJeuxTotales()
+            else:
+                estChiffresEtLettres = False
+                dernierJeu = False
+            dicoRoom["objJeu"] = None
+            socketio.emit("resultatsCEB", {"resultats": resultats, "estChiffresEtLettres": estChiffresEtLettres,
+                                            "dernierJeu": dernierJeu})
+    #* pour les bananes, y a rien de special a faire quand un joueur sort du jeu
 
 @socketio.on("sortieJoueur")
 def onSortieJoueur():
@@ -987,31 +1008,9 @@ def onDisconnect():
 
 if __name__ == "__main__":
 
-    # Definition des arguments passable au lancement du serveur
-    parser = argp.ArgumentParser(
-                    prog="Serveur Project Programmation",
-                    description="Permet de commencer le serveur flask et servir des donnes aux clients web et textuel")
-
-    parser.add_argument("-nt", "--taille_tirage", type=int, 
-                        metavar="NUM",
-                        help="Definie combien de lettres vont etre disponibles aux joueurs",
-                        default=10)
-    parser.add_argument("-nj", "--n_joueurs", type=int,
-                        metavar="NUM",
-                        help="Nombre maximum de joueurs qui peuvent joindre le jeu",
-                        default=2)
-    parser.add_argument("-scrb", "--mode_scrabble", type=bool,
-                        help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
-                        action=argp.BooleanOptionalAction)
-    args = parser.parse_args()
-    # gDict["joueursMax"] = args.n_joueurs
-    # gDict["tailleTirage"] = args.taille_tirage
-    # gDict["modeScrabble"] = args.mode_scrabble
-
-
-# pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
+    # pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
     # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html
-    extra_dirs = ["Classes", "hub", "opm", "mpl", "banana"]
+    extra_dirs = ["Classes", "hub", "opm", "mpl", "banana", "ceb"]
     extra_files = extra_dirs[:]
     for extra_dir in extra_dirs:
         for dirname, dirs, files in os.walk(extra_dir):

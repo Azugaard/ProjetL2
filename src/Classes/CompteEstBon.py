@@ -207,7 +207,7 @@ class CompteEstBon(Jeu):
 
     def toutesLesReponses(self) -> bool: 
         """Renvoie un boolean disant si on a toutes les reponses des joueurs"""
-        return len(self._reponsesJoueurs) == self._joueursMax
+        return len(self._reponsesJoueurs) == self.getNumJoueurs()
 
     def getNombresAUtiliser(self) -> list[int]:
         """Renvoi les nombres de base que doit utiliser les joueurs"""
@@ -238,6 +238,6 @@ if __name__ == "__main__":
     assert (False, 3) == ceb.verificationTentativeComplete(["6*0=0", "12+4=16"])
     # ceb._reponseOptimale(listeNombres=ceb.getNombresAUtiliser(), premiereIteration=True)
     # assert reponseLPO1 == ceb._aObtenir
-    ceb.setAObtenir(351)
-    ceb._reponseOptimale(listeNombres=[5, 13, 3, 6, 273], premiereIteration=True)
+    ceb.setAObtenir(8)
+    ceb._reponseOptimale(listeNombres=[7,3,6,168], premiereIteration=True)
     print("LPOs: ", reponseLPO1, reponseLPO2)

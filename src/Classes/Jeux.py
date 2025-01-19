@@ -658,6 +658,10 @@ class OptiMot(JeuLettre):
     def getScoresJoueurs(self) -> dict:
         """Renvoie une copie du dictionnaire des points de la forme: {pseudo: pts}"""
         return self._scoresJoueurs.copy()
+    
+    def getNumTour(self) -> int:
+        """Renvoie le numero indicant a qui c'est le tour"""
+        return self._numTour
 
     #!!!!!!!! que pour les testes
     def _setPlateau(self, liste: list[str]):
