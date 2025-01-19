@@ -24,6 +24,7 @@ let timeLeft; // variable qui stock la variable timer pour le display sur l'html
 let timeout; // variable qui stock le callback du timer pour pouvoir arreter le timer si le joueur joue dans les temps
 let droit=false;
 let scrabbleValeurs = {};
+let timeoutCeL = undefined;
 
 function templateCarteP(nbLettres,lettre,pts, draggable = true){
     return `<div class="item ${(draggable)?"":"disabled"} carteP flex items-center justify-center bg-gray-100 border border-gray-300 rounded 
@@ -62,15 +63,6 @@ function clearContainers(){
     if (document.getElementById("timer"))
         mots.removeChild(document.getElementById("timer"));
 }
-
-// function rejouer(){
-    // clearContainers();
-    // sio.emit("rejouerMPL", pseudo);
-    // document.getElementById("rejouerJeu").disabled = true;// Cette ligne permet de rendre le bouton rejouer cliquable une fois que la partie est terminée
-    // document.getElementById("rejouerJeu").style.visibility = "hidden";
-    // document.getElementById("lancerPartie").style.visibility = "hidden";
-    // document.getElementById("displayNumJoueurs").style.visibility = "hidden";
-// }
 
 function retour() {
     window.location.assign(`/?pseudo=${pseudo}`); 
@@ -117,6 +109,12 @@ sio.on("connected", () => {
     });
 });
 
+sio.on("startTimer", () => {
+    timeoutCeL = setTimeout(() => {
+        sio.emit("finTimer")
+    }, 16000);
+});
+
 sio.on("scrabble", (valeurs) => {
     modeScrabble = true;
     scrabbleValeurs = valeurs
@@ -133,8 +131,6 @@ sio.on("waitingRoomMain",() => {
     console.log(droit);
     lancerPartie.classList.remove("invisible");
     displayNumJoueurs.classList.remove("invisible")
-    // document.getElementById("lancerPartie").style.visibility = "visible";
-    // document.getElementById("displayNumJoueurs").style.visibility = "visible";
 });
 
 sio.on("updateNumJoueurs", (nJoueurs) => {
@@ -158,8 +154,8 @@ sio.on("scrabble", (valeurs) => {
 // et que nous les affichons sous forme de carte.
 sio.on("lettresTirage",data =>{
     // cacher la boutton rejouer et faire apparaitre le boutton envoyer une fois qu'on recoi les lettres
-    // document.getElementById("envoyermot").style.visibility = "visible";
-    // document.getElementById("retourHub").style.visibility = "hidden";
+    if (timeoutCeL != undefined)
+        clearTimeout(timeoutCeL);
     lancerPartie.classList.add("invisible");
     displayNumJoueurs.classList.add("invisible")
     envoyermot.classList.remove("invisible");
@@ -257,12 +253,20 @@ sio.on("gagnantsFinJeu", (data) =>{
             retourHub.innerHTML = "continue sur une autre partie de Mot Plus Long";
             retourHub.addEventListener("click", () => {
                 window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=false&room=${data["room"]}`)
-            }); 
+            });
+            // le joueur est rediriger automatiquement apres 30s
+            setTimeout(() => {
+                window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=false&room=${data["room"]}`)
+            }, 15000); 
         } else { // jeu suivant est CEB
             retourHub.innerHTML = "continue sur une partie de Compte Est Bon";
             retourHub.addEventListener("click", () => {
                 window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=false&room=${data["room"]}`)
             });
+            // le joueur est rediriger automatiquement apres 30s
+            setTimeout(() => {
+                window.location.assign(`/CompteEstBon?pseudo=${pseudo}&newGame=false&room=${data["room"]}`)
+            }, 15000);
         }
     }
     

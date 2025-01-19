@@ -25,6 +25,7 @@ let indexLigne = 0;
 let calculs = []; // liste de strings representant les calcules faits sur chaque ligne
 let tempsRestant = 10;
 let timeout;
+let timeoutCeL;
 
 // verifie que la ligne courante est correcte.
 // si oui, calcule le resultat, fait une nouvelle 
@@ -173,7 +174,17 @@ function timer() {
     }
 }
 
+sio.on("startTimer", () => {
+    timeoutCeL = setTimeout(() => {
+        sio.emit("finTimer")
+    }, 16000);
+});
+
 sio.on("listeNombres", (data) => {
+    if (timeoutCeL != undefined) {
+        clearTimeout(timeoutCeL);
+        timeoutCeL = undefined;
+    }
     main.innerHTML = "";
     
     if (aObtenir.children.length == 0)
@@ -233,7 +244,11 @@ sio.on("resultatsCEB", (data) => {
             window.location.assign(
                 `/MotPlusLong?pseudo=${pseudo}&newGame=false&room=${room}`
             )
-        })
+        });
+        // le joueur est rediriger automatiquement apres 30s
+        setTimeout(() => {
+            window.location.assign(`/MotPlusLong?pseudo=${pseudo}&newGame=false&room=${room}`)
+        }, 15000);
     }
     win.showModal()
 });

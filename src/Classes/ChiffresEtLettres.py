@@ -3,14 +3,10 @@ from Classes.Joueur import Joueur
 
 class ChiffresEtLettres(Jeu):
 
-    def __init__(self, joueursMax: int = 2, nbRounds: int = 2, tailleTirage: int = 10,
-                modeScrabble: bool = False, tempsLimite: int = 60):
+    def __init__(self, joueursMax: int = 2, nbRounds: int = 2):
         super().__init__("ChiffresEtLettres", joueursMax)
         self._nbJeuxTotale = nbRounds*3 # premier jeu a l'index 0
         self._nbJeuEnCours = 0
-        # self._modeScrabble = modeScrabble
-        # self._tailleTirage = tailleTirage
-        # self._tempsLimiteCEB = tempsLimite
         self._scores = {} ## format {pseudo: score}
     
     def initialiseScoreJoueur(self, pseudo: str):

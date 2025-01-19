@@ -216,7 +216,7 @@ class CompteEstBon(Jeu):
     def getAObtenir(self) -> int:
         """Renvoie le nombre a retrouve"""
         return self._aObtenir
-    
+
     def setReponseJoueur(self, reponse: int, joueur: Joueur):
         """Enregistre la reponse et le temps donne pour le joueur donne"""
         self._reponsesJoueurs[joueur.getNom()] = reponse
