@@ -45,22 +45,27 @@ def onConnected(roomsDisponibles):
     nouvelleJeu = False
     modeScrabble = False
     tailleTirage = 5
+    room = ""
 
     flush_input()
     while len(username) == 0:
         username = input("Entrez un pseudo pour rejoindre la partie: ")
 
-    if "MPL" not in roomsDisponibles:
+    existeRoomMPL = [(roomId,roomInfo) for roomId,roomInfo in roomsDisponibles.items() if roomInfo["nomDuJeu"] == "MPL"]
+    if not existeRoomMPL:
         print("Pas de parties a joindre. Votre inscription creera une nouvelle partie.")
         nouvelleJeu = True
     else:
         reponse = ""
         while reponse not in ("n", "r"):
-            reponse = input("Il y a des parties que vous pouvez rejoindre.\nSouhaitez vous (r)ejoindre une partie ou cree une (n)ouvelle partie? (n/r) ")
+            reponse = input("Il y a des parties que vous pouvez rejoindre.\n(r)ejoindre partie ou cree une (n)ouvelle partie: ").lower()
         if reponse == "n": ## cas de "r" traiter automatiquement comme nouvelle jeu est initialise a False
             nouvelleJeu = True
+        else:
+            # on prend just le premier room libre pour l'instant
+            room = existeRoomMPL.pop()[0]
     
-    if nouvelleJeu == True:
+    if nouvelleJeu:
         reponse = ""
         while not reponse.isdigit():
             reponse = input("Veuillez entre la taille de tirage (minimum 5): ")
@@ -70,14 +75,17 @@ def onConnected(roomsDisponibles):
 
         reponse = ""        
         while reponse not in ("n", "o"):
-            reponse = input("Souhaitez vous jouer en mode scrabble? (o/n)")
+            reponse = input("Joueur en mode Scrabble (o/n): ").lower()
         if reponse == "o":
             modeScrabble = True
         
 
     sio.emit("inscriptionClient", {
-        "pseudo": username, "typeJeu": "MPL", "newGame": nouvelleJeu,
-        "modeScrabble": "true" if modeScrabble else "false", "tailleTirage": tailleTirage})
+        "pseudo": username, "typeJeu": "MPL", 
+        "newGame": nouvelleJeu, "modeScrabble": modeScrabble,
+        "tailleTirage": tailleTirage, "jeuLang": "FR", #TODO permettre de le modifier
+        "room": room
+        })
 
 @sio.on("waitingRoomMain") # ici sera le premier joueur qui pourra lancer la partie
 def onWaitingRoomMain():
