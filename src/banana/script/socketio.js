@@ -82,12 +82,12 @@ function templateCarte(valeur){
         newElem.innerHTML = valeur;
         let boutton = document.createElement("button");
         let classesBoutton = 
-            (`w-fit h-fit buttonJeter carte rounded bg-orange-400 text-white absolute font-medium ` +
-            `text-[calc(${hLigneSM + "*0.2"})]` + 
+            (`w-[calc(30%)] h-[calc(30%)] buttonJeter carte rounded bg-orange-400 text-white absolute font-bold ` +
+            `text-[calc(${hLigneSM + "*0.2"})] leading-none ` + 
             `right-[calc(100%*0.05)] top-[calc(100%*0.05)]`).split(" ");
         boutton.addEventListener("click", function (ev) { jeter(this); });
         boutton.classList.add(...classesBoutton);
-        boutton.innerHTML = "-";
+        boutton.innerHTML = "<div class='mt-[-3px]'>-</div>";
         newElem.appendChild(boutton);
         return newElem;
     } else {
