@@ -14,6 +14,12 @@ Sortable.create(document.getElementById("main"), {
     },
     animation: 0,
     sort: true,
+    onStart: function(){
+        document.getElementById('plateau').style.overflow = "hidden";
+    },
+    onEnd: function(){
+        document.getElementById('plateau').style.overflow = "scroll";
+    }
 });
 
 //variable globale
@@ -148,17 +154,19 @@ function genererSortable(cellule, l, c) {
             return (cellule.children.length < 1)
         },
     },
-    onAdd : function (evt){
+    onEnd : function (evt){
         cellule.classList.add("Lettre");
         if (evt.item.children.length == 1){
             evt.item.children[0].style.visibility = "hidden"
         }
+        document.getElementById('plateau').style.overflow = "scroll";
     },
-    onRemove: function(evt){
+    onStart: function(evt){
         cellule.classList.remove("Lettre");
         if (evt.item.children.length == 1){
             evt.item.children[0].style.visibility = "visible"
         }
+        document.getElementById('plateau').style.overflow = "hidden";
     },
     animation: 0,
     });      
