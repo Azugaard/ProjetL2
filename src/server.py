@@ -4,22 +4,12 @@ import argparse as argp
 from bs4 import BeautifulSoup
 import requests
 import flask_socketio as flio
+from threading import Timer
 from Classes import *
-# from Classes import Banana
-
-#from lasses import *
 
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app, always_connect=True)
 
-# global gDict
-# gDict = {
-#     "objJeu": None, "typesLettres":[],
-#     "posJoueur":0, "timerPartie": 40,
-#     "joueursMax": 2, "tailleTirage":10,
-#     "modeScrabble": False, 
-#     "leaderJeu": "" # SocketID d'un joueur
-# }
 global rooms, timerMPL, roomCmpt
 rooms = {} ## forme: roomId (room\d) : dict
 timerMPL = 40
@@ -106,7 +96,8 @@ def getRoomsDispo() -> dict[str, dict]:
         else:
             nomDuJeu = roomInfo["objJeu"].getNomDuJeu()
         # si ce jeu n'a pas encore commence 
-        if nomDuJeu == "MPL" and not roomInfo["objJeu"].getJeuEnCours() or not roomInfo["objJeu"].estPlein():
+        if (not roomInfo["objJeu"].getJeuEnCours()
+            or "objJeuPrincipale" in roomInfo and not roomInfo["objJeuPrincipale"].getJeuEnCours()):
             roomsDisponibles[roomId] = {
                 "nomDuJeu": nomDuJeu, 
                 "numJoueurs": roomInfo["objJeu"].getNumJoueurs(),
@@ -124,9 +115,6 @@ def getRoomsDispo() -> dict[str, dict]:
 def onConnect():
     print("* CONNECTION D'UN CLIENT *")
     # on dit au client qu'il a reussi a se connecter
-    # flio.emit("connected", {"typeJeu":typeJeu, # typeJeu = "MPL" | "OptiMot" | ""
-    #                         "modeScrabble": gDict["modeScrabble"], # boolean si on veut etre en mode scrabble (que pour MPL)
-    #                         "scrabbleValeurs": PlusLongMot.POINTS_LETTRES})  # les valeurs pour chaque lettre du mode scrabble
     flio.emit("connected")
     flio.emit("roomsDispo", getRoomsDispo())
 
@@ -148,6 +136,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
     JMAX = 2 # joueurs max
     TLIMITE = 60 # temps limite
     ROUNDS = 2 # pour chiffres et lettres
+    DEMO = args.mode_demo
     modeScrabble = params.get("modeScrabble") == True
     print("mode scrabbel:", modeScrabble, params.get("modeScrabble"))
 
@@ -173,10 +162,9 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
             "indices": {}
         }
 
-
     if typeJeu == "MPL":
         OJ = PlusLongMot(JMAX, TT, modeScrabble, params["jeuLang"])
-        print("MPL lang:", params["jeuLang"] )
+        # print("MPL lang:", params["jeuLang"] )
 
     elif typeJeu == "OptiMot":
         OJ = OptiMot(JMAX, langue = params["jeuLang"])
@@ -185,10 +173,10 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         OJ = BananaCafe(JMAX, params["jeuLang"])
 
     elif typeJeu == "BananaSolitaire":
-        OJ = BananaSolitaire(TT, params["jeuLang"])
+        OJ = BananaSolitaire(TT, params["jeuLang"], demo = DEMO)
 
     elif typeJeu == "BananaChrono":
-        OJ = BananaChrono(TT, JMAX, langue = params["jeuLang"])
+        OJ = BananaChrono(TT, JMAX, langue = params["jeuLang"], demo = DEMO)
 
     elif typeJeu == "CompteEstBon":
         OJ = CompteEstBon(JMAX, TLIMITE)
@@ -202,7 +190,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         roomInfo["joueursMax"] = JMAX
         roomInfo["tempsLimite"] = TLIMITE
         roomInfo["langue"] = params["jeuLang"]
-        print("language: ", params["jeuLang"])
+        roomInfo["timer"] = None
 
     if not params["room"]:
         roomInfo["objJeu"] = OJ
@@ -262,7 +250,8 @@ def onInscriptionClient(data: dict):
                 if nouvJoueur.getNom() not in dicoRoom["objJeuPrincipale"].getScores():
                     dicoRoom["objJeuPrincipale"].initialiseScoreJoueur(nouvJoueur.getNom())
                 if dicoRoom["objJeu"] is None: # premier joueur a joindre
-                    # on cree le nouvel jeu
+                    #* pour dire a premier client de commencer le timer
+                    flio.emit("startTimer")
                     roomAct = nouveauJeu(typeJeu, nouvJoueur, {"modeScrabble":dicoRoom["modeScrabble"],
                                         "tailleTirage":dicoRoom["tailleTirage"], "tempsLimite":dicoRoom["tempsLimite"],
                                         "joueursMax":dicoRoom["joueursMax"], "room":data["room"], "jeuLang":dicoRoom["langue"]})
@@ -300,6 +289,7 @@ def onInscriptionClient(data: dict):
         OJP = rooms[roomAct]["objJeuPrincipale"]
         if OJ.getNumJoueurs() == OJP.getJoueursMax():
             print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
+            OJP.setJeuEnCours(True)
             OJ.setJeuEnCours(True)
             jCourant = rooms[roomAct]["posJoueur"]
             if (OJP.getNbJeuEnCours() == 0): # premier jeu
@@ -326,6 +316,7 @@ def onInscriptionClient(data: dict):
             socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=rooms[roomAct]["leaderJeu"])
     
     elif OJ.estPlein() and "objJeuPrincipale" in rooms[roomAct]:
+        print("estPlrin!")
         rooms[roomAct]["objJeuPrincipale"].avancerNbJeu()
         nombresAUtiliser = OJ.genereNombresAUtiliser()
         socketio.emit("listeNombres", {
@@ -336,6 +327,7 @@ def onInscriptionClient(data: dict):
 
     elif OJ.estPlein():
         nomDuJeu = OJ.getNomDuJeu()
+        OJ.setJeuEnCours(True)
         # would be ideal if people in the hub were in a separate room. Then we could send to everyone in the hub instead of broadcast.
         flio.emit("updateRoomDispo", {"roomId": roomAct, "type":"unJoinable"}, broadcast = True)
 
@@ -360,6 +352,34 @@ def onInscriptionClient(data: dict):
                 "tempsLimite": rooms[roomAct]["tempsLimite"]
             }, to=getRoom(fl.request.sid))
 
+@socketio.on("finTimer")
+def onFinTimer():
+    global rooms
+
+    room = getRoom(fl.request.sid)
+    dicoRoom = rooms[room]
+    OJ = dicoRoom["objJeu"]
+    OJP = dicoRoom["objJeuPrincipale"]
+    joueursDansJeu = OJ.getNumJoueurs()
+
+    dicoRoom["joueursMax"] = joueursDansJeu
+    OJ.setJoueursMax(joueursDansJeu)
+    OJP.setJoueursMax(joueursDansJeu)
+
+    if OJ.getNomDuJeu() == "MPL":
+        print("* DEMARRAGE DE LA PARTIE, DEBUT DU CHOIX DES LETTRES *")
+        # OJ.setJeuEnCours(True)
+        OJP.avancerNbJeu()
+        flio.emit("choisirTypeLettre", {"voyelles": 0, "consonnes": 0}, to=OJ.getJoueurN(0).getSocketId())
+        dicoRoom["posJoueur"] = 1 % OJ.getNumJoueurs()
+    else: ## cas CEB
+        OJP.avancerNbJeu()
+        nombresAUtiliser = OJ.genereNombresAUtiliser()
+        socketio.emit("listeNombres", {
+            "aUtiliser": nombresAUtiliser, 
+            "aObtenir": OJ.getAObtenir(),
+            "tempsLimite": dicoRoom["tempsLimite"]
+        }, to=room)
 
 
 #*############################
@@ -942,7 +962,9 @@ def onSortie(sid):
 
     roomDeJoueur = trouverRoomAvecSocketId(sid)
 
+    #! traiter cas c&l car entre jeux les joueurs ne sont dans aucun OJ
     if roomDeJoueur == "": # joueur n'est pas inscrit dans aucun jeu
+        print("* SORTIE D'UN UTILISATEUR NON INSCRIT *")
         return None
     
     dicoRoom = rooms[roomDeJoueur]
@@ -957,16 +979,22 @@ def onSortie(sid):
     OJ.enleveJoueur(sid)
 
     # si la partie n'a pas encore commencé
-    if OJ.getNumJoueurs() == 0:
+    if not OJ.getJeuEnCours() and OJ.getNumJoueurs() == 0:
         # vue qu'il n'y a plus de joueurs, on veut enlever la visibilite de cette room dans le hub
         flio.emit("updateRoomDispo", {"roomId": roomDeJoueur, "type":"unJoinable"}, broadcast = True)
         dicoRoom["objJeu"] = None
         if not ("objJeuPrincipale" in dicoRoom):
             del rooms[roomDeJoueur] # on enleve le room de la liste des rooms
         return None
-    else:
+    elif not OJ.getJeuEnCours():
         # quelqu'un a quitee mais le jeu n'est pas vide et continue quand meme. On met donc a jour que le compteur
         flio.emit("updateRoomDispo", {"roomId": roomDeJoueur, "type":"numJoueurs", "numJoueurs": OJ.getNumJoueurs()}, broadcast = True)
+        return None
+
+    if OJ.getNumJoueurs() == 0: 
+        # si y a plus de joueurs, on enleve la room
+        del rooms[roomDeJoueur]
+        return None
 
     if OJ.getNomDuJeu() == "MPL":
         if OJ.getJeuEnCours():
@@ -989,11 +1017,26 @@ def onSortie(sid):
             else:
                 socketio.emit("updateNumJoueurs", OJ.getNumJoueurs(), to=dicoRoom["leaderJeu"])
 
-    else: #* si le jeu est OptiMot
-        if OJ.getNumJoueurs() == OJ.getJoueursMax()-1:
-            socketio.emit("nouvPlateau", OJ.getPlateau(), to=roomDeJoueur) # pour bloquer les autres joueurs
-            print("* UN JOUEUR A QUITTE OPM, LES CARTES VONT ETRE REDISTRIBUEES *")
-            OJ.resetJeu()
+    elif OJ.getNomDuJeu() == "OptiMot":
+        # on passe le tour au prochain joueur
+        if posJoueurSortant == OJ.getNumTour():
+            envoieTourProchain(roomDeJoueur)
+    elif OJ.getNomDuJeu() == "CompteEstBon":
+        if OJ.toutesLesReponses():
+            resultats = OJ.calculerGagnants()
+            if "objJeuPrincipale" in dicoRoom:
+                OJP = dicoRoom["objJeuPrincipale"]
+                estChiffresEtLettres = True
+                for joueur, score in resultats.items():
+                    resultats[joueur] = OJP.ajoutePoints(score, joueur)
+                dernierJeu = OJP.getNbJeuEnCours() == OJP.getJeuxTotales()
+            else:
+                estChiffresEtLettres = False
+                dernierJeu = False
+            dicoRoom["objJeu"] = None
+            socketio.emit("resultatsCEB", {"resultats": resultats, "estChiffresEtLettres": estChiffresEtLettres,
+                                            "dernierJeu": dernierJeu})
+    #* pour les bananes, y a rien de special a faire quand un joueur sort du jeu
 
 @socketio.on("sortieJoueur")
 def onSortieJoueur():
@@ -1023,15 +1066,17 @@ if __name__ == "__main__":
     parser.add_argument("-scrb", "--mode_scrabble", type=bool,
                         help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
                         action=argp.BooleanOptionalAction)
+    parser.add_argument("-demo", "--mode_demo", type=bool,
+                        help="Si le parametre est passé le serveur est lancé en mode demo.",
+                        action=argp.BooleanOptionalAction)
     args = parser.parse_args()
     # gDict["joueursMax"] = args.n_joueurs
     # gDict["tailleTirage"] = args.taille_tirage
     # gDict["modeScrabble"] = args.mode_scrabble
 
-
-# pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
+    # pour un reload automatique de serveur lors d'un changement d'un fichier html / js / classe
     # https://www.pythonfixing.com/2023/11/fixed-reload-flask-app-when-template.html
-    extra_dirs = ["Classes", "hub", "opm", "mpl", "banana"]
+    extra_dirs = ["Classes", "hub", "opm", "mpl", "banana", "ceb"]
     extra_files = extra_dirs[:]
     for extra_dir in extra_dirs:
         for dirname, dirs, files in os.walk(extra_dir):
