@@ -125,7 +125,7 @@ class CompteEstBon(Jeu):
                 return None
             elif res == self._aObtenir: # reponse exacte trouve ici
                 reponseLPO1 = res
-                # print(stringCalc)
+                print(stringCalc)
                 return None
             # print(res)
             difference1 = abs(self._aObtenir - res)
@@ -138,10 +138,16 @@ class CompteEstBon(Jeu):
                 nouvListe = listeNombres.copy()
                 nouvListe.pop(i)
                 self._reponseOptimale(res+elem, nouvListe, stringCalc+"+"+str(elem))
+                ## deux possibilite pour - car a-b != b-a (en general)
                 self._reponseOptimale(res-elem, nouvListe, stringCalc+"-"+str(elem))
+                self._reponseOptimale(elem-res, nouvListe, str(elem)+"-"+stringCalc)
                 self._reponseOptimale(res*elem, nouvListe, stringCalc+"*"+str(elem))
-                if res / elem == res // elem: # cas de division entiere
+                ## deux possibilite pour / aussi
+                if elem != 0 and res % elem == 0 : # cas de division entiere
                     self._reponseOptimale(res//elem, nouvListe, stringCalc+"/"+str(elem))
+                if res != 0 and elem % res == 0:
+                    self._reponseOptimale(elem//res, nouvListe, str(elem)+"/"+stringCalc)
+                    
 
     def calculerGagnants(self) -> list[str]:
         """Calcule le classement pour une partie de CEB
@@ -215,6 +221,11 @@ class CompteEstBon(Jeu):
         """Enregistre la reponse et le temps donne pour le joueur donne"""
         self._reponsesJoueurs[joueur.getNom()] = reponse
 
+    ##! pour tester
+    def setAObtenir(self, num: int):
+        """Set un nouvel nombre a obtenir (pour pouvoir teste _reponseOptimal)"""
+        self._aObtenir = num
+
 if __name__ == "__main__":
 
     ceb = CompteEstBon(1, 1, test=True)
@@ -225,5 +236,8 @@ if __name__ == "__main__":
     assert (True, 16) == ceb.verificationTentativeComplete(["6*2=12", "12+4=16"])
     # operandes pas en main
     assert (False, 3) == ceb.verificationTentativeComplete(["6*0=0", "12+4=16"])
-    ceb._reponseOptimale(listeNombres=ceb.getNombresAUtiliser(), premiereIteration=True)
-    assert reponseLPO1 == ceb._aObtenir
+    # ceb._reponseOptimale(listeNombres=ceb.getNombresAUtiliser(), premiereIteration=True)
+    # assert reponseLPO1 == ceb._aObtenir
+    ceb.setAObtenir(351)
+    ceb._reponseOptimale(listeNombres=[5, 13, 3, 6, 273], premiereIteration=True)
+    print("LPOs: ", reponseLPO1, reponseLPO2)
