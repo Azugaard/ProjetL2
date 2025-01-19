@@ -165,7 +165,7 @@ def onLettresTirage(data):
     procInput = mp.Process(target = inputAvecTimeout ,args = (infoQueue,))
 
     print(f"Vous avez \033[38;5;196m{TIME_LIMIT}\033[0m secondes pour trouver une réponse.")
-    print("Veuillez entrer votre tentative: ", end="", flush=1)
+    print("\nVeuillez entrer votre tentative: ", end="", flush=1)
     flush_input()
     procInput.start() # on appele le processus    
 
@@ -175,15 +175,15 @@ def onLettresTirage(data):
         # seule maniere de mettre qqch dans infoQueue est de donner une tentative
         if infoQueue.empty():
             limit -= 0.5
-            if(limit==(TIME_LIMIT*(3/4))):
-                sio.emit("getIndice", 1)
-            if(limit==(TIME_LIMIT*(1/2))):
-                sio.emit("getIndice", 2)
-            if(limit==(TIME_LIMIT*(1/4))):
-                sio.emit("getIndice", 3)
             if limit%1 == 0:
                 # save cursor pos -> go to beginning of next line -> print text -> return to saved pos
-                print(f"\033[s\033[1EIl vous reste \033[38;5;196m{int(limit)}\033[0m seconds restant!\033[u", end="", flush=1)
+                print(f"\033[s\033[1EIl vous reste \033[38;5;196m{int(limit)}\033[0m secondes restant!\033[u", end="", flush=1)
+                if(limit==(TIME_LIMIT*(3/4))):
+                    sio.emit("getIndice", 1)
+                if(limit==(TIME_LIMIT*(1/2))):
+                    sio.emit("getIndice", 2)
+                if(limit==(TIME_LIMIT*(1/4))):
+                    sio.emit("getIndice", 3)
         else:
             break
 
@@ -207,11 +207,14 @@ def onAffichageIndices(data):
     numInd = data["numInd"]
     indice = data["indice"]
     if (numInd == 1):
-        print("Premier indice ! Voici le nombre de lettres du mot optimal à trouver : ${indice}")
+        print(f"\nPremier indice ! Voici le nombre de lettres du mot optimal à trouver : {indice}\n")
+        print("Veuillez entrer votre tentative: ", end="", flush=1)
     elif (numInd == 2):
-        print("Deuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: ${indice}")
+        print(f"\nDeuxième indice ! Voici la nature du mot optimal à trouver et ses caractéristiques: {indice}\n")
+        print("Veuillez entrer votre tentative: ", end="", flush=1)
     else :
-        print("Dernier indice ! Voici la première lettre du mot optimal à trouver : ${indice}")
+        print(f"\nDernier indice ! Voici la première lettre du mot optimal à trouver : {indice}\n")
+        print("Veuillez entrer votre tentative: ", end="", flush=1)
 
 # evalution de la tentative d'un joeur
 @sio.on("resultatTentativeMPL")
