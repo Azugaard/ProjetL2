@@ -10,10 +10,11 @@ from Classes import *
 app = fl.Flask(__name__)
 socketio = flio.SocketIO(app, always_connect=True)
 
-global rooms, timerMPL, roomCmpt
+global rooms, timerMPL, roomCmpt, demo
 rooms = {} ## forme: roomId (room\d) : dict
 timerMPL = 40
 roomCmpt = 0
+demo = False
 
 app.config["HOME_DIR"] = os.path.dirname(__file__)
 
@@ -175,7 +176,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         OJ = BananaChrono(TT, JMAX, langue = params["jeuLang"])
 
     elif typeJeu == "CompteEstBon":
-        OJ = CompteEstBon(JMAX, TLIMITE)
+        OJ = CompteEstBon(JMAX, TLIMITE, test=demo)
         roomInfo["tempsLimite"] = TLIMITE
 
     elif typeJeu == "ChiffresEtLettres":
@@ -186,7 +187,6 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         roomInfo["joueursMax"] = JMAX
         roomInfo["tempsLimite"] = TLIMITE
         roomInfo["langue"] = params["jeuLang"]
-        roomInfo["timer"] = None
 
     if not params["room"]:
         roomInfo["objJeu"] = OJ
