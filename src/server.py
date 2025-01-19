@@ -430,23 +430,27 @@ def genereIndice(room):
     longueur=len(vraiMot)
     premlettre=vraiMot[0]
     nat=soup.find("a", class_="ex")
-    nature = nat.get_text(strip=True)
-    cara=nat.find_parent("li").get_text(strip=True)
-    caracteristique=cara.replace(nature, "").strip()
-    definition=caracteristique.split()
-    if (definition[0]=="v." or definition[0]=="adj."):
-        if "d" in definition[-2]:
-            print("ici3")
-            caracteristique = " ".join(definition[:-2])
-        elif "d" in definition[-3]:
-            print("ici1")
-            caracteristique = " ".join(definition[:-3])
-    
+    if nat==None:
+        caracteristique="pas de définition"
+    else:
+        nature = nat.get_text(strip=True)
+        cara=nat.find_parent("li").get_text(strip=True)
+        caracteristique=cara.replace(nature, "").strip()
+        definition=caracteristique.split()
+        if (definition[0]=="v." or definition[0]=="adj."):
+            if "d" in definition[-2]:
+                print("ici3")
+                caracteristique = " ".join(definition[:-2])
+            elif "d" in definition[-3]:
+                print("ici1")
+                caracteristique = " ".join(definition[:-3])
+        
     print("nat: ", nat)
     print("nature : ", nature)
     print("cara : ", cara)
     print("caracteristique : ", caracteristique)
     print("definition : ", definition)
+    
     indices={"1" : longueur, "2" : premlettre, "3" : caracteristique}
     return indices
     
