@@ -84,7 +84,16 @@ function fabriquerInput(dico) {
         label = document.createElement("label");
         label.setAttribute("for", dico["id"]);
         label.innerHTML = dico["label"]
-    } else {
+    } else if (type == "checkbox") {
+        elem = document.createElement("input");
+        elem.setAttribute("type", dico["type"]);
+        elem.setAttribute("id", dico["id"]);
+        if (dico["type"] == "number") elem.setAttribute("min", dico["min"])
+        label = document.createElement("label");
+        label.setAttribute("for", dico["id"]);
+        label.innerHTML = dico["label"];    
+    }
+    else {
         elem = document.createElement("input");
         elem.setAttribute("type", dico["type"]);
         elem.setAttribute("id", dico["id"]);

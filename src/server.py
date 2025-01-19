@@ -134,6 +134,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
     JMAX = 2 # joueurs max
     TLIMITE = 60 # temps limite
     ROUNDS = 2 # pour chiffres et lettres
+    DEMO = args.mode_demo
     modeScrabble = params.get("modeScrabble") == True
     print("mode scrabbel:", modeScrabble, params.get("modeScrabble"))
 
@@ -170,10 +171,10 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         OJ = BananaCafe(JMAX, params["jeuLang"])
 
     elif typeJeu == "BananaSolitaire":
-        OJ = BananaSolitaire(TT, params["jeuLang"])
+        OJ = BananaSolitaire(TT, params["jeuLang"], demo = DEMO)
 
     elif typeJeu == "BananaChrono":
-        OJ = BananaChrono(TT, JMAX, langue = params["jeuLang"])
+        OJ = BananaChrono(TT, JMAX, langue = params["jeuLang"], demo = DEMO)
 
     elif typeJeu == "CompteEstBon":
         OJ = CompteEstBon(JMAX, TLIMITE, test=demo)
@@ -429,23 +430,27 @@ def genereIndice(room):
     longueur=len(vraiMot)
     premlettre=vraiMot[0]
     nat=soup.find("a", class_="ex")
-    nature = nat.get_text(strip=True)
-    cara=nat.find_parent("li").get_text(strip=True)
-    caracteristique=cara.replace(nature, "").strip()
-    definition=caracteristique.split()
-    if (definition[0]=="v." or definition[0]=="adj."):
-        if "d" in definition[-2]:
-            print("ici3")
-            caracteristique = " ".join(definition[:-2])
-        elif "d" in definition[-3]:
-            print("ici1")
-            caracteristique = " ".join(definition[:-3])
-    
+    if nat==None:
+        caracteristique="pas de définition"
+    else:
+        nature = nat.get_text(strip=True)
+        cara=nat.find_parent("li").get_text(strip=True)
+        caracteristique=cara.replace(nature, "").strip()
+        definition=caracteristique.split()
+        if (definition[0]=="v." or definition[0]=="adj."):
+            if "d" in definition[-2]:
+                print("ici3")
+                caracteristique = " ".join(definition[:-2])
+            elif "d" in definition[-3]:
+                print("ici1")
+                caracteristique = " ".join(definition[:-3])
+        
     print("nat: ", nat)
     print("nature : ", nature)
     print("cara : ", cara)
     print("caracteristique : ", caracteristique)
     print("definition : ", definition)
+    
     indices={"1" : longueur, "2" : premlettre, "3" : caracteristique}
     return indices
     
@@ -1056,6 +1061,9 @@ if __name__ == "__main__":
                         default=2)
     parser.add_argument("-scrb", "--mode_scrabble", type=bool,
                         help="Definit si on compte les points par rapport a la longeur d'un mot ou par rapport a des points definie.",
+                        action=argp.BooleanOptionalAction)
+    parser.add_argument("-demo", "--mode_demo", type=bool,
+                        help="Si le parametre est passé le serveur est lancé en mode demo.",
                         action=argp.BooleanOptionalAction)
     args = parser.parse_args()
     # gDict["joueursMax"] = args.n_joueurs
