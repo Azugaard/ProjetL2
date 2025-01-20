@@ -17,8 +17,11 @@ Sortable.create(document.getElementById("main"), {
     onStart: function(){
         document.getElementById('plateau').style.overflow = "hidden";
     },
-    onEnd: function(){
+    onEnd: function(evt){
         document.getElementById('plateau').style.overflow = "scroll";
+        if (evt.item.children.length == 1 && evt.item.parentElement != document.getElementById("main")){
+            evt.item.children[0].style.visibility = "hidden"
+        }
     }
 });
 
@@ -67,6 +70,7 @@ let classesCartesTW =
     `min-h-[calc(${wCartesSM})] max-h-[100px] min-w-[calc(${wCartesSM})] max-w-[100px]` +
     ` text-[calc(${fontSM})]`;
 
+document.getElementById("main").classList.add(`min-h-[calc(${wCartesSM})]`)
 
 let tailleLignes = 
     ["h-[calc("+ wCartesSM +")]", "max-h-[100px]", 
@@ -111,9 +115,8 @@ function jeter(button){
     if (!existeUneAutreCarteAjeter){
         existeUneAutreCarteAjeter = true;
         carteAJeter = button.parentElement;
-        console.log("carte a jeter:", carteAJeter)
         lettre = carteAJeter.firstChild.textContent.trim();
-        console.log("lettre", lettre);
+        console.log("lettre a jeter: ", lettre);
         sio.emit("jeterBanana",(lettre));
     }
 }
@@ -131,10 +134,8 @@ function reset(){
 
 function jouer(){
     const grille = toTab();
-    console.log("grille : ", grille)
     if (estConnexe(grille)){
         sio.emit("verifGrille", grille);
-        console.log("coucou")
     } else {
         alert("Votre grille n'est pas connexe ce coup n'est donc pas valide")
     }
@@ -156,16 +157,14 @@ function genererSortable(cellule, l, c) {
     },
     onEnd : function (evt){
         cellule.classList.add("Lettre");
-        if (evt.item.children.length == 1){
-            evt.item.children[0].style.visibility = "hidden"
-        }
         document.getElementById('plateau').style.overflow = "scroll";
+        if (evt.item.children.length == 1 && evt.item.parentElement == document.getElementById("main")){
+            evt.item.children[0].style.visibility = "visible"
+        }
     },
     onStart: function(evt){
         cellule.classList.remove("Lettre");
-        if (evt.item.children.length == 1){
-            evt.item.children[0].style.visibility = "visible"
-        }
+        
         document.getElementById('plateau').style.overflow = "hidden";
     },
     animation: 0,
@@ -218,7 +217,7 @@ function toTab(){
     let cMax = -100;
     for (ligne of document.getElementById("plateau").children){
         for (cases of ligne.children){
-            if (cases.classList.contains("Lettre")){
+            if (cases.children.length > 0){
                 let l;
                 let c;
                 for (attrClasse of cases.classList) {
@@ -251,7 +250,7 @@ function toTab(){
         for (let colonne = 0; colonne < nombreColonne; colonne++){
             let caselettre = document.getElementById(`l${ligne}-c${colonne}`);
             let lettre = "."
-            if (caselettre.children.length >= 1 && caselettre.classList.contains("Lettre")){
+            if (caselettre.children.length >= 1){
                 lettre = caselettre.firstChild.innerText;
             }
             lignetab.push(lettre)
@@ -296,9 +295,7 @@ function estConnexe(lettres){
         j++;
     }
     visitees = [];
-    console.log(lettres)
     // console.log(composantes)
-    console.log(premiereLettreLigne,premierLettreColonne)
     composanteConnexe(premiereLettreLigne, premierLettreColonne , composante, composantes, visitees);
     dejaVu = [];
     for (let ligne of composantes){
@@ -308,7 +305,6 @@ function estConnexe(lettres){
             }
         }
     }
-    console.log(composantes)
     return dejaVu.length <= 2;
 }
 
@@ -393,9 +389,9 @@ sio.on("connected", () => {
 });
 
 sio.on("jeterCarte", (data) => {
-    console.log("deck sur le serveur avant modif : ", data.oldmain);
-    console.log("deck local avant modif : ", deck);
-    console.log(sontListesEgale(data.oldmain,deck))
+    console.log("deck sur le serveur avant modif : ", data.oldmain.sort());
+    console.log("deck local avant modif : ", deck.sort());
+    console.log(sontListesEgale(data.oldmain.sort(),deck.sort()))
     if (!sontListesEgale(data.oldmain,deck)){
         deck = data.oldmain;
         reset();
@@ -409,7 +405,7 @@ sio.on("jeterCarte", (data) => {
         for (let carte of data.cartes){
             ajouterEnMain(String(carte));
         }
-        console.log(data.cartes)
+        console.log("carte envoye par le serveur: ",data.cartes)
         alert(data.raison);
         let indice = -1;
         let found = false;
