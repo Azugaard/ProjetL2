@@ -254,7 +254,7 @@ def bananaSolverRec(
         grid: list[list[tuple[str, str]]],\
         toTreat: list[tuple[int,int]],\
         letters: list[str],
-    ) -> list[list[tuple[str, str]]]:
+    ) -> list[list[str]]:
     """
     Finds a table of Banana Split where all of our given letters are used up in the game
 
