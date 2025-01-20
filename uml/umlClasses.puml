@@ -5,11 +5,11 @@ class Joueur {
     - main: list[Carte]
     __
     + <<create>> Joueur(nom: str, socketId: str)
-    + aEnMain(carte: Carte): bool
+    + aEnMain(element: any): bool
     + ajouteEnMain(element: any)
     + enleveDeMain(element: any): (any|None)
     ..Setters..
-    + setMain(cartes: list[any])
+    + setMain(elements: list[any])
     ..Getters..
     + getNom(): str
     + getSocketId(): str
@@ -50,7 +50,7 @@ abstract class Jeu {
     + enleveJoueur(socketId: str): bool
     + estPlein(): bool
     ..Setters..
-    + setJoueurMax(limit: int)
+    + setJoueursMax(limit: int)
     + setJeuEnCours(etat: bool)
     ..Getters..
     + getNomDuJeu() : str
@@ -74,29 +74,38 @@ note left of Jeu::__eq__
 end note
 
 abstract class JeuLettre extends Jeu {
-    + {static} dictionnaire: set[str]
+    + {static} dictionnaire: dict[str, set[str]]
     + {static} /lenMotMax: int
+    - langue
     __
-    + {abstract} <<create>> JeuLettre(nomDuJeu: str, joueursMax: int = 1)
+    + {abstract} <<create>> JeuLettre(nomDuJeu: str, joueursMax: int = 1, langue: str = "FR")
+    + estValide(mot: str): bool
+    ..Setters..
+    + setLangue(langue: str)
+    ..Getters..
+    + getLangue(): str
 }
 note left of JeuLettre::dictionnaire
     Vue que ce sont des jeux de mots,
     on a un dictionnaire de mots valides
-    pour les jeux
+    pour les jeux.
+    De la forme: {langue: ens. de mots}
+    (pour l'instant on a que 'EN', 'FR')
 end note
 
 class PlusLongMot extends JeuLettre {
     + {static} <<readonly>> ALPHABET: list[str]
     + {static} /POINTS_LETTRES: dict[str,int]
-    - tentativesJoueurs: dict[str, dict]
+    - tentativesJoueurs: dict[str, dict[str, any]]
     - lettres: str
-    - numLettresMax: int
     - typesLettres: list[str]
+    - numLettresMax: int
     + modeScrabble: bool
     __
     + <<create>> PlusLongMot(joueursMax: int = 2,
     \t\t\t        lettresMax: int = 10,
-    \t\t\t        scrabble: bool = False)
+    \t\t\t        scrabble: bool = False,
+    \t\t\t        langue: str = "FR")
     + ajouteTentativeJoueur(pseudo: str, tentative: str)
     + ajouteJoueur(joueur: Joueur): bool {redefines:Jeu::ajouteJoueur()}
     + calcValeurMot(mot: str): int
@@ -104,8 +113,8 @@ class PlusLongMot extends JeuLettre {
     + piocheLettre(typeLettre: str): str
     + genererLettres()
     + motMax(wordList: set[str] = None,
-    \t    lettresPermis: list[str] = this._lettres): tuple[str, int]
-    + estValide(mot: str): bool
+    \t    lettresPermis: list[str] = None): tuple[str, int]
+    + estValide(mot: str): bool {redefines: JeuLettre::estValide}
     ..Setters..
     + setLettresMax(limit: int)
     + ajoutTypeLettre(val: str)
@@ -273,22 +282,23 @@ abstract class Banana extends JeuLettre {
     - regime: list[str]
     - tailleTirage: int
     ___
-    + {abstract} <<create>> Banana(nomDuJeu: str, tailleTirage: int, joueursMax: int = 8)
+    + {abstract} <<create>> Banana(nomDuJeu: str, tailleTirage: int,
+    \t\t\t                         joueursMax: int = 8, langue: str = "FR" )
     + distribuerLettres()
     + ajouteAuRegime(lettre: str)
     + enleveDeRegime(lettre: str)
     + enleveDeRegime(lettre: str): str
-    + popRegime(): str
     + piocherLettres(socketId: str, nbLettres: int = 1): list[str]
     ..Getters..
     + getTailleTirage(): int
+    + popRegime(): str
     + getRegime(): list[str]
 }
 
 class BananaCafe extends Banana {
     - /tailleTirage: int
     __
-    + <<create>> BananaCafe(joueursMax: int = 8)
+    + <<create>> BananaCafe(joueursMax: int = 8, langue: str = "FR")
     + {static} calculeTailleTirage(nbJoueurs: int): int
     + jeterLettre(socketId: str, aJeter: str): list [str]
 }
@@ -300,8 +310,9 @@ end note
 class BananaChrono extends Banana {
     - tempsLImite: int
     __
-    + <<create>> BananaChrono(tailleTirage: int, joueursMax: int = 8, tempsLImite: int = 30)
-    +distribuerLettres(): list[str] {redefines Banana::distribuerLettres}
+    + <<create>> BananaChrono(tailleTirage: int, joueursMax: int = 8,
+    \t\t\t                   tempsLImite: int = 30, langue: str = "FR")
+    + distribuerLettres(): list[str] {redefines Banana::distribuerLettres}
     ..Getters..
     + getTempsLimite(): int
 }
@@ -309,22 +320,33 @@ class BananaChrono extends Banana {
 class BananaSolitaire extends Banana {
     - joueursMax: int = 1
     __
-    + <<create>> BananaSolitaire(tailleTirage: int)
+    + <<create>> BananaSolitaire(tailleTirage: int, langue: str = "FR")
 }
 
 class CompteEstBon extends Jeu {
     + {static} OPERANDS_PIOCHABLE: list[int]
     + {static} OPERATEURS: list[str]
-    - tempsLimite: int
-    - aRetrouver: int
+    - aObtenir: int
     - nombresAUtiliser: list[int]
     - reponsesJoueurs: dict[str, int]
+    - tempsLimite: int
     __
     + <<create>> CompteEstBon(joueursMax: int, tempsLimite: int)
-    + tentativesJoueurs(expression: str): tuple[bool, int]
+    + verificationTentativeComplet(etapes: list[str])
     + genererNombresAUtiliser(): list[int]
+    + tentativesJoueurs(expression: str): tuple[bool, int]
+    + calculerGagnants(): list[str]
+    + toutesLesReponses(): bool
+    ..Setters..
+    + setReponseJueur(reponse: int, joueur: Joueur)
+    + setAObtenir(num: int)
     ..Getters..
     + getNombresAUtiliser(): list[int]
+    + getAObtenir(): int
+    ..Private Methods..
+    - verifUneTentative(expression: str): tuple[bool, int]
+    - reponseOptimale(res: int = -1, listeNombres: list[int] = None,
+    \t\t\t          stringCalc:str = "", premiereIteration: bool = False)
 }
 note left of CompteEstBon::tentativesJoueurs
     Si l'expression est valide:
@@ -332,6 +354,23 @@ note left of CompteEstBon::tentativesJoueurs
     sinon:
         renvoi (False, 0)
 end note
+
+class ChiffresEtLettres extends Jeu {
+    - nbJeuxTotal: int
+    - nbJeuEnCours: int = 0
+    - scores: dict[str, int] = {}
+    __
+    + <<create>> ChiffresEtLettres(joueursMax: int = 2, nbRounds: int = 2)
+    + initialiseScoreJoueur(pseudo: str)
+    + avancerNbJeu()
+    ..Getters..
+    + getJeuxTotales(): int
+    + getNbJeuEnCours(): int
+    + getScores(): dict[str, int]
+    + getScoreJoueur(pseudo: str): int
+    + ajoutePoints(nouveauPoints: int, pseudo: str): int
+}
+
 
 Joueur "-joueurs *" <-- Jeu: Participe a >
 
