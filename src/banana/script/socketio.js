@@ -389,8 +389,9 @@ sio.on("connected", () => {
 });
 
 sio.on("jeterCarte", (data) => {
+    deck.sort();
     console.log("deck sur le serveur avant modif : ", data.oldmain.sort());
-    console.log("deck local avant modif : ", deck.sort());
+    console.log("deck local avant modif : ", deck);
     console.log(sontListesEgale(data.oldmain.sort(),deck.sort()))
     if (!sontListesEgale(data.oldmain,deck)){
         deck = data.oldmain;
@@ -401,7 +402,8 @@ sio.on("jeterCarte", (data) => {
         alert("Vous ne pouvez pas jeter de carte\n Raison : "+data.raison);
     } else {
         
-        const valeur = carteAJeter.textContent.trim();
+        const valeur = carteAJeter.textContent.trim().slice(0,-1);
+        console.log("Carte a jeter = ",valeur)
         for (let carte of data.cartes){
             ajouterEnMain(String(carte));
         }
@@ -424,6 +426,7 @@ sio.on("jeterCarte", (data) => {
     }
     carteAJeter = -1;
     existeUneAutreCarteAjeter = false;
+    deck.sort();
     console.log("deck local apres modif",deck)
 });
 

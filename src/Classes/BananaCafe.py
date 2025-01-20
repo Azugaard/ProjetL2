@@ -38,7 +38,10 @@ class BananaCafe(Banana):
         """
         nouvellesLettresPioche = []
         res = self.getJoueurFromSockID(socketId).enleveDeMain(aJeter) 
+        joueur = self.getJoueurFromSockID(socketId)
+        joueur.trieMain()
         if res is not None:
             self.ajouteAuRegime(res)
             nouvellesLettresPioche = self.piocherLettres(socketId, 3)
+        
         return nouvellesLettresPioche

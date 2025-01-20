@@ -10,6 +10,9 @@ class Joueur:
     def aEnMain(self, element: any) -> bool:
         """Verifie si un joueur a quelque chose en main"""
         return element in self._main
+    
+    def trieMain(self):
+        self._main.sort()
 
     def ajouteEnMain(self, element: any):
         """ajoute un element dans la main du joueur"""
