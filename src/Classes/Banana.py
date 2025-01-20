@@ -23,9 +23,6 @@ class Banana(JeuLettre, ABC):
             for joueur in self.getJoueurs():
                 self.piocherLettres(joueur.getSocketId(), self._tailleTirage)
     
-    def getRegime(self) -> list[str]:
-        """Renvoi le regime courant"""
-        return self._regime.copy()
     
     def ajouteAuRegime(self, lettre: str):
         """Ajoute un lettre donnee au debut du regime (pour garder un peut de hasard)"""
@@ -47,16 +44,6 @@ class Banana(JeuLettre, ABC):
             i += 1
         
         return throwAway
-    
-    def getTailleTirage(self) -> int:
-        """Renvoi la taille de tirage du jeu"""
-        return self._tailleTirage
-        
-    def popRegime(self) -> str:
-        """Juste pop le dernier element du regime"""
-        #! this function exists beacause of how piocherLettres is implemented with the socketID. 
-        #! Maybe we can implement it differently at one point??
-        return self._regime.pop()
 
     def piocherLettres(self, socketId: str, nbLettres: int = 1) -> list[str]:
         """
@@ -76,4 +63,18 @@ class Banana(JeuLettre, ABC):
             lettresPiochees.append(lettre)
             joueur.ajouteEnMain(lettre)
         return lettresPiochees
+
+    def getTailleTirage(self) -> int:
+        """Renvoi la taille de tirage du jeu"""
+        return self._tailleTirage
+        
+    def popRegime(self) -> str:
+        """Juste pop le dernier element du regime"""
+        #! this function exists beacause of how piocherLettres is implemented with the socketID. 
+        #! Maybe we can implement it differently at one point??
+        return self._regime.pop()
+
+    def getRegime(self) -> list[str]:
+        """Renvoi le regime courant"""
+        return self._regime.copy()
     

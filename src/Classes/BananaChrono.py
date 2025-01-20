@@ -9,7 +9,8 @@ class BananaChrono(Banana):
         super().__init__("BananaChrono", tailleTirage, joueursMax, langue, demo)
         self._tempsLimite = tempsLimite
     
-    def getTempsLimite(self) -> int:
+    #? this method is never actaully used? because this game doesn't actually use a timer?? (why chrono then????)
+    def getTempsLimite(self) -> int: 
         """Renvoi le temps limtie en seconds de la partie de jeu"""
         return self._tempsLimite
 
@@ -19,7 +20,7 @@ class BananaChrono(Banana):
         Distribue les memes lettres aux mains de tout
         les joueurs + renvoi la liste resultant
         """
-        if self._demo == True :
+        if self._demo:
             for joueur in self.getJoueurs():
                 for lettre in "BONJOURRULE" :
                     joueur.ajouteEnMain(lettre)

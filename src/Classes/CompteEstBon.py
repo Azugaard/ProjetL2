@@ -117,9 +117,10 @@ class CompteEstBon(Jeu):
 
         return self._nombresAUtiliser.copy()
 
-    def _reponseOptimale(self, res = -1, listeNombres = [], stringCalc = "", premiereIteration = False):
+    def _reponseOptimale(self, res = -1, listeNombres = None, stringCalc = "", premiereIteration = False):
         """Calcule la meilleure reponse possible avec des nombres donnes"""
         global reponseLPO1, reponseLPO2
+        listeNombres = [] if listeNombres is None else listeNombres
 
         if premiereIteration:
             for i, elem in enumerate(listeNombres):

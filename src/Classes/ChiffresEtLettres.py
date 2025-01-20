@@ -17,19 +17,19 @@ class ChiffresEtLettres(Jeu):
         """Avance le nombre de jeu par 1"""
         self._nbJeuEnCours += 1
 
-    def getJeuxTotales(self):
+    def getJeuxTotales(self) -> int:
         """Renvoie le nombre total """
         return self._nbJeuxTotale
     
-    def getNbJeuEnCours(self):
+    def getNbJeuEnCours(self) -> int:
         """Renvoie le nombre de jeu en cours"""
         return self._nbJeuEnCours
     
-    def getScores(self):
+    def getScores(self) -> dict[str, int]:
         """Renvoie une copie du dictionnaire de scores"""
         return self._scores.copy()
     
-    def getScoreJoueur(self, pseudo: str):
+    def getScoreJoueur(self, pseudo: str) -> int:
         """Renvoie le score pour un joueur identifie par son SID"""
         return self._scores[pseudo]
     

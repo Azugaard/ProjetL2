@@ -150,13 +150,9 @@ class JeuLettre(Jeu, ABC):
     
     lenMotMax = len(max(dictionnaire, key=lambda w: len(w))) #? I never use this?????
 
-    def __init__(self, nomDuJeu: str, joueursMax: int = 1, langue = "FR"):
+    def __init__(self, nomDuJeu: str, joueursMax: int = 1, langue: str = "FR"):
         super().__init__(nomDuJeu, joueursMax)
         self._langue = langue
-    
-    def getLangue(self) -> str:
-        """Renvoi la language courant du dictionnaire de jeu"""
-        return self._langue
     
     def setLangue(self, langue: str):
         """Met a jour la langue du dictionnaire de jeu"""
@@ -164,6 +160,9 @@ class JeuLettre(Jeu, ABC):
         if langue in JeuLettre.dictionnaire:
             self._langue = langue
             
+    def getLangue(self) -> str:
+        """Renvoi la language courant du dictionnaire de jeu"""
+        return self._langue
     
     def estValide(self, mot: str) -> bool:
         """Renvoi si un mot donnee est present dans JeuLettre.dictionnaire"""
