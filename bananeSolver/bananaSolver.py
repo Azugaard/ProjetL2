@@ -247,14 +247,6 @@ def rectifyBounds(grid, gridSize: tuple[int,int], positions) -> tuple[tuple[int,
     # on change seulement le offset si on ajoute un ligne au debut, ou un colonne au debut
     return (nGridR, nGridC), (topRow, leftCol)
 
-
-def iCharInWord(word: str, char:str) -> list[int]:
-    lst = []
-    for i in range(len(word)):
-        if word[i] == char:
-            lst.append(i)
-    return lst
-
 def bananaSolverRec(
         wordlist: set[str],\
         offsets: tuple[int, int],\
