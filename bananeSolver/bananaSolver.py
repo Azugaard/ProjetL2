@@ -262,7 +262,6 @@ def bananaSolverRec(
         grid: list[list[tuple[str, str]]],\
         toTreat: list[tuple[int,int]],\
         letters: list[str],
-        depth: int = 0
     ) -> list[list[tuple[str, str]]]:
     """
     Finds a table of Banana Split where all of our given letters are used up in the game
@@ -277,8 +276,7 @@ def bananaSolverRec(
 
     @returns the first found result grid that uses up all letters. If not such grids are found, it returns an empty list []
     """
-    # the recursion depth is capped at the initial amount of characters in letters
-    if not toTreat and letters:# or depth > 800:
+    if not toTreat and letters:
         return []
     elif not letters:
         return grid
@@ -354,7 +352,7 @@ def bananaSolverRec(
                         copiedLetters.remove(nChar)
 
                             
-                result = bananaSolverRec(wordlist, (ro+nro, co+nco), newGridSize, copiedGrid, copiedToTreat, copiedLetters, depth + 1)
+                result = bananaSolverRec(wordlist, (ro+nro, co+nco), newGridSize, copiedGrid, copiedToTreat, copiedLetters)
             i += 1
 
         # if no words can be placed on the current position, try on the next position
@@ -365,8 +363,7 @@ def bananaSolverRec(
                              gridSize,
                              [line.copy() for line in grid],
                              toTreat.copy(),
-                             letters.copy(),
-                             depth + 1)
+                             letters.copy())
         
         return result
 

@@ -52,7 +52,7 @@ def timedAlgo(wordlist: set[str], letters: list[str]):
 
 results = []
 REPS = 16
-HAND = 144
+HAND = 32
 letters = random.sample(TIRAGE_COMPLET, HAND)
 for i in range(REPS):
     random.shuffle(DICT)
