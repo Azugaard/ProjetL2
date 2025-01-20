@@ -859,6 +859,7 @@ def onJeterBanana(data):
         flio.emit("fonctionaliteIndisponible")
         return None
     main = rooms[getRoom(fl.request.sid)]["objJeu"].getJoueurFromSockID(fl.request.sid).getMain()
+    print("main:", main)
     carte = data
     if carte not in main:
         flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "la carte jeter n'est pas dans la main", "code" : 1, "oldmain" : main})
@@ -866,6 +867,7 @@ def onJeterBanana(data):
         flio.emit("jeterCarte", {"estValide": False, "cartes": [], "raison": "pas assez de cartes dans le régime", "code" : 2, "oldmain" : main})
     else :
         lettresAEnvoyer = rooms[room]["objJeu"].jeterLettre(fl.request.sid, carte)
+        print("main apres jet: ",rooms[getRoom(fl.request.sid)]["objJeu"].getJoueurFromSockID(fl.request.sid).getMain())
         flio.emit("jeterCarte", {"estValide": True, "cartes": lettresAEnvoyer, "raison": "l'échange a été fait", "code" : 0, "oldmain" : main})
 
 
