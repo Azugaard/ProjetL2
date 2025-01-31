@@ -51,11 +51,12 @@ def timedAlgo(wordlist: set[str], letters: list[str]):
 
 
 results = []
-REPS = 16
-HAND = 144
+REPS = 4
+HAND = 32
 letters = random.sample(TIRAGE_COMPLET, HAND)
 for i in range(REPS):
     random.shuffle(DICT)
+    print(" ".join(letters))
     res = timedAlgo(DICT, letters)
     print(f"{i+1}/{REPS}")
     print(f"time: {round(res[0], 2)}")

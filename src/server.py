@@ -92,7 +92,7 @@ def getRoomsDispo() -> dict[str, dict]:
         if roomInfo["objJeu"] == None:
             continue
         if "objJeuPrincipale" in roomInfo:
-            nomDuJeu = "Chiffres Et Lettres"
+            nomDuJeu = "ChiffresEtLettres"
         else:
             nomDuJeu = roomInfo["objJeu"].getNomDuJeu()
         # si ce jeu n'a pas encore commence 
@@ -102,7 +102,7 @@ def getRoomsDispo() -> dict[str, dict]:
                 "nomDuJeu": nomDuJeu, 
                 "numJoueurs": roomInfo["objJeu"].getNumJoueurs(),
             }
-            if nomDuJeu != "CompteEstBon":
+            if nomDuJeu != "CompteEstBon" and nomDuJeu != "ChiffresEtLettres":
                 roomsDisponibles[roomId]["jeuLang"] = roomInfo["objJeu"].getLangue()
             # seulement Mot Plus Long n'a pas de limite de joueurs
             if nomDuJeu != "MPL":
