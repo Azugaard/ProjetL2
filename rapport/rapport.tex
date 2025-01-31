@@ -1,0 +1,236 @@
+\documentclass{article}
+
+\usepackage[french]{babel} % Typographie et langue française
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc} % Encodage des caractères pour une meilleure gestion de la langue
+\usepackage[utf8]{inputenc} % Encodage UTF-8
+\usepackage{float}
+\usepackage{graphicx} % figures
+\usepackage{hyperref} % hyperliens
+\usepackage{amsmath,amsfonts,amssymb} % écriture mathématique
+\usepackage{algorithm} % écrire un algorithme
+\usepackage{algpseudocode} % écrire du pseudo-code
+
+% RAJOUTER DES COMMENTAIRES A NOS NOMS
+\usepackage[]{xcolor} % permet de charger des couleurs personnalisées
+\definecolor{aliceblue}{rgb}{0.94, 0.97, 1.0}
+\definecolor{darkred}{rgb}{0.65,0.15,0.25}
+\definecolor{asparagus}{rgb}{0.53, 0.66, 0.42}
+\newcommand{\thor}[1]{{\bf \textcolor{blue}{{\fbox{Thor:} #1}}}}
+\newcommand{\ema}[1]{{\bf \textcolor{orange}{{\fbox{Ema:} #1}}}}
+\newcommand{\khalil}[1]{{\bf \textcolor{asparagus}{{\fbox{Khalil:} #1}}}}
+
+\title{Rapport de projet HAI405I Groupe 13}
+\author{Ema Fischerova, Thor Naughton, Maxime Roche, Khalil Elhajoui}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+
+\section*{Introduction}
+Ce travail a été réaliser dans le cadre de l'UE HAI405I: Projet de programmation. Ce dernier intervient
+dans le cadre de la deuxième année du parcours licence informatique de la faculté des sciences le sujet que nous
+avons eu à traiter était la création d'un serveur de jeu de sociéte basé sur des jeux de cartes (lettres ou nombres).
+Le groupe 13 est composé de Ema Fischerova, Thor Naughton, Maxime Roche ainsi que Khalil Elhajoui. 
+
+Le projet s'est déroulé en deux semaines de Sprint. La première semaine (du 10 Décembre 2024 au 18 Décembre 2024) consistait en la création du serveur
+ainsi que des deux jeux Le Mot Le Plus Long fonctionnant sur un client web ainsi que terminal avec un mode de jeu Scrabble, et Opti'Mot, la semaine ce 
+finissant par un oral de présentation. 
+
+La deuxième semaine (du 13 Janvier 2025 au 20 Janvier 2025) elle nécéssitait l'implémentation de 
+trois variantes du jeux Bananagrammes (Banana café, Banana Chrono, Banana Solitaire), ainsi que les jeux Le Compte est Bon et Des Chiffres et des lettres
+(ce dernier consistant en deux partie du Mot Le Plus Long suivie d'une partie du Compte est Bon), et enfin un Banana Solver algortihme permettant,
+a partir d'un tirage de lettres et d'un dictionnaire de mot de générer une grille de Bananagrammes valide.
+
+Nous aborderons dans un premier temps l'organisation 
+lié à la réalisation du projet et la facon de ce répartir le travail. Puis nous aborderons les différentes étapes qui ont permi d'aboutir au Banana Solver, puis 
+enfin nous concluerons sur une anlayse sur les difficulté lié à la mise en place de ce Projet. 
+
+\section{Organisation et répartition du travail}
+L'organisation de travail s'est fait, pour les deux sprints, de la manière suivante: au début, nous avons eu une réunion pour se repartir les parties
+générales que nous allons chacun commencer avec, pour avoir des bases sur lesquelles nous pouvions ensuite collaborer. Une fois fini avec
+sa partie, chaque personne pouvait se trouver, elle-même, des tâches à réaliser en regardant dans la liste TODO (Sprint.1), dans les issues (Sprint.2),
+dans les présentations de projet ou en demandant les autres membres du groupe.
+
+Le premier changement que nous avons fait entre les deux sprints était une gestion des tâches à faire et bugs différente. Pendant le premier sprint, nous
+avions juste une simple liste TODO dans le fichier README. Le problème avec cela était que les tâches n'étaient pas détaillées et c'était facile à oublier
+de mettre à jour ce que nous avons fait. A cause de ces raisons, nous avons décider d'utiliser les issues de Gitlab. Les issues nous permettent de mener
+des discussions sous chaque issue, d'ajouter des labels variées (TODO, BUG, ...), d'assigner des tâches aux personnes spécifiques et c'est en général
+un système beaucoup plus facile et clair à manipuler.
+
+Nous avons aussi remarqué pendant le premier sprint que comme chaque personne était concentrée sûr ses propre tâches, nous n'étions pas 
+au courant de ce que faisaient les autres membres du groupe. Pour le deuxième sprint nous avons alors décider de faire des petits rendez-vous chaque matin
+pour s'informer du progrès que nous avons fait et de ce que nous allons faire prochainement. 
+
+
+\newpage
+\section{Banana Solver}
+Le bananaSolver est un algorithme qui est censé former une grille valide pour le jeu Bananagrams (qui prend un forme similaire au scrabble). L'idée de l'algorithme est qu'étant donné un liste de lettres utilisable et un dictionnaire de mots valides, il construit un tableau ressemblant à du scrabble, qui utilise toutes les lettres données. Pour que le tableau résultant soit valide, il faut satisfaire les conditions suivantes:
+\begin{enumerate}
+	\item Il doit poser toutes les lettres qui sont données.
+	\item Tous les mots posés horizontalement (lecture gauche -> droite) et verticalement (lecture haut -> bas) sont des mots valides dans le dictionnaire. Cela s'applique également aux mots formés par adjacence (deux mots placés côte à côte)
+	\item Le résultat final doit être connexe. C'est-à-dire que tout mot doit être formé à partir d'au moins un autre mot déjà posé sur la grille (plusieurs intersections possibles). Cela ne s'applique pas au mot initial.
+\end{enumerate}
+
+Pour le bananaSolver, on a choisi d'utiliser la récursivité, et à chaque appel récursif, l'algorithme cherchera la première occurrence d'un tableau valide.
+L'appel du bananaSolver est constitué de deux fonctions principales: bananaSolverRec, qui est la fonction récursive. Puis bananaSolver qui initialise l'appel de bananaSolverRec.
+Il y a aussi plusieurs fonctions intermédiaires que nous utilisons dans bananaSolverRec qui ont des fonctionnalités parmis les suivantes:
+\begin{itemize}
+	\item vérifier si un mot peut être posé à cet endroit;
+	\item agrandir le tableau dynamiquement si un mot placé à un endroit dépasse les bordures; 
+	\item placer un mot sur le tableau. 
+\end{itemize}
+Mais ces fonctions ne sont pas assez pertinentes pour être expliquées en détail ici.
+
+\subsection{L'algorithme bananaSolver}
+
+
+
+\hyperlink{bananasolver}{\textit{Voir Algorithme 1}}
+
+
+Le principe de cet algorithme est: 
+Pour chaque mot qu'on peut former avec nos lettres initiales, on lance bananaSolverRec avec ce mot en tant que premier mot posé sur la grille.
+Pour chaque mot on doit alors:
+\begin{itemize}
+	\item Crée une pile et ajoute la position + direction de chaque lettre de notre mot. Le premier mot posé est toujours horizontal, donc la direction est 'h'. Et vu qu'il y a qu'un seul mot sur la grille, les positions dans la pile sont toutes comme ceci: (0, position du lettre dans le mot)
+	\item faire une copie de nos lettres en enlevant une fois chaque lettre dans le mot
+	\item initialiser la grille ou nous poserons tous les mots
+\end{itemize}
+Puis on lance pour chaque mot, un appel récursif avec ces données. On lance un nouvel appel récursif avec un nouveau mot seulement si on a pas trouvé une solution pour le mot actuel.
+Il y a aussi dans bananaSolverRec des paramètres pour un offset de position, et la taille de la grille courante. On utilise un offset pour les positions de la pile car c'est moins coûteux (au lieu de mettre à jour chaque position de la pile à chaque fois qu'on modifie la taille de la grille)
+
+\subsection{L'algorithme bananaSolverRec}
+
+Cet algorithme est beaucoup plus grand que bananaSolver, du coup on se contentera d'expliquer simplement son fonctionnement au lieu d'écrire tout le pseudo code.
+Voici la signature du fonction:
+
+\Call{bananaSolverRec}{wordlist: ensemble de strings, offset: tuple de entier, tailleGrille: tuple de entier, grille: grille de lettres avec directions, aTraiter: pile de tuples d'entiers, lettres: liste de characteres}: grille de lettres
+
+
+\subsubsection{Cas de bases}
+\begin{itemize}
+	\item Si la pile de traitement est vide et si il reste des lettres, renvoie une liste vide
+	\item Sinon si toutes les lettres ont été placés, renvoie la grille résultante
+\end{itemize}
+
+\subsubsection{Cas Recurrent}
+
+L’algorithme dépile une position de $aTraiter$ et puis récupère sa lettre et direction depuis la grille. On filtre ensuite le $wordlist$ pour trouver tous les mots que nous pouvons former à partir de la lettre dépilée + les lettres restantes + d'autres lettres déjà sur la grille sur l'axe opposé du lettre dépilée (pour les mots qui s'entrecroisent) - ce filtrage ne modifie pas la wordlist, mais en crée une nouvelle.
+
+Ensuite pour chaque mot du filtrage tant qu'un résultat n'a pas été trouvé, il vérifie que le mot peut être placé sur la position de pillée (Càd: les mots entrecroisés et adjacents sont valides). Si le mot peut être placé ici, il est placé sur la grille, puis toutes les positions des lettres de ce mot sont empilés dans la pile aTraiter, ensuite il y a un nouveau appel récursif (toujours avec la même $wordlist$ initiale de la fonction \Call{bananaSolver}) avec les nouvelles données. Si l'algo ne trouve pas de résultat à partir de ce mot, il refait la même chose avec le prochain mot de la wordlist filtrée.
+
+Si aucun mot du filtrage ne peut être placé à cette position, l’algo fait un appel récursif de plus. Mais cette fois sans changements dans la grille, seulement sur la prochaine position dans la pile.
+Enfin, il renvoie le résultat si un de ces appels récursifs en ont trouvé un, sinon il renvoie une liste vide.
+
+
+
+
+\subsection{Performance}
+
+L'algorithme n'est pas extrêmement performant, parfois le mot initial est ce qui fait ralentir l'exécution (une fois l'exécution a pris 1 minute 10, et une autre fois 5 minutes, juste avec des mots initiaux différents). Malheureusement la relation entre le mot initial et le temps d'exécution n’est pas évidente.
+Dans le pire des cas (aucun réponse n’est trouvable) on traite toutes les branches de choix possibles de la fonction récursive, c'est à dire que dans "l'arbre" d'appels récursifs d'arité $w$ (taille du wordlist initial) et de profondeur max $l$ (nos lettres initiales / la taille max que peut avoir la pile $aTraiter$), on parcourt chaque noeud possible. Cela nous donne un temps d'exécution de $$w\sum^{l-1}_{k=0}{w^k} = w\left(\frac{1-w^l}{1-w}\right) = O\left(\frac{w-w^{l+1}}{1-w}\right)$$
+A chaque appel récursif il y aura moins de mots à traiter puisqu’il y a moins de lettres restantes, mais c'est un peu aléatoire, donc on peut pas déterminer un calcul plus précis.
+
+\subsection{Tests}
+
+Pour les tests c'était plutôt simple, il fallait vérifier que toutes les lettres initiales étaient utilisées, puis il fallait vérifier que tous les mots dans la grille sont présents dans notre dictionnaire de mots.
+On a aussi effectué d'autres petites têtes contrôlées pour vérifier que le système d'entrecroisements et d'adjacence fonctionnait correctement. On a fait cela en donnant à l'algo un petit dictionnaire et des lettres qui font qu'il pouvait seulement former les grilles spécifiques que nous voulions. Si il n'arrivait pas à former cette grille, ça veut dire qu’on a une condition qui n’était pas traitée quelque part dans le code.
+
+Exemple:
+Avec les lettres "JUSTNHIOORNONE" et les mots \{JUST, UNION, THORN, NONE\}, on voulait recevoir la grille suivante:
+$$\begin{matrix}
+J&U&S&T\\ 
+&N& &H\\ 
+&I& &O\\ 
+&O& &R\\ 
+&N&O&N&E 
+\end{matrix}$$
+\newpage
+
+\subsection{Annexe}
+
+\begin{algorithm}
+    \hypertarget{bananasolver}{}
+    \label{bananasolver}
+    \caption{Banana Solver initialisation}
+    \begin{algorithmic}
+    % Description des variables
+    
+    \State $lettresLst$: liste des lettres qui nous est autorisé d'utiliser
+    \State $motsDepart$: ensemble de tous les mots qui peuvent être formés avec $lettresLst$
+    \State $resultat$: liste ou nous recevrons la grille résultante (si il y en a une)
+    \State $tailleMot$: entier
+    \State $aTraiter$: pile de tuples $(entier,entier)$ contenant les positions sur la grille de toutes les lettres qu'on a déjà posé
+    \State $lettresCopy$: liste de lettres
+    \State $grille$: tableau 2D de tuples $(lettre, direction)$ des lettres qu'on a placé. La direction est soit 'h' soit 'v', représentant si cette lettre appartient à un mot placé horizontalement ou verticalement.
+    
+    \Function{bananaSolver}{dictionnaire: Ensemble de mots, lettres: un chaine de caractères}
+        \State $lettresLst \gets$ \Call{SplitParChar}{$lettres$}
+        \State $motsDepart \gets \emptyset$
+        \ForAll{$mot \in dictionnaire$}
+            \If{les fréquences de lettres de $mot$ ne dépassent pas ceux de $lettresLst$}
+                \State $motsDepart \gets motsDepart \cup \{mot\}$
+            \EndIf
+        \EndFor
+        
+        \State $resultat \gets \varnothing$
+        \ForAll{$mot \in motsDepart$ tant que $resultat = \varnothing$} \Comment{Essai pour chaque mot initial different}
+            \State $tailleMot \gets$ \Call{Taille}{$mot$}
+            \State $aTraiter \gets \Call{CreePile}$
+            \State $lettresCopy \gets$ \Call{Copie}{$lettres$} \Comment{On enleve les lettres du mot parmi ceux qu'on peut utiliser}
+            \State $grille \gets [[]]$
+            \For{$i$ tels que $0 < i \leq tailleMot$}
+                \State \Call{EnleveLettre}{$lettresCopy$, $mot[i]$}
+                \State \Call{Empile}{$aTraiter$, $(0, i)$} \Comment{Empile les positions de chaque caractère dans la grille}
+                \State $grille[0][i] \gets (mot[i], \text{'h'})$
+            \EndFor
+    
+            \State $resultat \gets$ \Call{bananaSolverRec}{$motsDepart, (0,0), (0, tailleMot), grille, aTraiter, lettresCopy$}
+        
+        \EndFor
+    
+        \State $resultat \gets$ transforme $resultat$ en forme $[[lettre,...],...]$ depuis $[[(lettre, direction),...],...]$ seulement si $resultat \neq \varnothing$
+        
+        \Return $resultat$
+    \EndFunction
+    \end{algorithmic}
+    \end{algorithm}
+
+
+\newpage
+
+\section{Bilan}
+
+Dans cette derniére section nous allons revenir sur les difficultés que notre groupes a rencontré durant l'ensemble du projet.
+
+Nous allons d'abord aborder les difficultés techniques auxquelles nous avons fait face, la première que nous avons rencontré est 
+l'apprentissage de nouvelle librairie en un laps de temps si court. Les librairie dont il s'agit sont SortableJS et tailwindcss.
+Bien qu'une fois leur fonctionnement globalement maitrisé elles deviennent des outils très puissant qui permettent un confort d'utillisation 
+certain, leur prise en main peut être assez deroutante et confuse.
+
+Ensuite une autre contrainte technique qui nous a couté un temps précieux est le changement de socket lors de la redirection de page 
+HTML à l'aide de flask. Notament lors de la création du hub nous avons donc du totalement repenser la manière dont on stockait les données de nos 
+utilisateurs.
+
+Pour en finir sur plan des difficultés techniques nous aimerions aborder la difficulté à écrire du code propre et facilement maintenable en si peux de temps. 
+Il y'a nottament de nombreux bouts de code qui sont réutilisés à plusieurs endroits qui auraient pu être remplacés par des fonctions ou des fixs de bug qui auraient 
+nécessiter une meilleure gestion.
+
+Nous aimerions maintenant aborder les difficultés organisationnelles rencontrées. Logiquement le premier auquel nous avons eu a faire face est la repartition de la charge de travail initiale de
+manière efficace et équitable. Cela est probablement dû au fait que la répartition a été faites sans prendre en compte la quantité de travail requise 
+par chaque tache.
+
+Il y a avait aussi d'autres problèmes dû aux differents modes de fonctionnements des membres du groupe. C'était des problèmes de communication, des méthodes de travail ainsi que des capacités de recherche et capacités techniques.
+
+
+Certains membres du groupe ayant déjà l'experience en réalisation de projet de programmation, certains automatismes de travail étaient déjà en place: utilisation d'outils, maitrise plus avancés des différents languages, 
+ainsi que la capacité à trouvé des solutions aux problèmes techniques. Ce problème a pu par moment exacérber les problèmes de communication quand les membres les moins experimentés se retrouvaient à 
+demander de l'aide aux autres, ces derniers ne comprenant pas les problématiques rencontrées par leur camarades.
+
+Pour conclure sur une note plus positif, nous tenons à preciser que bien que notre analyse aborde essentiellement les points négatifs, les deux semaine de Sprint ont plutôt été agréable. De plus ce projet à été particulièrement enrichissant tant 
+sur le plan technique que relationnel, nous permettant de travailler différentes compétences importantes aussi bien dans le monde académique que professionel. Nous souhaitons remercier toute l'équipe 
+pédagogique du projet pour son accompagenment.
+\end{document}
