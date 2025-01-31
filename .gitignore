@@ -24,3 +24,5 @@ rapport.fdb_latexmk
 **/*.url
 **/*.svn
 **/*.toc
+**/*.gz
+**/*.fls
