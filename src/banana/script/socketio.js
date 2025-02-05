@@ -179,6 +179,7 @@ function genererPlateau() {
     for (let ligne = 0; ligne < nombreLigne; ligne++) {
         const Ligne = document.createElement("div");
         Ligne.className = `plateau ${ligne} flex flex-row justify-center items-center border border-transparent rounded-lg`;
+        Ligne.id = `L${ligne}`
         for (let colonne = 0; colonne < nombreColonne; colonne++) {
             const cellule = document.createElement("div");
             cellule.className = (`case l${ligne} c${colonne} l${ligne}-c${colonne} flex items-center justify-center bg-transparent border ` +
@@ -484,3 +485,8 @@ document.getElementById("fermerRegles").addEventListener("click", function () {
     dialog.classList = "";
     dialog.close();
 })
+window.onload = () => {
+    const div = document.getElementById(`plateau`);
+    div.scrollTop = div.scrollHeight;
+};
+
