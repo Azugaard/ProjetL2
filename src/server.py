@@ -138,7 +138,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
     ROUNDS = 2 # pour chiffres et lettres
     DEMO = args.mode_demo
     modeScrabble = params.get("modeScrabble") == True
-    print("mode scrabbel:", modeScrabble, params.get("modeScrabble"))
+    # print("mode scrabbel:", modeScrabble, params.get("modeScrabble"))
 
     # traitement des valeurs integer et defaults
     if "tailleTirage" in params:
@@ -163,7 +163,11 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
         }
 
     if typeJeu == "MPL":
-        OJ = PlusLongMot(JMAX, TT, modeScrabble, params["jeuLang"], demo=DEMO)
+        nbDemo = 0
+        if "room" in params:
+            nbDemo = rooms[params["room"]]["objJeuPrincipale"].getNbJeuEnCours() % 3
+            print("nbJeu",nbDemo)
+        OJ = PlusLongMot(JMAX, TT, modeScrabble, params["jeuLang"], demo=DEMO, nbDemo=nbDemo)
         # print("MPL lang:", params["jeuLang"] )
 
     elif typeJeu == "OptiMot":
@@ -452,11 +456,11 @@ def genereIndice(room):
                 print("ici1")
                 caracteristique = " ".join(definition[:-3])
         
-    print("nat: ", nat)
-    print("nature : ", nature)
-    print("cara : ", cara)
-    print("caracteristique : ", caracteristique)
-    print("definition : ", definition)
+    # print("nat: ", nat)
+    # print("nature : ", nature)
+    # print("cara : ", cara)
+    # print("caracteristique : ", caracteristique)
+    # print("definition : ", definition)
     
     indices={"1" : longueur, "2" : premlettre, "3" : caracteristique}
     return indices
@@ -1075,4 +1079,4 @@ if __name__ == "__main__":
                 if os.path.isfile(filename):
                     extra_files.append(filename)
 
-    socketio.run(app, port=5000, debug=True, use_reloader=True, reloader_options={"extra_files":extra_files})
+    socketio.run(app, host="0.0.0.0", port=5000, debug=True, use_reloader=True, reloader_options={"extra_files":extra_files})

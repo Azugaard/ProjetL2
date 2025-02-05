@@ -175,7 +175,7 @@ class PlusLongMot(JeuLettre):
     ALPHABET = list("JKQWXY" + "BCFGHPVZ"*2 + "DM"*3 + "L"*5 + "NORSTU"*6 + "I"*8 + "A"*9 + "E"*15)
     POINTS_LETTRES = toFreq(ALPHABET) # associe une frequence a chaque lettre
 
-    def __init__(self, joueursMax: int = 2, lettresMax: int = 10, scrabble: bool = False, langue: str = "FR", demo: bool = False):
+    def __init__(self, joueursMax: int = 2, lettresMax: int = 10, scrabble: bool = False, langue: str = "FR", demo: bool = False, nbDemo = 0):
         super().__init__("MPL", joueursMax, langue)
         self._tentativesJoueurs = {} # {pseudo: {"mot": str, "pts": int}
         self._lettres = ""
@@ -183,6 +183,7 @@ class PlusLongMot(JeuLettre):
         self._numLettresMax = lettresMax
         self.modeScrabble = scrabble #! is public
         self._demo = demo
+        self.nbDemo = nbDemo
 
     def ajouteTentativeJoueur(self, pseudo: str, tentative: str):
         """Ajout `tentative` pour le joueur `pseudo`"""
@@ -234,7 +235,10 @@ class PlusLongMot(JeuLettre):
     def genererLettres(self):
         """Genere les lettres de tirage pour la partie des joueurs"""
         if self._demo:
-            lettres="CHOANT"
+            if self.nbDemo == 0:
+                lettres="CHOANT"
+            else:
+                lettres="GANUE"
         else:
             lettres=""
             # il faut 2 voyelles minimum d'apres nouveaux specifications
