@@ -355,11 +355,6 @@ class OptiMot(JeuLettre):
         self._scoresJoueurs = {} # forme: {pseudo: points}
 
     def distribuerCartes(self, premierManche=True):
-        if premierManche:
-            for j in self._joueurs:
-                self.setScoreJoueur(j.getNom(),0)
-
-        
         """Distribue 10 cartes a chaque joueur qui est dans le jeu,
         met des cartes initialles sur le plateau et initialise le dictionaire
         des scores, si besoin"""
@@ -367,6 +362,11 @@ class OptiMot(JeuLettre):
         if premierManche:
             for j in self.getJoueurs():
                 self.setScoreJoueur(j.getNom(), 0)
+        # recoupere des cartes de plateau
+        for ligne in self._plateau:
+            for lettre in ligne:
+                self.jeterDansDefausse(CarteLettre(lettre))
+        self._plateau = []
 
         while len(self._plateau) < 5: # initiation du plateau
             nouvCart = self.piocherCarte(mettreEnMain=False)
@@ -374,9 +374,10 @@ class OptiMot(JeuLettre):
                 self.jeterDansDefausse(nouvCart)
             else:
                 self._plateau.append(nouvCart.val())
-        self._plateau.append("") #? car la dernier ligne est vide a l'initiation?
+        self._plateau.append("") #? car la dernier ligne est vide a l'initiation? yes
 
         for joueur in self.getJoueurs(): # distribution des cartes au joueurs
+            joueur.setMain([])
             for _ in range(10):
                 joueur.ajouteEnMain(self.piocherCarte(mettreEnMain=False))
 
@@ -393,6 +394,7 @@ class OptiMot(JeuLettre):
             for lettre in ligne:
                 self.jeterDansDefausse(CarteLettre(lettre))
         self._plateau = []
+        
         # recoupere les cartes des joueurs
         for joueur in self.getJoueurs():
             for carte in joueur.getMain():

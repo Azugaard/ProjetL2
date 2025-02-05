@@ -600,6 +600,11 @@ def partieFini(room, nbCartesAction = 0):
         if nouveauScore >= 50:
             finPartie = True
         objJeu.distribuerCartes(False)
+        plateau = objJeu.getPlateau()
+        socketio.emit("nouvPlateau", plateau, to=room)
+        # flio.emit("aToi", to=objJeu.getJoueurN(0).getSocketId())
+        for j in objJeu.getJoueurs():
+            flio.emit("modifCartes", {"cartes":list(map(str,j.getMain())), "remplace": True}, to=j.getSocketId())
         envoieTourProchain(room)
     return {'partieFini' : finPartie, 'scores' : scoresJoueurs}
 
