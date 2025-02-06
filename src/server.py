@@ -258,6 +258,7 @@ def onInscriptionClient(data: dict):
                     roomAct = nouveauJeu(typeJeu, nouvJoueur, {"modeScrabble":dicoRoom["modeScrabble"],
                                         "tailleTirage":dicoRoom["tailleTirage"], "tempsLimite":dicoRoom["tempsLimite"],
                                         "joueursMax":dicoRoom["joueursMax"], "room":data["room"], "jeuLang":dicoRoom["langue"]})
+                    rooms[roomAct]["posJoueur"] = 0
                 else: # autres joueurs
                     OJ = dicoRoom["objJeu"]
                     roomAct = data["room"]
@@ -1051,6 +1052,12 @@ def onSortie(sid):
             socketio.emit("resultatsCEB", {"resultats": resultats, "estChiffresEtLettres": estChiffresEtLettres,
                                             "dernierJeu": dernierJeu})
     #* pour les bananes, y a rien de special a faire quand un joueur sort du jeu
+    
+    if "objJeuPrincipale" in dicoRoom:
+        # il faut changer le nb de joueurs maximale
+        nbJoueurs = OJ.getNumJoueurs()
+        dicoRoom["objJeuPrincipale"].setJoueursMax(nbJoueurs)
+        dicoRoom["joueursMax"] = nbJoueurs
 
 @socketio.on("sortieJoueur")
 def onSortieJoueur():
