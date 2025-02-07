@@ -164,7 +164,7 @@ def nouveauJeu(typeJeu: str, joueur: Joueur, params: dict[str, any]):
 
     if typeJeu == "MPL":
         nbDemo = 0
-        if "room" in params:
+        if "room" in params and params["room"] != "":
             nbDemo = rooms[params["room"]]["objJeuPrincipale"].getNbJeuEnCours() % 3
             print("nbJeu",nbDemo)
         OJ = PlusLongMot(JMAX, TT, modeScrabble, params["jeuLang"], demo=DEMO, nbDemo=nbDemo)
